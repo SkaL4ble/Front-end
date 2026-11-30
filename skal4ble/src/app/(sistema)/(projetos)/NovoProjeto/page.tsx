@@ -442,7 +442,7 @@ export default function CadastroProjetos() {
           >
             Voltar
           </button>
-          <button type="submit" className="big-button">
+          <button type="submit" className="big-button" onClick={() => router.push('/NovoProjeto/SegundaEtapa')}>
             Cadastrar
           </button>
         </div>

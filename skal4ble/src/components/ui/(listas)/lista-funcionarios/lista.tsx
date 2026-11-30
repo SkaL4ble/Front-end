@@ -62,7 +62,7 @@ export const ListaF: React.FC<ListaFProps> = ({
             <div className={styles.headerGrid}>
                 <span>Nome</span>
                 <span>Cargo</span>
-                <span>Afinidade</span>
+                <span>Atuação</span>
                 <span>Email Github</span>
                 <span />
             </div>
@@ -93,7 +93,7 @@ export const ListaF: React.FC<ListaFProps> = ({
                             member.avatarUrl ||
                             member.fotoPerfil ||
                             member.imagem ||
-                            "/avatars/kayo.png";
+                            "/icon/IShouldFuncionario.SVG";
 
                         const emailGithub =
                             member.emailGithub ||
@@ -135,11 +135,10 @@ export const ListaF: React.FC<ListaFProps> = ({
 
                                     <img
                                         src={imagem}
-                                        alt={member.nomeUsuario}
                                         className={styles.avatar}
                                         onError={(e) => {
                                             e.currentTarget.src =
-                                                "/avatars/kayo.png";
+                                            "/icon/IShouldFuncionario.SVG";
                                         }}
                                     />
 
