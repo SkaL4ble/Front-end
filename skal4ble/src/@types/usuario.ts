@@ -1,14 +1,20 @@
 export interface Usuario {
-    usuarioId: string,
-    nomeUsuario: string;
-    nomeGithub: string;
-    emailPessoal: string;
-    emailGithub: string;
-    atuacaoId: number;
-    cargoId: number;
-    dataInsercao?: string | Date;
-    aptoAEnsinar: boolean;
-    fotoFuncionario?: string;
+  usuarioId: string;
+  nomeUsuario: string;
+  emailPessoal: string;
+  emailsGit: string[];
+  dataAdmissao: string;
+  tipoUsuario: string;
+  cargo: string;
+  atuacao: string;
+  imagem: string;
+  ativo: boolean;
+  tipoUsuarioId: string;
+  cargoId: number;
+  atuacaoId: number;
+  projetosIds: string[];
+  ticketsIds: number[];
+  tecnologiasIds: number[];
 }
 
 export interface ListarUsuarios {

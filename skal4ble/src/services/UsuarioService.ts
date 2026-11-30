@@ -17,11 +17,9 @@ export const UsuarioService = {
         await api.post<void>("Usuario", dados);
     },
 
-    async ListarUsuariosProjeto(params?: any): Promise<Usuario[]> {
-        const response = await api.get<Usuario[]>("Usuario", {
-            params
-        });
+    async ObterUsuarioPorId(id: string): Promise<Usuario>{
+        const response = await api.get<Usuario>(id);
 
         return response.data;
-    },
+    }
 };
