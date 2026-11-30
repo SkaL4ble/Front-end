@@ -1,357 +1,287 @@
-// NovoProjeto/SegundaEtapa/page.tsx
 "use client";
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
-import { ListaF, Member } from '@/src/components/ui/(listas)/lista-funcionarios/lista';
-import { OverviewPanel } from '@/src/components/ui/overview/overview';
+import React, { useState, useEffect } from "react";
+import { FileText, Link2, Plus, Trash2, ExternalLink } from "lucide-react";
+import {
+  LinkDocumentacao,
+  carregarDraftNovoProjeto,
+  salvarDraftNovoProjeto,
+} from "@/src/@types/novo-projeto-draft";
+import styles from "@/src/app/(sistema)/(projetos)/NovoProjeto/NP.module.css";
 
-type MemberItem = Member & {
-  canTeach?: boolean;
-  projectType?: string;
-};
+interface Etapa2EscopoDetalhesProps {
+  onVoltar?: () => void;
+  onAvancar?: () => void;
+}
 
-const mockMembers: MemberItem[] = [
-  { id: '2', name: 'Mariana Silva', role: 'DEV Sênior', affinity: 'Back-End', avatarUrl: '/avatars/kayo.png', canTeach: true, projectType: 'Nivelamento' },
-  { id: '3', name: 'Lucas Andrade', role: 'DEV Júnior', affinity: 'Front-End', avatarUrl: '/avatars/kayo.png', canTeach: false, projectType: 'Eficiência' },
-  { id: '4', name: 'Beatriz Costa', role: 'Tech Lead', affinity: 'Full-Stack', avatarUrl: '/avatars/kayo.png', canTeach: true, projectType: 'Nivelamento' },
-  { id: '5', name: 'Rafael Mendes', role: 'DEV Pleno', affinity: 'Back-End', avatarUrl: '/avatars/kayo.png', canTeach: true, projectType: 'Eficiência' },
-  { id: '6', name: 'Camila Rocha', role: 'DEV Júnior', affinity: 'Front-End', avatarUrl: '/avatars/kayo.png', canTeach: false, projectType: 'Nivelamento' },
-  { id: '7', name: 'Gabriel Oliveira', role: 'DEV Sênior', affinity: 'Full-Stack', avatarUrl: '/avatars/kayo.png', canTeach: true, projectType: 'Eficiência' },
-  { id: '8', name: 'Larissa Ferreira', role: 'DEV Pleno', affinity: 'Front-End', avatarUrl: '/avatars/kayo.png', canTeach: false, projectType: 'Nivelamento' },
-  { id: '9', name: 'Thiago Almeida', role: 'DEV Júnior', affinity: 'Back-End', avatarUrl: '/avatars/kayo.png', canTeach: false, projectType: 'Eficiência' },
-  { id: '10', name: 'Fernanda Souza', role: 'Tech Lead', affinity: 'Back-End', avatarUrl: '/avatars/kayo.png', canTeach: true, projectType: 'Nivelamento' },
-];
+function normalizarUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
 
-// Normaliza texto para comparação sem diferenciar acentos ou maiúsculas/minúsculas
-const normalizeText = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-
-const INITIAL_FILTERS = {
-  affinity: '',
-  role: '',
-  canTeach: '',
-  projectType: '',
-};
-
-type FilterKey = keyof typeof INITIAL_FILTERS;
-
-export default function SegundaEtapa() {
-  const router = useRouter();
-
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filters, setFilters] = useState(INITIAL_FILTERS);
-
-  const filtersRef = useRef<HTMLDivElement>(null);
-
-  const activeFiltersCount = Object.values(filters).filter(Boolean).length;
-
-  const handleFilterChange = (key: FilterKey, value: string) => {
-    setFilters((prev) => ({
-      ...prev,
-      [key]: value === 'nenhum' ? '' : value,
-    }));
-  };
-
-  const handleClearFilters = () => {
-    setFilters(INITIAL_FILTERS);
-  };
-
-  const filteredMembers = useMemo(() => {
-    const normalizedSearch = normalizeText(searchQuery);
-
-    return mockMembers.filter((member) => {
-      if (normalizedSearch) {
-        const matchesName = normalizeText(member.name).includes(normalizedSearch);
-        const matchesRoleText = normalizeText(member.role ?? '').includes(normalizedSearch);
-        if (!matchesName && !matchesRoleText) return false;
-      }
-
-      if (filters.affinity && normalizeText(member.affinity ?? '') !== filters.affinity) return false;
-      if (filters.role && normalizeText(member.role ?? '') !== filters.role) return false;
-      if (filters.projectType && normalizeText(member.projectType ?? '') !== filters.projectType) return false;
-
-      if (filters.canTeach) {
-        const isMentor = Boolean(member.canTeach);
-        if (filters.canTeach === 'sim' && !isMentor) return false;
-        if (filters.canTeach === 'nao' && isMentor) return false;
-      }
-
-      return true;
-    });
-  }, [searchQuery, filters]);
-
-  const membersForList = useMemo(
-    () =>
-      filteredMembers.map((member) => ({
-        ...member,
-        train: member.train ?? (member.canTeach ? 'Sim' : 'Não'),
-      })),
-    [filteredMembers]
-  );
+export default function Etapa2EscopoDetalhes({
+  onVoltar,
+  onAvancar,
+}: Etapa2EscopoDetalhesProps) {
+  const [descricao, setDescricao] = useState("");
+  const [documentacoes, setDocumentacoes] = useState<LinkDocumentacao[]>([]);
+  const [urlDoc, setUrlDoc] = useState("");
+  const [erroDoc, setErroDoc] = useState("");
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (filtersRef.current && !filtersRef.current.contains(event.target as Node)) {
-        setIsFiltersOpen(false);
-      }
-    }
+    const draft = carregarDraftNovoProjeto();
+    setDescricao(draft.etapa2.descricao ?? "");
+    setDocumentacoes(draft.etapa2.documentacoes ?? []);
 
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setIsFiltersOpen(false);
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
+    salvarDraftNovoProjeto({
+      ...draft,
+      etapaAtual: 2,
+    });
   }, []);
 
-  const handleCadastrar = () => {
-    // Lógica de cadastro do projeto aqui
+  const persistirEtapa2 = (
+    novaDescricao: string,
+    novasDocumentacoes: LinkDocumentacao[]
+  ) => {
+    const draft = carregarDraftNovoProjeto();
+    salvarDraftNovoProjeto({
+      ...draft,
+      etapaAtual: 2,
+      etapa2: {
+        descricao: novaDescricao,
+        documentacoes: novasDocumentacoes,
+      },
+    });
+  };
+
+  const handleDescricaoChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const valor = e.target.value;
+    setDescricao(valor);
+    persistirEtapa2(valor, documentacoes);
+  };
+
+  const handleAdicionarLink = () => {
+    setErroDoc("");
+    const urlNormalizada = normalizarUrl(urlDoc);
+
+    if (!urlNormalizada) {
+      setErroDoc("Informe o link da documentação.");
+      return;
+    }
+
+    try {
+      new URL(urlNormalizada);
+    } catch {
+      setErroDoc("Insira uma URL válida.");
+      return;
+    }
+
+    const novoItem: LinkDocumentacao = {
+      id:
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      url: urlNormalizada,
+    };
+
+    const atualizada = [...documentacoes, novoItem];
+    setDocumentacoes(atualizada);
+    persistirEtapa2(descricao, atualizada);
+    setUrlDoc("");
+  };
+
+  const handleRemoverLink = (id: string) => {
+    const atualizada = documentacoes.filter((item) => item.id !== id);
+    setDocumentacoes(atualizada);
+    persistirEtapa2(descricao, atualizada);
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    persistirEtapa2(descricao, documentacoes);
+    onAvancar?.();
+  };
+
+  const handleVoltarClick = () => {
+    persistirEtapa2(descricao, documentacoes);
+    onVoltar?.();
   };
 
   return (
     <>
-      <header className='header-form'>
-        <h1>Cadastro de Projeto</h1>
+      <header className={`header-form ${styles.formWrapperHeader}`}>
+        <h1>Novo Projeto - 2° Etapa</h1>
       </header>
 
-      <div className='projetos-controls'>
-        <div className='campo-form header-search'>
-          <img src="/icon/IPesquisa.svg" alt="" className="input-icon" />
-          <input
-            type="text"
-            id="pesquisa"
-            className="input"
-            placeholder=" "
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          <label htmlFor="pesquisa" className='label'>Pesquise...</label>
+      <form
+        onSubmit={handleSubmit}
+        className={`container-25op form-card flex-1 panel-enter ${styles.formWrapper}`}
+      >
+        <section className="form-section-card">
+          <div className="form-section-header">
+            <FileText
+              size={18}
+              strokeWidth={2.3}
+              className="form-section-icon"
+            />
+            <h3>Escopo e Detalhes</h3>
+          </div>
 
-          {searchQuery && (
-            <button
-              type="button"
-              className='search-clear-btn'
-              onClick={() => setSearchQuery('')}
-              aria-label="Limpar pesquisa"
-            >
-              ×
-            </button>
-          )}
-        </div>
+          <div className="form-group">
+            <label htmlFor="descricao" className="form-field-label">
+              Descrição <span className="required-mark">*</span>
+            </label>
+            <textarea
+              id="descricao"
+              name="descricao"
+              rows={6}
+              value={descricao}
+              onChange={handleDescricaoChange}
+              placeholder="Descreva detalhadamente o objetivo do projeto, contexto, requisitos técnicos e entregas esperadas..."
+              className="input-card textarea-card"
+              required
+            />
+          </div>
 
-        <div ref={filtersRef} className='filter-wrapper'>
-          <button
-            type="button"
-            className='filter-toggle-btn'
-            onClick={() => setIsFiltersOpen((prev) => !prev)}
-            aria-expanded={isFiltersOpen}
-            aria-controls="menu-filtros-funcionarios"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="4" y1="6" x2="20" y2="6" />
-              <line x1="7" y1="12" x2="17" y2="12" />
-              <line x1="10" y1="18" x2="14" y2="18" />
-            </svg>
+          <div className="form-group" style={{ marginTop: "1.25rem" }}>
+            <label htmlFor="urlDoc" className="form-field-label">
+              Links de documentação
+            </label>
+            <div className="input-with-icon">
+              <Link2
+                size={16}
+                strokeWidth={2}
+                className="input-leading-icon"
+              />
+              <input
+                id="urlDoc"
+                type="url"
+                value={urlDoc}
+                onChange={(e) => setUrlDoc(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAdicionarLink();
+                  }
+                }}
+                placeholder="https://..."
+                className="input-card has-icon"
+              />
+            </div>
 
-            <span>Filtros</span>
-
-            {activeFiltersCount > 0 && (
-              <span className='filter-badge'>{activeFiltersCount}</span>
+            {erroDoc && (
+              <p
+                role="alert"
+                style={{
+                  color: "#f87171",
+                  fontSize: "0.875rem",
+                  marginTop: "0.5rem",
+                }}
+              >
+                {erroDoc}
+              </p>
             )}
 
-            <img
-              src="/icon/IDown.svg"
-              alt=""
-              className={`button-icon filter-chevron ${isFiltersOpen ? 'open' : ''}`}
-            />
-          </button>
-
-          {isFiltersOpen && (
-            <div
-              id="menu-filtros-funcionarios"
-              className='filters-dropdown'
-              role="region"
-              aria-label="Filtros de funcionários"
-            >
-              <div className='filters-dropdown-header'>
-                <span>Filtrar por</span>
-                {activeFiltersCount > 0 && (
-                  <button
-                    type="button"
-                    className='filters-clear-btn'
-                    onClick={handleClearFilters}
-                  >
-                    Limpar
-                  </button>
-                )}
-              </div>
-
-              <div className='campo-select'>
-                <select
-                  className="select"
-                  value={filters.affinity}
-                  onChange={(e) => handleFilterChange('affinity', e.target.value)}
-                >
-                  <option value="" disabled hidden>Atuação</option>
-                  <option value="nenhum">Nenhum</option>
-                  <option value="back-end">Back-End</option>
-                  <option value="full-stack">Full-Stack</option>
-                  <option value="front-end">Front-End</option>
-                </select>
-                <img src="/icon/IDown.svg" alt="" className='button-icon' />
-              </div>
-
-              <div className='campo-select'>
-                <select
-                  className="select"
-                  value={filters.role}
-                  onChange={(e) => handleFilterChange('role', e.target.value)}
-                >
-                  <option value="" disabled hidden>Cargo</option>
-                  <option value="nenhum">Nenhum</option>
-                  <option value="dev junior">DEV Júnior</option>
-                  <option value="dev pleno">DEV Pleno</option>
-                  <option value="dev senior">DEV Sênior</option>
-                  <option value="tech lead">Tech Lead</option>
-                </select>
-                <img src="/icon/IDown.svg" alt="" className='button-icon' />
-              </div>
-
-              <div className='campo-select'>
-                <select
-                  className="select"
-                  value={filters.canTeach}
-                  onChange={(e) => handleFilterChange('canTeach', e.target.value)}
-                >
-                  <option value="" disabled hidden>Apto a Ensinar</option>
-                  <option value="nenhum">Nenhum</option>
-                  <option value="sim">Sim</option>
-                  <option value="nao">Não</option>
-                </select>
-                <img src="/icon/IDown.svg" alt="" className='button-icon' />
-              </div>
+            <div style={{ marginTop: "0.75rem" }}>
+              <button
+                type="button"
+                onClick={handleAdicionarLink}
+                className="big-button-voltar"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.45rem",
+                }}
+              >
+                <Plus size={16} strokeWidth={2.4} />
+                Adicionar link
+              </button>
             </div>
-          )}
+
+            <div
+              style={{
+                marginTop: "1rem",
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.5rem",
+              }}
+            >
+              {documentacoes.length === 0 ? (
+                <p className="multiselect-empty">
+                  Nenhum link adicionado.
+                </p>
+              ) : (
+                documentacoes.map((doc) => (
+                  <div
+                    key={doc.id}
+                    className="input-card"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "0.75rem",
+                      padding: "0.65rem 1rem",
+                    }}
+                  >
+                    <span
+                      style={{
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                        flex: 1,
+                      }}
+                    >
+                      {doc.url}
+                    </span>
+
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.5rem",
+                      }}
+                    >
+                      <a
+                        href={doc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="multiselect-tag-remove"
+                        aria-label={`Abrir ${doc.url}`}
+                      >
+                        <ExternalLink size={16} strokeWidth={2.2} />
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={() => handleRemoverLink(doc.id)}
+                        className="multiselect-tag-remove"
+                        aria-label={`Remover ${doc.url}`}
+                      >
+                        <Trash2 size={16} strokeWidth={2.2} />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </section>
+
+        <div className="form-actions-start">
+          <button
+            type="button"
+            onClick={handleVoltarClick}
+            className="big-button-voltar"
+          >
+            Voltar
+          </button>
+          <button type="submit" className="big-button">
+            Avançar
+          </button>
         </div>
-      </div>
-
-      <section
-  className="row flex-1"
-  style={{ minHeight: 0, alignItems: 'stretch', gap: '1rem', overflow: 'hidden' }}
->
-  {/* ESQUERDA: lista ocupa todo o espaço que sobra e é quem rola */}
-  <div
-    style={{
-      flex: 1,
-      minWidth: 0,
-      height: '100%',
-      overflowY: 'auto',
-      scrollbarGutter: 'stable',
-      padding: '0.25rem 0.5rem 0.25rem 0.25rem',
-    }}
-  >
-    <ListaF members={membersForList} />
-  </div>
-
-  {/* DIREITA: Tipo de Projeto + Overview, largura fixa, encostada na borda */}
-  <div
-    style={{
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '1rem',
-      flex: '0 0 500px',
-      width: '500px',
-      maxWidth: '100%',
-      height: '100%',
-      minHeight: 0,
-    }}
-  >
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flexShrink: 0 }}>
-      <label
-        htmlFor="select-tipo-projeto"
-        style={{
-          fontFamily: 'var(--font-chakra-petch), system-ui, sans-serif',
-          fontWeight: 700,
-          fontSize: '1.1rem',
-          color: 'var(--preto, #110e00)',
-        }}
-      >
-        Tipo de Projeto
-      </label>
-
-      <div className="campo-select" style={{ position: 'relative', width: '60%', margin: 0 }}>
-        <select
-          id="select-tipo-projeto"
-          className="select"
-          style={{ width: '100%', paddingRight: '2.5rem' }}
-          value={filters.projectType}
-          onChange={(e) => handleFilterChange('projectType', e.target.value)}
-        >
-          <option value="" disabled hidden>Selecione o tipo...</option>
-          <option value="nenhum">Nenhum</option>
-          <option value="nivelamento">Nivelamento</option>
-          <option value="eficiencia">Eficiência</option>
-        </select>
-        <img
-          src="/icon/IDown.svg"
-          alt=""
-          className="button-icon"
-          style={{
-            position: 'absolute',
-            right: '1rem',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            pointerEvents: 'none',
-          }}
-        />
-      </div>
-    </div>
-
-    <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
-      <OverviewPanel
-        totalEmployees={mockMembers.length}
-        assignedTickets={12}
-        toolsCount={6}
-        productivityAvg={87}
-      />
-    </div>
-  </div>
-</section>
-
-      <div className="form-actions">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="big-button-voltar"
-        >
-          Voltar
-        </button>
-        <button type="button" onClick={handleCadastrar} className="big-button">
-          Cadastrar
-        </button>
-      </div>
+      </form>
     </>
   );
 }

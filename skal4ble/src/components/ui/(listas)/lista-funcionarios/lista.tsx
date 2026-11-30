@@ -14,6 +14,8 @@ interface ListaFProps {
   members: MemberItem[];
   onSelectMember?: (member: MemberItem) => void;
   selectedMemberId?: string | null;
+  selectedMemberIds?: string[];
+  onToggleMember?: (memberId: string) => void;
 }
 
 const AVATAR_COLORS = [
@@ -86,7 +88,11 @@ export const ListaF: React.FC<ListaFProps> = ({
   members,
   onSelectMember,
   selectedMemberId,
+  selectedMemberIds,
+  onToggleMember,
 }) => {
+  const isClickable = Boolean(onToggleMember || onSelectMember);
+
   return (
     <div className={styles.wrapper}>
       {/* Cabeçalho da lista */}
@@ -101,14 +107,23 @@ export const ListaF: React.FC<ListaFProps> = ({
       {/* Lista de cards */}
       <div className={styles.scrollContainer}>
         {members.map((member) => {
-          const isSelected = selectedMemberId === member.usuarioId;
+          const isSelected = Array.isArray(selectedMemberIds)
+            ? selectedMemberIds.includes(member.usuarioId)
+            : selectedMemberId === member.usuarioId;
+
+          const handleCardClick = () => {
+            if (onToggleMember) {
+              onToggleMember(member.usuarioId);
+            }
+            onSelectMember?.(member);
+          };
 
           return (
             <article
               key={member.usuarioId}
-              onClick={() => onSelectMember?.(member)}
+              onClick={isClickable ? handleCardClick : undefined}
               className={`${styles.rowCard} ${isSelected ? styles.selectedCard : ""}`}
-              style={{ cursor: onSelectMember ? "pointer" : "default" }}
+              style={{ cursor: isClickable ? "pointer" : "default" }}
             >
               {/* Foto ou iniciais à esquerda integrada ao nome */}
               <div className={styles.nameCell}>
