@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { ListaP } from "@/src/components/ui/(listas)/lista-projetos/lista";
 import { Projeto } from "@/src/@types/projeto";
+import { projetoService } from "@/src/services/api/projetoService";
 import FilterMenu, { FilterField } from "@/src/components/ui/filter/FilterMenu";
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
@@ -95,39 +96,36 @@ const PROJECT_FILTER_FIELDS: FilterField[] = [
 export default function ListagemProjetos() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(INITIAL_FILTERS);
-  const [projects] = useState<Projeto[]>([]);
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
-    null
-  );
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const [projects, setProjects] = useState<Projeto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [today, setToday] = useState<number | null>(null);
-  const filtersRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const now = new Date();
-    setToday(
-      new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-    );
+    setToday(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime());
   }, []);
 
-  const activeFiltersCount = useMemo(
-    () => Object.values(filters).filter(Boolean).length,
-    [filters]
-  );
+  const fetchProjects = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await projetoService.ListarProjetos();
+      setProjects(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      setError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Não foi possível carregar os projetos."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        filtersRef.current &&
-        !filtersRef.current.contains(event.target as Node)
-      ) {
-        setIsFiltersOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    fetchProjects();
+  }, [fetchProjects]);
 
   const handleFilterChange = (key: string, value: string) => {
     setFilters((prev) => ({
@@ -145,9 +143,7 @@ export default function ListagemProjetos() {
 
     return projects.filter((project) => {
       if (normalizedSearch) {
-        const matchesName = normalizeText(project.nome ?? "").includes(
-          normalizedSearch
-        );
+        const matchesName = normalizeText(project.nome ?? "").includes(normalizedSearch);
         if (!matchesName) return false;
       }
 
@@ -156,49 +152,43 @@ export default function ListagemProjetos() {
         if (Number.isNaN(createdTime)) return false;
         const daysAgo = Math.floor((today - createdTime) / MS_PER_DAY);
 
-        if (filters.createdAt === "7d" && (daysAgo < 0 || daysAgo > 7))
-          return false;
-        if (filters.createdAt === "30d" && (daysAgo < 0 || daysAgo > 30))
-          return false;
-        if (filters.createdAt === "90d" && (daysAgo < 0 || daysAgo > 90))
-          return false;
+        if (filters.createdAt === "7d" && (daysAgo < 0 || daysAgo > 7)) return false;
+        if (filters.createdAt === "30d" && (daysAgo < 0 || daysAgo > 30)) return false;
+        if (filters.createdAt === "90d" && (daysAgo < 0 || daysAgo > 90)) return false;
         if (filters.createdAt === "mais-90d" && daysAgo <= 90) return false;
       }
 
       if (filters.deadline && today !== null) {
         const deadlineTime = parseDateSafe(project.prazo);
-        if (Number.isNaN(deadlineTime)) return false;
-        const daysUntil = Math.floor((deadlineTime - today) / MS_PER_DAY);
-        const isCompleted = normalizeText(project.status ?? "") === "concluido";
+        const isCompleted =
+          normalizeText(project.status ?? "").startsWith("concluid");
 
-        if (filters.deadline === "atrasados" && (daysUntil >= 0 || isCompleted))
+        if (Number.isNaN(deadlineTime)) {
           return false;
-        if (filters.deadline === "7d" && (daysUntil < 0 || daysUntil > 7))
-          return false;
-        if (filters.deadline === "30d" && (daysUntil < 0 || daysUntil > 30))
-          return false;
+        }
+
+        const daysUntil = Math.floor((deadlineTime - today) / MS_PER_DAY);
+
+        if (filters.deadline === "atrasados" && (daysUntil >= 0 || isCompleted)) return false;
+        if (filters.deadline === "7d" && (daysUntil < 0 || daysUntil > 7)) return false;
+        if (filters.deadline === "30d" && (daysUntil < 0 || daysUntil > 30)) return false;
         if (filters.deadline === "mais-30d" && daysUntil <= 30) return false;
       }
 
       if (filters.collaborators) {
         const count = Number(project.quantidadeColaboradores ?? 0);
         if (filters.collaborators === "na" && count !== 0) return false;
-        if (filters.collaborators === "1-4" && (count < 1 || count > 4))
-          return false;
-        if (filters.collaborators === "5-8" && (count < 5 || count > 8))
-          return false;
+        if (filters.collaborators === "1-4" && (count < 1 || count > 4)) return false;
+        if (filters.collaborators === "5-8" && (count < 5 || count > 8)) return false;
         if (filters.collaborators === "9+" && count < 9) return false;
       }
 
       if (filters.type) {
         const normalizedType = normalizeText(project.nomeTipo ?? "");
-        if (filters.type === "eficiencia" && normalizedType !== "eficiencia") {
+        if (filters.type === "eficiencia" && !normalizedType.includes("eficiencia")) {
           return false;
         }
-        if (
-          filters.type === "nivelamento" &&
-          !normalizedType.includes("nivelamento")
-        ) {
+        if (filters.type === "nivelamento" && !normalizedType.includes("nivelamento")) {
           return false;
         }
       }
@@ -206,20 +196,15 @@ export default function ListagemProjetos() {
       if (filters.status) {
         const normalizedStatus = normalizeText(project.status ?? "");
         const deadlineTime = parseDateSafe(project.prazo);
-        const isCompleted =
-          normalizedStatus === "concluido" || normalizedStatus === "concluidos";
+        const isCompleted = normalizedStatus.startsWith("concluid");
         const isOverdue =
-          normalizedStatus === "atrasado" ||
-          normalizedStatus === "atrasados" ||
+          normalizedStatus.startsWith("atrasad") ||
           (!isCompleted &&
             today !== null &&
             !Number.isNaN(deadlineTime) &&
             deadlineTime < today);
 
-        if (
-          filters.status === "em andamento" &&
-          normalizedStatus !== "em andamento"
-        ) {
+        if (filters.status === "em andamento" && !normalizedStatus.includes("andamento")) {
           return false;
         }
         if (filters.status === "atrasados" && !isOverdue) {
@@ -233,12 +218,6 @@ export default function ListagemProjetos() {
       return true;
     });
   }, [searchQuery, filters, projects, today]);
-
-  const handleSelectProject = (project: Projeto) => {
-    setSelectedProjectId((prev) =>
-      prev === project.projetoId ? null : project.projetoId
-    );
-  };
 
   return (
     <>
@@ -273,54 +252,14 @@ export default function ListagemProjetos() {
           )}
         </div>
 
-        <div ref={filtersRef} className="filter-wrapper">
-          <button
-            type="button"
-            className="filter-toggle-btn"
-            onClick={() => setIsFiltersOpen((prev) => !prev)}
-            aria-expanded={isFiltersOpen}
-            aria-controls="menu-filtros-projetos"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="4" y1="6" x2="20" y2="6" />
-              <line x1="7" y1="12" x2="17" y2="12" />
-              <line x1="10" y1="18" x2="14" y2="18" />
-            </svg>
-
-            <span>Filtros</span>
-
-            {activeFiltersCount > 0 && (
-              <span className="filter-badge">{activeFiltersCount}</span>
-            )}
-
-            <img
-              src="/icon/IDown.svg"
-              alt=""
-              className={`button-icon filter-chevron ${isFiltersOpen ? "open" : ""}`}
-            />
-          </button>
-
-          {isFiltersOpen && (
-            <FilterMenu
-              id="menu-filtros-projetos"
-              ariaLabel="Filtros de projetos"
-              fields={PROJECT_FILTER_FIELDS}
-              values={filters}
-              onChange={handleFilterChange}
-              onClear={handleClearFilters}
-            />
-          )}
-        </div>
+        <FilterMenu
+          id="menu-filtros-projetos"
+          ariaLabel="Filtros de projetos"
+          fields={PROJECT_FILTER_FIELDS}
+          values={filters}
+          onChange={handleFilterChange}
+          onClear={handleClearFilters}
+        />
       </div>
 
       <section
@@ -328,11 +267,29 @@ export default function ListagemProjetos() {
         style={{ minHeight: 0, alignItems: "stretch" }}
       >
         <div style={{ flex: 1, minWidth: 0, height: "95%" }}>
-          <ListaP
-            projects={filteredProjects}
-            onSelectProject={handleSelectProject}
-            selectedProjectId={selectedProjectId}
-          />
+          {loading && (
+            <div className="panel-enter py-4" role="status" aria-live="polite">
+              <p className="api-status-text api-status-loading api-status-dots">
+                Carregando projetos
+              </p>
+            </div>
+          )}
+
+          {!loading && error && (
+            <div className="panel-enter flex flex-col gap-4 py-4" role="alert">
+              <p className="api-status-text">{error}</p>
+              <button
+                type="button"
+                onClick={fetchProjects}
+                className="big-button"
+                style={{ width: "fit-content", padding: "0.55rem 1.5rem" }}
+              >
+                Tentar novamente
+              </button>
+            </div>
+          )}
+
+          {!loading && !error && <ListaP projects={filteredProjects} />}
         </div>
       </section>
     </>

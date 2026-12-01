@@ -70,12 +70,12 @@ export function CustomPieChart({
   // Desconta a legenda e calcula o raio máximo que cabe sem estourar
   const maxSvgHeight = Math.max(110, availableHeight - legendHeight - 8);
   const maxRadius = Math.min(
-    (availableWidth - 20) / 2,
-    (maxSvgHeight - 12) / 2
+    (availableWidth - 16) / 2,
+    (maxSvgHeight - 8) / 2
   );
 
-  const outerRadius = Math.max(48, Math.min(135, Math.floor(maxRadius)));
-  const innerRadius = Math.max(20, Math.round(outerRadius * 0.33));
+  const outerRadius = Math.max(64, Math.min(165, Math.floor(maxRadius)));
+  const innerRadius = Math.max(26, Math.round(outerRadius * 0.36));
   const pieSvgHeight = outerRadius * 2 + 12;
 
   const formattedData = data.map((item, index) => ({

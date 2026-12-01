@@ -1,0 +1,566 @@
+"use client";
+
+import React, { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
+import { useParams, useSearchParams } from "next/navigation";
+import {
+  ListChecks,
+  Info,
+  Calendar,
+  FolderGit2,
+  Code2,
+  Activity,
+  Layers,
+  FileText,
+  ExternalLink,
+  BookOpen,
+  Bug,
+  ShieldAlert,
+  X,
+} from "lucide-react";
+import {
+  CustomPieChart,
+  PieDataItem,
+} from "@/src/components/ui/(graficos)/pie/CustomPieChart";
+import { Projeto } from "@/src/@types/projeto";
+import { projetoService } from "@/src/services/api/projetoService";
+import styles from "./DetalhesProjeto.module.css";
+
+interface FerramentaProjeto {
+  id: string;
+  nome: string;
+  cor: string;
+  percentual: number;
+  valorGrafico: number;
+}
+
+interface DocumentacaoItem {
+  id: string;
+  titulo: string;
+  url: string;
+}
+
+interface SonarIssuePlaceholder {
+  id: string;
+  severidade: string;
+  tipo: string;
+  mensagem: string;
+  arquivo: string;
+}
+
+function GithubIcon({
+  size = 22,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+      />
+    </svg>
+  );
+}
+
+const FERRAMENTAS_FALLBACK: FerramentaProjeto[] = [
+  {
+    id: "dotnet",
+    nome: ".NET (C#)",
+    cor: "#390c88",
+    percentual: 45,
+    valorGrafico: 45,
+  },
+  {
+    id: "python",
+    nome: "Python",
+    cor: "#710ec8",
+    percentual: 30,
+    valorGrafico: 30,
+  },
+  {
+    id: "javascript",
+    nome: "JavaScript",
+    cor: "#f9ee72",
+    percentual: 25,
+    valorGrafico: 25,
+  },
+];
+
+const DOCUMENTACOES_FALLBACK: DocumentacaoItem[] = [];
+
+// TODO: Substituir por dados vindos da integração com o SonarQube
+const SONARQUBE_ISSUES_PLACEHOLDER: SonarIssuePlaceholder[] = [
+  {
+    id: "SQ-PLACEHOLDER-1",
+    severidade: "Major",
+    tipo: "Code Smell",
+    mensagem:
+      "Placeholder de issue do SonarQube — integração será conectada futuramente.",
+    arquivo: "src/exemplo/servico.ts",
+  },
+  {
+    id: "SQ-PLACEHOLDER-2",
+    severidade: "Minor",
+    tipo: "Maintainability",
+    mensagem:
+      "Exemplo de item aguardando sincronização com o servidor SonarQube.",
+    arquivo: "src/exemplo/modulo.py",
+  },
+];
+
+export default function DetalhesProjetoPage() {
+  const params = useParams<{ id?: string }>();
+  const searchParams = useSearchParams();
+  const projectId = searchParams.get("id") ?? params?.id ?? "";
+
+  const [projeto, setProjeto] = useState<Projeto | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [modalDocAberto, setModalDocAberto] = useState(false);
+  const [modalIssuesAberto, setModalIssuesAberto] = useState(false);
+
+  const carregarProjeto = useCallback(async () => {
+    if (!projectId) {
+      setError("ID do projeto não informado.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+
+      const lista = await projetoService.ListarProjetos();
+      const encontrado =
+        (Array.isArray(lista) ? lista : []).find(
+          (item) => String(item.projetoId) === String(projectId)
+        ) ?? null;
+
+      if (!encontrado) {
+        setError("Projeto não encontrado.");
+        setProjeto(null);
+      } else {
+        setProjeto(encontrado);
+      }
+    } catch (err: any) {
+      setError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Não foi possível carregar os detalhes do projeto."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [projectId]);
+
+  useEffect(() => {
+    carregarProjeto();
+  }, [carregarProjeto]);
+
+  useEffect(() => {
+    if (!modalDocAberto && !modalIssuesAberto) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setModalDocAberto(false);
+        setModalIssuesAberto(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [modalDocAberto, modalIssuesAberto]);
+
+  const pieData: PieDataItem[] = FERRAMENTAS_FALLBACK.map((item, index) => ({
+    id: index,
+    value: item.valorGrafico,
+    label: item.nome,
+    color: item.cor,
+  }));
+
+  if (loading) {
+    return (
+      <div className={`flex-1 panel-enter ${styles.detalhesPage}`}>
+        <header className="header-projetos">
+          <h1>Detalhes do Projeto</h1>
+        </header>
+        <div className="py-4" role="status" aria-live="polite">
+          <p className="api-status-text api-status-loading api-status-dots">
+            Carregando detalhes do projeto
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !projeto) {
+    return (
+      <div className={`flex-1 panel-enter ${styles.detalhesPage}`}>
+        <header className="header-projetos">
+          <h1>Detalhes do Projeto</h1>
+        </header>
+        <div className="flex flex-col gap-4 py-4" role="alert">
+          <p className="api-status-text">
+            {error || "Projeto não encontrado."}
+          </p>
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={carregarProjeto}
+              className="big-button"
+              style={{ width: "fit-content", padding: "0.55rem 1.5rem" }}
+            >
+              Tentar novamente
+            </button>
+            <Link
+              href="/ListaProjetos"
+              className="big-button"
+              style={{ width: "fit-content", padding: "0.55rem 1.5rem" }}
+            >
+              Voltar para a lista
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const periodoTexto =
+    projeto.dataCriacao && projeto.prazo
+      ? `${projeto.dataCriacao} - ${projeto.prazo}`
+      : projeto.dataCriacao || projeto.prazo || "N/A";
+
+  return (
+    <div className={`flex-1 panel-enter ${styles.detalhesPage}`}>
+      <header className="header-projetos">
+        <h1>Detalhes de {projeto.nome}</h1>
+      </header>
+
+      <div className={`projetos-controls ${styles.controlsRow}`}>
+        <Link
+          href={`/projetos/${encodeURIComponent(projeto.projetoId)}/todo-list`}
+          className={styles.todoBtn}
+        >
+          <ListChecks size={22} strokeWidth={2.2} />
+          <span>To-Do List</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setModalIssuesAberto(true)}
+          className={styles.issuesBtn}
+        >
+          <Bug size={22} strokeWidth={2.2} />
+          <span>Exibir Issues</span>
+        </button>
+      </div>
+
+      <div className={styles.detalhesGrid}>
+        <div className={styles.colunaEsquerda}>
+          <section className={`${styles.sectionCard} ${styles.sectionCardFull}`}>
+            <div className={styles.sectionHeader}>
+              <FolderGit2
+                size={24}
+                strokeWidth={2.2}
+                className={styles.sectionIcon}
+              />
+              <h2>Informações Gerais</h2>
+            </div>
+
+            <div className={styles.badgesRow}>
+              <div className={styles.infoBlock}>
+                <span className={styles.itemLabel}>Status</span>
+                <div className={styles.infoItem}>
+                  <Activity
+                    size={22}
+                    strokeWidth={2.2}
+                    className={styles.infoIcon}
+                  />
+                  <span>{projeto.status || "N/A"}</span>
+                </div>
+              </div>
+
+              <div className={styles.infoBlock}>
+                <span className={styles.itemLabel}>Tipo de Projeto</span>
+                <div className={styles.infoItem}>
+                  <Layers
+                    size={22}
+                    strokeWidth={2.2}
+                    className={styles.infoIcon}
+                  />
+                  <span>{projeto.nomeTipo || "N/A"}</span>
+                </div>
+              </div>
+            </div>
+
+            <ul className={styles.infoLista}>
+              <li className={styles.infoBlock}>
+                <span className={styles.itemLabel}>Link do Repositório</span>
+                <div className={styles.infoItem}>
+                  <GithubIcon size={22} className={styles.infoIcon} />
+                  {projeto.linkRepositorio ? (
+                    <a
+                      href={projeto.linkRepositorio}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.repoLink}
+                    >
+                      {projeto.linkRepositorio}
+                    </a>
+                  ) : (
+                    <span>N/A</span>
+                  )}
+                </div>
+              </li>
+
+              <li className={styles.infoBlock}>
+                <span className={styles.itemLabel}>Responsável pelo Cadastro</span>
+                <div className={styles.infoItem}>
+                  <Info
+                    size={22}
+                    strokeWidth={2.2}
+                    className={styles.infoIcon}
+                  />
+                  <span>
+                    {projeto.nomeAutor
+                      ? `${projeto.nomeAutor} Cadastrou o Projeto`
+                      : "Responsável não informado"}
+                  </span>
+                </div>
+              </li>
+
+              <li className={styles.infoBlock}>
+                <span className={styles.itemLabel}>Período</span>
+                <div className={styles.infoItem}>
+                  <Calendar
+                    size={22}
+                    strokeWidth={2.2}
+                    className={styles.infoIcon}
+                  />
+                  <span>{periodoTexto}</span>
+                </div>
+              </li>
+            </ul>
+
+            <div className={styles.docModalTriggerWrap}>
+              <button
+                type="button"
+                onClick={() => setModalDocAberto(true)}
+                className={styles.docModalBtn}
+              >
+                <BookOpen size={20} strokeWidth={2.2} />
+                <span>Descrição e Documentação</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <section className={`container-25op ${styles.ferramentasContainer}`}>
+          <div className={`${styles.sectionHeader} ${styles.sectionHeaderCentered}`}>
+            <Code2 size={24} strokeWidth={2.2} className={styles.sectionIcon} />
+            <h2>Ferramentas no Projeto</h2>
+          </div>
+
+          <div className={styles.graficoWrapper}>
+            <CustomPieChart data={pieData} />
+          </div>
+        </section>
+      </div>
+
+      {modalDocAberto && (
+        <div
+          className={styles.modalBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-doc-titulo"
+          onClick={() => setModalDocAberto(false)}
+        >
+          <div
+            className={styles.modalCard}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={styles.modalHeader}>
+              <div className={styles.modalTitleGroup}>
+                <BookOpen
+                  size={22}
+                  strokeWidth={2.2}
+                  className={styles.sectionIcon}
+                />
+                <h2 id="modal-doc-titulo">Descrição e Documentação</h2>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Fechar modal"
+                onClick={() => setModalDocAberto(false)}
+                className={styles.modalCloseBtn}
+              >
+                <X size={20} strokeWidth={2.2} />
+              </button>
+            </div>
+
+            <div className={styles.modalBody}>
+              <div className={styles.infoBlock}>
+                <span className={styles.itemLabel}>Descrição</span>
+                <div className={styles.descricaoBox}>
+                  <FileText
+                    size={22}
+                    strokeWidth={2.2}
+                    className={styles.infoIcon}
+                  />
+                  <p className={styles.descricaoTexto}>
+                    {projeto.descricao || "Nenhuma descrição informada para este projeto."}
+                  </p>
+                </div>
+              </div>
+
+              <div className={styles.infoBlock}>
+                <span className={styles.itemLabel}>Links de Documentação</span>
+                <div className={styles.docsLista}>
+                  {DOCUMENTACOES_FALLBACK.length === 0 ? (
+                    <span className={styles.sonarSubinfo}>
+                      Nenhuma documentação cadastrada para este projeto.
+                    </span>
+                  ) : (
+                    DOCUMENTACOES_FALLBACK.map((doc) => (
+                      <div key={doc.id} className={styles.docRow}>
+                        <ExternalLink
+                          size={20}
+                          strokeWidth={2.2}
+                          className={styles.infoIcon}
+                        />
+                        <div className={styles.docMeta}>
+                          <span className={styles.docTitulo}>{doc.titulo}</span>
+                          <a
+                            href={doc.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.repoLink}
+                          >
+                            {doc.url}
+                          </a>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.modalFooter}>
+              <button
+                type="button"
+                onClick={() => setModalDocAberto(false)}
+                className={styles.modalOkBtn}
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {modalIssuesAberto && (
+        <div
+          className={styles.modalBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-issues-titulo"
+          onClick={() => setModalIssuesAberto(false)}
+        >
+          <div
+            className={styles.modalCard}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={styles.modalHeader}>
+              <div className={styles.modalTitleGroup}>
+                <Bug
+                  size={22}
+                  strokeWidth={2.2}
+                  className={styles.sectionIcon}
+                />
+                <h2 id="modal-issues-titulo">Issues (SonarQube)</h2>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Fechar modal de issues"
+                onClick={() => setModalIssuesAberto(false)}
+                className={styles.modalCloseBtn}
+              >
+                <X size={20} strokeWidth={2.2} />
+              </button>
+            </div>
+
+            <div className={styles.modalBody}>
+              <div className={styles.sonarPlaceholderBanner}>
+                <ShieldAlert
+                  size={22}
+                  strokeWidth={2.2}
+                  className={styles.infoIcon}
+                />
+                <span>
+                  Integração com o SonarQube pendente — exibindo estrutura placeholder para o projeto {projeto.nome}.
+                </span>
+              </div>
+
+              <div className={styles.sonarResumoGrid}>
+                <div className={styles.sonarResumoCard}>
+                  <span className={styles.itemLabel}>Bugs</span>
+                  <span className={styles.sonarResumoValor}>--</span>
+                </div>
+
+                <div className={styles.sonarResumoCard}>
+                  <span className={styles.itemLabel}>Vulnerabilidades</span>
+                  <span className={styles.sonarResumoValor}>--</span>
+                </div>
+
+                <div className={styles.sonarResumoCard}>
+                  <span className={styles.itemLabel}>Code Smells</span>
+                  <span className={styles.sonarResumoValor}>--</span>
+                </div>
+              </div>
+
+              <div className={styles.docsLista}>
+                {SONARQUBE_ISSUES_PLACEHOLDER.map((issue) => (
+                  <div key={issue.id} className={styles.sonarIssueCard}>
+                    <div className={styles.sonarIssueTop}>
+                      <span className={styles.docTitulo}>{issue.mensagem}</span>
+                      <span className={styles.sonarBadge}>
+                        {issue.severidade} • {issue.tipo}
+                      </span>
+                    </div>
+                    <span className={styles.sonarSubinfo}>
+                      Arquivo: {issue.arquivo}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className={styles.modalFooter}>
+              <button
+                type="button"
+                onClick={() => setModalIssuesAberto(false)}
+                className={styles.modalOkBtn}
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
