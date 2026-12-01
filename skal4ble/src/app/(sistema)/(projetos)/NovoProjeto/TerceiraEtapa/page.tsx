@@ -210,7 +210,7 @@ export default function TerceiraEtapa() {
         setIsLoading(true);
         setLoadError(null);
 
-        const response = await UsuarioService.ListarUsuariosProjeto({
+        const response = await UsuarioService.ListarUsuarios({
           nome: "",
           nomeGithub: "",
           cargo: "",

@@ -14,6 +14,9 @@ import {
 } from 'lucide-react';
 import { CustomPieChart, type PieDataItem } from '@/src/components/ui/(graficos)/pie/CustomPieChart';
 import estilos from './detalhes-funcionarios.module.css';
+import { Usuario } from '@/src/@types/usuario';
+import { useParams } from 'next/navigation';
+import { UsuarioService } from '@/src/services/UsuarioService';
 
 type PeriodoKey = '30d' | '90d' | '12m';
 
@@ -21,6 +24,47 @@ interface MetricaDesempenho {
   nome: string;
   valor: number;
   cor: string;
+}
+
+interface PerfilForm {
+  emailGithub: string;
+  nomeGithub: string;
+  email: string;
+}
+
+interface InfoGeralForm {
+  cargo: string;
+  especialidade: string;
+  tempoEmpresa: string;
+  aptidao: string;
+}
+
+function formatarTempoEmpresa(dataAdmissao?: string): string {
+  if (!dataAdmissao) return '';
+  const data = new Date(dataAdmissao);
+  if (isNaN(data.getTime())) return '';
+  return `Na L4 desde ${data.toLocaleDateString('pt-BR')}`;
+}
+
+function usuarioParaForms(usuario: Usuario): {
+  nome: string;
+  perfil: PerfilForm;
+  infoGeral: InfoGeralForm;
+} {
+  return {
+    nome: usuario.nomeUsuario ?? '',
+    perfil: {
+      emailGithub: usuario.emailsGit?.join(', ') ?? '',
+      nomeGithub: '', // não existe na API
+      email: usuario.emailPessoal ?? '',
+    },
+    infoGeral: {
+      cargo: usuario.cargo ?? '',
+      especialidade: usuario.atuacao ?? '',
+      tempoEmpresa: formatarTempoEmpresa(usuario.dataAdmissao),
+      aptidao: '', // não existe na API
+    },
+  };
 }
 
 const PERIODOS: { value: PeriodoKey; label: string }[] = [
@@ -78,18 +122,24 @@ const DADOS_POR_PERIODO: Record<
 };
 
 export default function DetalhesFuncionariosPage() {
-  /* Exemplo de dados isso vai ser chamado na API posteriormente */
-  const [nomeFuncionario, setNomeFuncionario] = useState('Funcionário');
-  const [perfilForm, setPerfilForm] = useState({
-    emailGithub: 'ShouldBe@gmail.com',
-    nomeGithub: '@usuario',
-    email: 'email@skal4ble.com',
+  const params = useParams();
+  const id = Array.isArray(params?.id) ? params.id[0] : params?.id;
+
+  const [usuario, setUsuario] = useState<Usuario>();
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
+
+  const [nomeFuncionario, setNomeFuncionario] = useState('');
+  const [perfilForm, setPerfilForm] = useState<PerfilForm>({
+    emailGithub: '',
+    nomeGithub: '',
+    email: '',
   });
-  const [infoGeralForm, setInfoGeralForm] = useState({
-    cargo: 'Desenvolvedor Júnior',
-    especialidade: 'Full-Stack',
-    tempoEmpresa: 'Na L4 desde 24/09/2007',
-    aptidao: 'C# • Python • JavaScript',
+  const [infoGeralForm, setInfoGeralForm] = useState<InfoGeralForm>({
+    cargo: '',
+    especialidade: '',
+    tempoEmpresa: '',
+    aptidao: '',
   });
 
   const [periodoSelecionado, setPeriodoSelecionado] = useState<PeriodoKey>('30d');
@@ -100,6 +150,41 @@ export default function DetalhesFuncionariosPage() {
   const periodoRef = useRef<HTMLDivElement | null>(null);
   const editarRef = useRef<HTMLDivElement | null>(null);
 
+  function aplicarUsuarioNosForms(u: Usuario) {
+    const { nome, perfil, infoGeral } = usuarioParaForms(u);
+    setNomeFuncionario(nome);
+    setPerfilForm(perfil);
+    setInfoGeralForm(infoGeral);
+  }
+
+  // Busca do usuário
+  useEffect(() => {
+    if (!id) return;
+
+    let cancelado = false;
+
+    async function carregar() {
+      try {
+        setCarregando(true);
+        setErro(null);
+        const response = await UsuarioService.ObterUsuarioPorId(id as string);
+        if (cancelado) return;
+        setUsuario(response);
+        aplicarUsuarioNosForms(response);
+      } catch (error: any) {
+        if (!cancelado) setErro(error?.message ?? 'Erro ao carregar funcionário');
+      } finally {
+        if (!cancelado) setCarregando(false);
+      }
+    }
+
+    carregar();
+    return () => {
+      cancelado = true;
+    };
+  }, [id]);
+
+  // Click outside (roda uma vez)
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
@@ -199,20 +284,26 @@ export default function DetalhesFuncionariosPage() {
   }
 
   function handleCancelarEdicao() {
-    setNomeFuncionario('Funcionário');
-    setPerfilForm({
-      emailGithub: 'ShouldBe@gmail.com',
-      nomeGithub: '@usuario',
-      email: 'email@skal4ble.com',
-    });
-    setInfoGeralForm({
-      cargo: 'Desenvolvedor Júnior',
-      especialidade: 'Full-Stack',
-      tempoEmpresa: 'Na L4 desde 24/09/2007',
-      aptidao: 'C# • Python • JavaScript',
-    });
+    if (usuario) aplicarUsuarioNosForms(usuario);
     setModoEdicaoAtivo(false);
     setIsEditarOpen(false);
+  }
+
+  // Estados de loading/erro: sempre DEPOIS de todos os hooks
+  if (carregando) {
+    return (
+      <section className={estilos.conteudoPagina}>
+        <p>Carregando...</p>
+      </section>
+    );
+  }
+
+  if (erro) {
+    return (
+      <section className={estilos.conteudoPagina}>
+        <p>{erro}</p>
+      </section>
+    );
   }
 
   return (
@@ -261,8 +352,9 @@ export default function DetalhesFuncionariosPage() {
               <img
                 src="/icon/IDown.svg"
                 alt=""
-                className={`${estilos.buttonIcon} ${estilos.filterChevron} button-icon filter-chevron ${isEditarOpen ? `${estilos.open} open` : ''
-                  }`}
+                className={`${estilos.buttonIcon} ${estilos.filterChevron} button-icon filter-chevron ${
+                  isEditarOpen ? `${estilos.open} open` : ''
+                }`}
               />
             </button>
 
@@ -297,7 +389,7 @@ export default function DetalhesFuncionariosPage() {
 
       {/* Grade de 3 Colunas */}
       <div className={estilos.gradePrincipal}>
-        {/* COLUNA 1: Container único com Nome + Foto original + Dados + Informações Gerais */}
+        {/* COLUNA 1: Container único com Nome + Foto + Dados + Informações Gerais */}
         <section className={`${estilos.card} ${estilos.cardPerfilUnico}`}>
           {modoEdicaoAtivo ? (
             <input
@@ -313,7 +405,7 @@ export default function DetalhesFuncionariosPage() {
 
           <div className={estilos.containerFoto}>
             <img
-              src="/icon/IShouldFuncionario.SVG"
+              src={usuario?.imagem || '/icon/IShouldFuncionario.SVG'}
               alt="Foto do Funcionário"
               className={estilos.fotoFuncionario}
             />
@@ -419,8 +511,9 @@ export default function DetalhesFuncionariosPage() {
                   <img
                     src="/icon/IDown.svg"
                     alt=""
-                    className={`${estilos.buttonIcon} ${estilos.filterChevron} button-icon filter-chevron ${isPeriodoOpen ? `${estilos.open} open` : ''
-                      }`}
+                    className={`${estilos.buttonIcon} ${estilos.filterChevron} button-icon filter-chevron ${
+                      isPeriodoOpen ? `${estilos.open} open` : ''
+                    }`}
                   />
                 </button>
 
@@ -432,8 +525,9 @@ export default function DetalhesFuncionariosPage() {
                         <button
                           key={opcao.value}
                           type="button"
-                          className={`${estilos.dropdownItem} ${selecionado ? estilos.dropdownItemAtivo : ''
-                            }`}
+                          className={`${estilos.dropdownItem} ${
+                            selecionado ? estilos.dropdownItemAtivo : ''
+                          }`}
                           onClick={() => {
                             setPeriodoSelecionado(opcao.value);
                             setIsPeriodoOpen(false);
@@ -449,7 +543,6 @@ export default function DetalhesFuncionariosPage() {
               </div>
             </div>
 
-            {/* Formato A ativo por padrão (você pode trocar pelo Formato B ou C acima) */}
             <div className={`${estilos.areaInterna} ${estilos.formatoA}`}>
               <div className={estilos.palcoBarrasA}>
                 {metricasDesempenho.map((item) => (
