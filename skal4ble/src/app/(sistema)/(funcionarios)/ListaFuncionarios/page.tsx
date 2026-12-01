@@ -1,14 +1,17 @@
 
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 import { ListaF } from "@/src/components/ui/(listas)/lista-funcionarios/lista";
-import { OverviewPanel } from "@/src/components/ui/overview/overview";
 
 import { Usuario } from "@/src/@types/usuario";
 import { cargo } from "@/src/@types/cargo";
 import { atuacao } from "@/src/@types/atuacao";
+
+import FilterMenu, {
+    FilterField,
+} from "@/src/components/ui/filter/FilterMenu";
 
 import { UsuarioService } from "@/src/services/UsuarioService";
 import { cargoService } from "@/src/services/cargoService";
@@ -25,7 +28,7 @@ type UsuarioItem = Usuario & {
     canTeach?: boolean;
 };
 
-// Normaliza textos para facilitar as comparações
+// Normaliza textos para comparação
 const normalizeText = (text?: string | null) =>
     (text ?? "")
         .normalize("NFD")
@@ -33,7 +36,7 @@ const normalizeText = (text?: string | null) =>
         .toLowerCase()
         .trim();
 
-// Converte o valor de aptidão para boolean
+// Converte valores para boolean
 const normalizeBoolean = (value: unknown): boolean => {
     if (typeof value === "boolean") return value;
 
@@ -46,46 +49,39 @@ const normalizeBoolean = (value: unknown): boolean => {
 
 // Filtros iniciais
 const INITIAL_FILTERS = {
-    affinity: "",
-    role: "",
+    atuacao: "",
+    cargo: "",
     canTeach: "",
 };
 
-type FilterKey = keyof typeof INITIAL_FILTERS;
-
 export default function ListagemFuncionarios() {
 
-    // Lista de funcionários
-    const [usuarios, setUsuarios] = useState<UsuarioItem[]>([]);
+    // Funcionários
+    const [members, setMembers] = useState<UsuarioItem[]>([]);
 
-    // Listas utilizadas nos filtros
+    // Dados para os filtros
     const [cargos, setCargos] = useState<cargo[]>([]);
     const [atuacoes, setAtuacoes] = useState<atuacao[]>([]);
 
-    // Carregamentos
+    // Carregamento
     const [isLoading, setIsLoading] = useState(true);
     const [isLoadingFilters, setIsLoadingFilters] = useState(true);
 
-    // Controle da seleção de funcionário
-    const [selectedMember, setSelectedMember] = useState<Usuario | null>(null);
-
-    // Controle dos filtros e pesquisa
-    const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+    // Pesquisa e filtros
     const [searchQuery, setSearchQuery] = useState("");
     const [filters, setFilters] = useState(INITIAL_FILTERS);
 
-    const filtersRef = useRef<HTMLDivElement>(null);
-
-    const activeFiltersCount = Object.values(filters).filter(Boolean).length;
+    // Funcionário selecionado
+    const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
 
     // ==========================================
     // CARREGAR FUNCIONÁRIOS
     // ==========================================
 
     useEffect(() => {
+        let ativo = true;
 
         async function fetchMembers() {
-
             try {
                 setIsLoading(true);
 
@@ -152,7 +148,9 @@ export default function ListagemFuncionarios() {
                     }
                 );
 
-                setUsuarios(formattedMembers);
+                if (ativo) {
+                    setMembers(formattedMembers);
+                }
 
             } catch (error) {
                 console.error(
@@ -160,12 +158,17 @@ export default function ListagemFuncionarios() {
                     error
                 );
             } finally {
-                setIsLoading(false);
+                if (ativo) {
+                    setIsLoading(false);
+                }
             }
         }
 
         fetchMembers();
 
+        return () => {
+            ativo = false;
+        };
     }, []);
 
     // ==========================================
@@ -173,9 +176,9 @@ export default function ListagemFuncionarios() {
     // ==========================================
 
     useEffect(() => {
+        let ativo = true;
 
         async function fetchFilters() {
-
             try {
                 setIsLoadingFilters(true);
 
@@ -187,8 +190,10 @@ export default function ListagemFuncionarios() {
                 console.log("Cargos recebidos:", listaCargos);
                 console.log("Atuações recebidas:", listaAtuacoes);
 
-                setCargos(listaCargos);
-                setAtuacoes(listaAtuacoes);
+                if (ativo) {
+                    setCargos(listaCargos);
+                    setAtuacoes(listaAtuacoes);
+                }
 
             } catch (error) {
                 console.error(
@@ -196,28 +201,62 @@ export default function ListagemFuncionarios() {
                     error
                 );
             } finally {
-                setIsLoadingFilters(false);
+                if (ativo) {
+                    setIsLoadingFilters(false);
+                }
             }
         }
 
         fetchFilters();
 
+        return () => {
+            ativo = false;
+        };
     }, []);
+
+    // ==========================================
+    // CAMPOS DINÂMICOS DO FILTERMENU
+    // ==========================================
+
+    const EMPLOYEE_FILTER_FIELDS: FilterField[] = useMemo(() => [
+        {
+            key: "atuacao",
+            label: "Atuação",
+            placeholder: "Todas as atuações",
+            options: atuacoes.map((item) => ({
+                value: normalizeText(item.nomeAtuacao),
+                label: item.nomeAtuacao,
+            })),
+        },
+        {
+            key: "cargo",
+            label: "Cargo",
+            placeholder: "Todos os cargos",
+            options: cargos.map((item) => ({
+                value: normalizeText(item.nomeCargo),
+                label: item.nomeCargo,
+            })),
+        },
+        {
+            key: "canTeach",
+            label: "Apto a Ensinar",
+            placeholder: "Todos",
+            options: [
+                { value: "sim", label: "Sim" },
+                { value: "nao", label: "Não" },
+            ],
+        },
+    ], [atuacoes, cargos]);
 
     // ==========================================
     // ALTERAR FILTROS
     // ==========================================
 
-    const handleFilterChange = (
-        key: FilterKey,
-        value: string
-    ) => {
-
+    const handleFilterChange = (key: string, value: string) => {
         setFilters((prev) => ({
             ...prev,
             [key]: value === "nenhum" ? "" : value,
         }));
-
     };
 
     // ==========================================
@@ -233,33 +272,37 @@ export default function ListagemFuncionarios() {
     // ==========================================
 
     const filteredMembers = useMemo(() => {
-
         const normalizedSearch = normalizeText(searchQuery);
 
-        return usuarios.filter((usuario) => {
+        return members.filter((member) => {
 
             // Pesquisa geral
             if (normalizedSearch) {
 
                 const matchesName = normalizeText(
-                    usuario.nomeUsuario
+                    member.nomeUsuario
                 ).includes(normalizedSearch);
 
                 const matchesGithub = normalizeText(
-                    usuario.github ?? ""
+                    member.github ?? ""
+                ).includes(normalizedSearch);
+
+                const matchesEmail = normalizeText(
+                    member.emailPessoal ?? ""
                 ).includes(normalizedSearch);
 
                 const matchesCargo = normalizeText(
-                    usuario.cargo ?? ""
+                    member.cargo ?? ""
                 ).includes(normalizedSearch);
 
                 const matchesAtuacao = normalizeText(
-                    usuario.atuacao ?? ""
+                    member.atuacao ?? ""
                 ).includes(normalizedSearch);
 
                 if (
                     !matchesName &&
                     !matchesGithub &&
+                    !matchesEmail &&
                     !matchesCargo &&
                     !matchesAtuacao
                 ) {
@@ -268,33 +311,30 @@ export default function ListagemFuncionarios() {
             }
 
             // Filtro de atuação
-            if (filters.affinity) {
-
+            if (filters.atuacao) {
                 const normalizedAffinity = normalizeText(
-                    usuario.atuacao
+                    member.atuacao
                 );
 
-                if (normalizedAffinity !== filters.affinity) {
+                if (normalizedAffinity !== filters.atuacao) {
                     return false;
                 }
             }
 
             // Filtro de cargo
-            if (filters.role) {
-
+            if (filters.cargo) {
                 const normalizedRole = normalizeText(
-                    usuario.cargo
+                    member.cargo
                 );
 
-                if (normalizedRole !== filters.role) {
+                if (normalizedRole !== filters.cargo) {
                     return false;
                 }
             }
 
             // Filtro de aptidão para ensinar
             if (filters.canTeach) {
-
-                const isMentor = Boolean(usuario.canTeach);
+                const isMentor = Boolean(member.canTeach);
 
                 if (
                     filters.canTeach === "sim" &&
@@ -314,89 +354,19 @@ export default function ListagemFuncionarios() {
             return true;
         });
 
-    }, [searchQuery, filters, usuarios]);
-
-    // ==========================================
-    // FUNCIONÁRIO SELECIONADO
-    // ==========================================
-
-    const visibleSelectedMember = useMemo(() => {
-
-        if (!selectedMember) return null;
-
-        return filteredMembers.some(
-            (member) =>
-                member.usuarioId === selectedMember.usuarioId
-        )
-            ? selectedMember
-            : null;
-
-    }, [selectedMember, filteredMembers]);
+    }, [searchQuery, filters, members]);
 
     // ==========================================
     // SELECIONAR FUNCIONÁRIO
     // ==========================================
 
-    const handleSelectMember = (usuario: Usuario) => {
-
-        setSelectedMember((prev) =>
-            prev?.usuarioId === usuario.usuarioId
+    const handleSelectMember = (member: Usuario) => {
+        setSelectedMemberId((prev) =>
+            prev === member.usuarioId
                 ? null
-                : usuario
+                : member.usuarioId
         );
-
     };
-
-    // ==========================================
-    // FECHAR FILTROS AO CLICAR FORA
-    // ==========================================
-
-    useEffect(() => {
-
-        function handleClickOutside(event: MouseEvent) {
-
-            if (
-                filtersRef.current &&
-                !filtersRef.current.contains(event.target as Node)
-            ) {
-                setIsFiltersOpen(false);
-            }
-
-        }
-
-        function handleKeyDown(event: KeyboardEvent) {
-
-            if (event.key === "Escape") {
-                setIsFiltersOpen(false);
-            }
-
-        }
-
-        document.addEventListener(
-            "mousedown",
-            handleClickOutside
-        );
-
-        document.addEventListener(
-            "keydown",
-            handleKeyDown
-        );
-
-        return () => {
-
-            document.removeEventListener(
-                "mousedown",
-                handleClickOutside
-            );
-
-            document.removeEventListener(
-                "keydown",
-                handleKeyDown
-            );
-
-        };
-
-    }, []);
 
     // ==========================================
     // TELA
@@ -404,7 +374,6 @@ export default function ListagemFuncionarios() {
 
     return (
         <>
-
             {/* Cabeçalho */}
 
             <header className="header-projetos">
@@ -444,7 +413,6 @@ export default function ListagemFuncionarios() {
                     </label>
 
                     {searchQuery && (
-
                         <button
                             type="button"
                             className="search-clear-btn"
@@ -453,271 +421,24 @@ export default function ListagemFuncionarios() {
                         >
                             ×
                         </button>
-
                     )}
 
                 </div>
 
-                {/* Menu de filtros */}
+                {/* Filtros */}
 
-                <div
-                    ref={filtersRef}
-                    className="filter-wrapper"
-                >
-
-                    <button
-                        type="button"
-                        className="filter-toggle-btn"
-                        onClick={() =>
-                            setIsFiltersOpen((prev) => !prev)
-                        }
-                        aria-expanded={isFiltersOpen}
-                        aria-controls="menu-filtros-funcionarios"
-                    >
-
-                        <svg
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                        >
-                            <line
-                                x1="4"
-                                y1="6"
-                                x2="20"
-                                y2="6"
-                            />
-
-                            <line
-                                x1="7"
-                                y1="12"
-                                x2="17"
-                                y2="12"
-                            />
-
-                            <line
-                                x1="10"
-                                y1="18"
-                                x2="14"
-                                y2="18"
-                            />
-
-                        </svg>
-
-                        <span>Filtros</span>
-
-                        {activeFiltersCount > 0 && (
-
-                            <span className="filter-badge">
-                                {activeFiltersCount}
-                            </span>
-
-                        )}
-
-                        <img
-                            src="/icon/IDown.svg"
-                            alt=""
-                            className={`button-icon filter-chevron ${
-                                isFiltersOpen ? "open" : ""
-                            }`}
-                        />
-
-                    </button>
-
-                    {/* Conteúdo do menu */}
-
-                    {isFiltersOpen && (
-
-                        <div
-                            id="menu-filtros-funcionarios"
-                            className="filters-dropdown"
-                            role="region"
-                            aria-label="Filtros de funcionários"
-                        >
-
-                            <div className="filters-dropdown-header">
-
-                                <span>Filtrar por</span>
-
-                                {activeFiltersCount > 0 && (
-
-                                    <button
-                                        type="button"
-                                        className="filters-clear-btn"
-                                        onClick={handleClearFilters}
-                                    >
-                                        Limpar
-                                    </button>
-
-                                )}
-
-                            </div>
-
-                            {/* FILTRO DE ATUAÇÃO */}
-
-                            <div className="campo-select">
-
-                                <select
-                                    className="select"
-                                    value={filters.affinity}
-                                    onChange={(e) =>
-                                        handleFilterChange(
-                                            "affinity",
-                                            e.target.value
-                                        )
-                                    }
-                                    disabled={isLoadingFilters}
-                                >
-
-                                    <option
-                                        value=""
-                                        disabled
-                                        hidden
-                                    >
-                                        {isLoadingFilters
-                                            ? "Carregando atuações..."
-                                            : "Atuação"}
-                                    </option>
-
-                                    <option value="nenhum">
-                                        Nenhum
-                                    </option>
-
-                                    {atuacoes.map((item) => (
-
-                                        <option
-                                            key={item.atuacaoId}
-                                            value={normalizeText(
-                                                item.nomeAtuacao
-                                            )}
-                                        >
-                                            {item.nomeAtuacao}
-                                        </option>
-
-                                    ))}
-
-                                </select>
-
-                                <img
-                                    src="/icon/IDown.svg"
-                                    alt=""
-                                    className="button-icon"
-                                />
-
-                            </div>
-
-                            {/* FILTRO DE CARGO */}
-
-                            <div className="campo-select">
-
-                                <select
-                                    className="select"
-                                    value={filters.role}
-                                    onChange={(e) =>
-                                        handleFilterChange(
-                                            "role",
-                                            e.target.value
-                                        )
-                                    }
-                                    disabled={isLoadingFilters}
-                                >
-
-                                    <option
-                                        value=""
-                                        disabled
-                                        hidden
-                                    >
-                                        {isLoadingFilters
-                                            ? "Carregando cargos..."
-                                            : "Cargo"}
-                                    </option>
-
-                                    <option value="nenhum">
-                                        Nenhum
-                                    </option>
-
-                                    {cargos.map((item) => (
-
-                                        <option
-                                            key={item.cargoId}
-                                            value={normalizeText(
-                                                item.nomeCargo
-                                            )}
-                                        >
-                                            {item.nomeCargo}
-                                        </option>
-
-                                    ))}
-
-                                </select>
-
-                                <img
-                                    src="/icon/IDown.svg"
-                                    alt=""
-                                    className="button-icon"
-                                />
-
-                            </div>
-
-                            {/* FILTRO DE APTIDÃO PARA ENSINAR */}
-
-                            <div className="campo-select">
-
-                                <select
-                                    className="select"
-                                    value={filters.canTeach}
-                                    onChange={(e) =>
-                                        handleFilterChange(
-                                            "canTeach",
-                                            e.target.value
-                                        )
-                                    }
-                                >
-
-                                    <option
-                                        value=""
-                                        disabled
-                                        hidden
-                                    >
-                                        Apto a Ensinar
-                                    </option>
-
-                                    <option value="nenhum">
-                                        Nenhum
-                                    </option>
-
-                                    <option value="sim">
-                                        Sim
-                                    </option>
-
-                                    <option value="nao">
-                                        Não
-                                    </option>
-
-                                </select>
-
-                                <img
-                                    src="/icon/IDown.svg"
-                                    alt=""
-                                    className="button-icon"
-                                />
-
-                            </div>
-
-                        </div>
-
-                    )}
-
-                </div>
+                <FilterMenu
+                    id="menu-filtros-funcionarios"
+                    ariaLabel="Filtros de funcionários"
+                    fields={EMPLOYEE_FILTER_FIELDS}
+                    values={filters}
+                    onChange={handleFilterChange}
+                    onClear={handleClearFilters}
+                />
 
             </div>
 
-            {/* Lista de funcionários e painel de indicadores */}
+            {/* Lista e painel lateral */}
 
             <section
                 className="row flex-1"
@@ -728,18 +449,18 @@ export default function ListagemFuncionarios() {
                 }}
             >
 
-                {/* Lista */}
+                {/* Lista de funcionários */}
 
                 <div
                     style={{
                         flex: 1,
                         minWidth: 0,
+                        width: "100%",
                         height: "95%",
                     }}
                 >
 
                     {isLoading ? (
-
                         <div
                             style={{
                                 display: "flex",
@@ -750,17 +471,12 @@ export default function ListagemFuncionarios() {
                         >
                             <p>Carregando funcionários...</p>
                         </div>
-
                     ) : (
-
                         <ListaF
                             members={filteredMembers}
                             onSelectMember={handleSelectMember}
-                            selectedMemberId={
-                                visibleSelectedMember?.usuarioId ?? null
-                            }
+                            selectedMemberId={selectedMemberId}
                         />
-
                     )}
 
                 </div>
@@ -769,43 +485,18 @@ export default function ListagemFuncionarios() {
 
                 <div style={{ height: "95%" }}>
 
-                    {visibleSelectedMember ? (
-
-                        <div
-                            key={`details-${visibleSelectedMember.usuarioId}`}
-                            className="container-25op panel-enter"
-                            style={{
-                                width: "420px",
-                                height: "100%",
-                                flexShrink: 0,
-                            }}
-                        />
-
-                    ) : (
-
-                        <div
-                            key="overview"
-                            className="panel-enter"
-                            style={{
-                                height: "100%",
-                            }}
-                        >
-
-                            <OverviewPanel
-                                totalEmployees={usuarios.length}
-                                assignedTickets={248}
-                                toolsCount={8}
-                                productivityAvg={82}
-                            />
-
-                        </div>
-
-                    )}
+                    <div
+                        key="overview"
+                        className="panel-enter"
+                        style={{
+                            height: "100%",
+                        }}
+                    >
+                    </div>
 
                 </div>
 
             </section>
-
         </>
     );
 }

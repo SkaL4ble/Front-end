@@ -15,8 +15,10 @@ export interface ListarUsuarios {
     usuarioId: string,
     nomeUsuario: string,
     emailPessoal: string,
+    tipoUsuario?: string,
     cargo: string,
-    atuacao: string
+    atuacao: string,
+    imagem: string,
 }
 
 

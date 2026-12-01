@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
@@ -17,12 +16,7 @@ import { atuacaoService } from "@/src/services/atuacaoService";
 import {
   carregarDraftNovoProjeto,
   salvarDraftNovoProjeto,
-  limparDraftNovoProjeto,
 } from "@/src/@types/novo-projeto-draft";
-
-// ==========================================
-// TIPAGENS
-// ==========================================
 
 type UsuarioItem = Omit<Usuario, "cargo" | "atuacao"> & {
   cargo: string;
@@ -41,10 +35,6 @@ type UsuarioItem = Omit<Usuario, "cargo" | "atuacao"> & {
 type MemberItem = UsuarioItem & {
   projectType?: string;
 };
-
-// ==========================================
-// FUNÇÕES AUXILIARES
-// ==========================================
 
 // Normaliza textos para comparação
 const normalizeText = (text?: string | null) =>
@@ -138,10 +128,6 @@ function obterImagem(imagem: unknown): string {
   return "/avatars/kayo.png";
 }
 
-// ==========================================
-// FILTROS
-// ==========================================
-
 const INITIAL_FILTERS = {
   affinity: "",
   role: "",
@@ -149,10 +135,6 @@ const INITIAL_FILTERS = {
 };
 
 type FilterKey = keyof typeof INITIAL_FILTERS;
-
-// ==========================================
-// COMPONENTE PRINCIPAL
-// ==========================================
 
 export default function TerceiraEtapa() {
   const router = useRouter();
@@ -179,13 +161,11 @@ export default function TerceiraEtapa() {
   // Cadastro
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const filtersRef = useRef<HTMLDivElement>(null);
 
-  // ==========================================
-  // RECUPERAR DRAFT
-  // ==========================================
-
+  // Carrega os funcionários selecionados anteriormente no rascunho
   useEffect(() => {
     const draft = carregarDraftNovoProjeto();
 
@@ -209,10 +189,7 @@ export default function TerceiraEtapa() {
     });
   }, []);
 
-  // ==========================================
-  // SALVAR SELEÇÃO NO DRAFT
-  // ==========================================
-
+  // Salva os funcionários selecionados no rascunho
   const persistirEtapa3 = (nextMemberIds: string[]) => {
     const draft = carregarDraftNovoProjeto();
 
@@ -226,14 +203,12 @@ export default function TerceiraEtapa() {
     });
   };
 
-  // ==========================================
-  // CARREGAR FUNCIONÁRIOS DA API
-  // ==========================================
-
+  // Consumo da API de funcionários
   useEffect(() => {
     async function fetchMembers() {
       try {
         setIsLoading(true);
+        setLoadError(null);
 
         const response = await UsuarioService.ListarUsuariosProjeto({
           nome: "",
@@ -255,7 +230,6 @@ export default function TerceiraEtapa() {
         const formattedMembers: MemberItem[] = listaUsuarios.map(
           (item: any) => {
             const nomeCargo = obterCargo(item.cargo);
-
             const nomeAtuacao = obterAtuacao(item.atuacao);
 
             const nomeUsuario =
@@ -305,17 +279,15 @@ export default function TerceiraEtapa() {
         );
 
         setUsuarios(formattedMembers);
-
       } catch (error) {
         console.error(
           "Erro ao carregar funcionários:",
           error
         );
 
-        setSubmitError(
-          "Não foi possível carregar os funcionários."
+        setLoadError(
+          "Não foi possível carregar os funcionários. Tente atualizar a página."
         );
-
       } finally {
         setIsLoading(false);
       }
@@ -324,10 +296,7 @@ export default function TerceiraEtapa() {
     fetchMembers();
   }, []);
 
-  // ==========================================
-  // CARREGAR CARGOS E ATUAÇÕES
-  // ==========================================
-
+  // Consumo da API de cargos e atuações
   useEffect(() => {
     async function fetchFilters() {
       try {
@@ -343,13 +312,11 @@ export default function TerceiraEtapa() {
 
         setCargos(listaCargos);
         setAtuacoes(listaAtuacoes);
-
       } catch (error) {
         console.error(
           "Erro ao carregar cargos e atuações:",
           error
         );
-
       } finally {
         setIsLoadingFilters(false);
       }
@@ -358,18 +325,12 @@ export default function TerceiraEtapa() {
     fetchFilters();
   }, []);
 
-  // ==========================================
-  // CONTAGEM DOS FILTROS
-  // ==========================================
-
+  // Quantidade de filtros ativos
   const activeFiltersCount = Object.values(filters).filter(
     Boolean
   ).length;
 
-  // ==========================================
-  // ALTERAR FILTROS
-  // ==========================================
-
+  // Altera um filtro
   const handleFilterChange = (
     key: FilterKey,
     value: string
@@ -382,18 +343,12 @@ export default function TerceiraEtapa() {
     }));
   };
 
-  // ==========================================
-  // LIMPAR FILTROS
-  // ==========================================
-
+  // Limpa todos os filtros
   const handleClearFilters = () => {
     setFilters(INITIAL_FILTERS);
   };
 
-  // ==========================================
-  // SELECIONAR / DESMARCAR FUNCIONÁRIO
-  // ==========================================
-
+  // Seleciona ou remove um funcionário
   const handleToggleMember = (memberId: string) => {
     setSelectedMemberIds((prev) => {
       const updated = prev.includes(memberId)
@@ -406,15 +361,11 @@ export default function TerceiraEtapa() {
     });
   };
 
-  // ==========================================
-  // FILTRAR FUNCIONÁRIOS
-  // ==========================================
-
+  // Pesquisa e filtragem dos funcionários
   const filteredMembers = useMemo(() => {
     const normalizedSearch = normalizeText(searchQuery);
 
     return usuarios.filter((usuario) => {
-
       // Pesquisa geral
       if (normalizedSearch) {
         const matchesName = normalizeText(
@@ -486,13 +437,9 @@ export default function TerceiraEtapa() {
 
       return true;
     });
-
   }, [searchQuery, filters, usuarios]);
 
-  // ==========================================
-  // FUNCIONÁRIOS PARA A LISTAGEM
-  // ==========================================
-
+  // Prepara os funcionários para a lista
   const membersForList = useMemo(
     () =>
       filteredMembers.map((member) => ({
@@ -504,10 +451,7 @@ export default function TerceiraEtapa() {
     [filteredMembers]
   );
 
-  // ==========================================
-  // FECHAR FILTROS AO CLICAR FORA
-  // ==========================================
-
+  // Fecha os filtros ao clicar fora ou pressionar ESC
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -547,20 +491,14 @@ export default function TerceiraEtapa() {
     };
   }, []);
 
-  // ==========================================
-  // VOLTAR PARA ETAPA 2
-  // ==========================================
-
+  // Volta para a segunda etapa
   const handleVoltarParaEtapa2 = () => {
     persistirEtapa3(selectedMemberIds);
 
     router.push("/NovoProjeto/SegundaEtapa");
   };
 
-  // ==========================================
-  // CADASTRAR PROJETO
-  // ==========================================
-
+  // Prepara os dados para o cadastro final
   const handleCadastrar = async () => {
     setSubmitError(null);
     setIsSubmitting(true);
@@ -585,29 +523,19 @@ export default function TerceiraEtapa() {
       // 3. Chamar POST /api/SonarQube/projetos/local.
       // 4. Vincular o projeto ao SonarQube.
 
-      // Remover esta limpeza quando a integração do POST for implementada.
-      // Atualmente o cadastro ainda não está sendo enviado à API.
-
-      void limparDraftNovoProjeto;
-
-      // Não limpar o draft nem redirecionar antes de
-      // implementar e confirmar o cadastro pela API.
-
+      // O POST de criação ainda não foi integrado.
+      // Portanto, mantenha o rascunho e permaneça nesta etapa
+      // até que o cadastro seja enviado e confirmado pela API.
     } catch (error) {
       console.error("Erro ao cadastrar projeto:", error);
 
       setSubmitError(
         "Não foi possível concluir o cadastro. Verifique os dados ou tente novamente."
       );
-
     } finally {
       setIsSubmitting(false);
     }
   };
-
-  // ==========================================
-  // TELA
-  // ==========================================
 
   return (
     <>
@@ -726,7 +654,7 @@ export default function TerceiraEtapa() {
                 )}
               </div>
 
-              {/* FILTRO DE ATUAÇÃO */}
+              {/* Filtro de atuação */}
 
               <div className="campo-select">
                 <select
@@ -767,7 +695,7 @@ export default function TerceiraEtapa() {
                 />
               </div>
 
-              {/* FILTRO DE CARGO */}
+              {/* Filtro de cargo */}
 
               <div className="campo-select">
                 <select
@@ -808,7 +736,7 @@ export default function TerceiraEtapa() {
                 />
               </div>
 
-              {/* FILTRO DE APTIDÃO PARA ENSINAR */}
+              {/* Filtro de aptidão para ensinar */}
 
               <div className="campo-select">
                 <select
@@ -873,6 +801,12 @@ export default function TerceiraEtapa() {
           >
             <p>Carregando funcionários...</p>
           </div>
+        ) : loadError ? (
+          <p role="alert" style={{ color: "#f87171" }}>
+            {loadError}
+          </p>
+        ) : usuarios.length === 0 ? (
+          <p>Nenhum funcionário foi encontrado.</p>
         ) : (
           <ListaF
             members={membersForList}
@@ -897,7 +831,7 @@ export default function TerceiraEtapa() {
         </p>
       )}
 
-      {/* Rodapé */}
+      {/* Botões de navegação */}
 
       <div className="form-actions">
         <button
