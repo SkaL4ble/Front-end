@@ -8,6 +8,33 @@
   overflow: hidden;
 }
 
+.statusBadge {
+  display: inline-block;
+  padding-bottom: 0.15rem;
+  border-bottom: 2px solid transparent;
+  font-weight: 600;
+}
+
+/* Em Andamento -> tom de roxo/azul suave */
+.statusEmAndamento {
+  border-bottom-color: rgba(57, 12, 136, 0.55);
+}
+
+/* Concluído -> verde discreto */
+.statusConcluido {
+  border-bottom-color: rgba(22, 163, 74, 0.65);
+}
+
+/* Atrasado -> vermelho/âmbar discreto */
+.statusAtrasado {
+  border-bottom-color: rgba(220, 38, 38, 0.65);
+}
+
+/* Outros status -> cinza/roxo bem sutil */
+.statusNeutro {
+  border-bottom-color: rgba(17, 14, 0, 0.25);
+}
+
 /* 1ª coluna rente à esquerda, botões rentes à direita e colunas centrais distribuídas por igual */
 .headerGrid,
 .rowCard {

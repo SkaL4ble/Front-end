@@ -21,7 +21,7 @@ import {
 
 import { cargoService } from "@/src/services/cargoService";
 import { atuacaoService } from "@/src/services/atuacaoService";
-import { UsuarioService } from "@/src/services/UsuarioService";
+import { UsuarioService } from "@/src/services/usuarioService";
 
 import styles from "./NF.module.css";
 

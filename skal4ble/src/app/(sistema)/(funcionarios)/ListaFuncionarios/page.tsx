@@ -13,7 +13,7 @@ import FilterMenu, {
     FilterField,
 } from "@/src/components/ui/filter/FilterMenu";
 
-import { UsuarioService } from "@/src/services/UsuarioService";
+import { UsuarioService } from "@/src/services/usuarioService";
 import { cargoService } from "@/src/services/cargoService";
 import { atuacaoService } from "@/src/services/atuacaoService";
 

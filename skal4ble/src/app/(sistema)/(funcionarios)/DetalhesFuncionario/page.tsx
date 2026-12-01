@@ -16,7 +16,11 @@ import { CustomPieChart, type PieDataItem } from '@/src/components/ui/(graficos)
 import estilos from './detalhes-funcionarios.module.css';
 import { Usuario } from '@/src/@types/usuario';
 import { useParams } from 'next/navigation';
-import { UsuarioService } from '@/src/services/UsuarioService';
+import { UsuarioService } from '@/src/services/usuarioService';
+import { Metricas } from '@/src/@types/metricas';
+import { MetricasService } from '@/src/services/api/metricasService';
+import { cargoService } from '@/src/services/cargoService';
+import { AtuacaoService } from '@/src/services/api/atuacaoService';
 
 type PeriodoKey = '30d' | '90d' | '12m';
 
@@ -46,7 +50,31 @@ function formatarTempoEmpresa(dataAdmissao?: string): string {
   return `Na L4 desde ${data.toLocaleDateString('pt-BR')}`;
 }
 
-function usuarioParaForms(usuario: Usuario): {
+function normalizarNota(valor?: number | null): number {
+  if (valor == null || isNaN(valor)) return 0;
+  return Math.min(100, Math.max(0, Math.round(valor)));
+}
+
+function formatarPeriodoMetricas(inicio?: Date | string, fim?: Date | string): string {
+  if (!inicio || !fim) return '';
+  const i = new Date(inicio);
+  const f = new Date(fim);
+  if (isNaN(i.getTime()) || isNaN(f.getTime())) return '';
+  return `${i.toLocaleDateString('pt-BR')} a ${f.toLocaleDateString('pt-BR')}`;
+}
+
+// Aceita tanto uma string quanto um objeto { nomeCargo } vindo do cargoService
+function extrairNomeCargo(resposta: unknown): string | null {
+  if (!resposta) return null;
+  if (typeof resposta === 'string') return resposta;
+  const r = resposta as { nomeCargo?: string; nome?: string };
+  return r.nomeCargo ?? r.nome ?? null;
+}
+
+function usuarioParaForms(
+  usuario: Usuario,
+  nomeCargo?: string | null
+): {
   nome: string;
   perfil: PerfilForm;
   infoGeral: InfoGeralForm;
@@ -59,7 +87,7 @@ function usuarioParaForms(usuario: Usuario): {
       email: usuario.emailPessoal ?? '',
     },
     infoGeral: {
-      cargo: usuario.cargo ?? '',
+      cargo: nomeCargo ?? usuario.cargo ?? '',
       especialidade: usuario.atuacao ?? '',
       tempoEmpresa: formatarTempoEmpresa(usuario.dataAdmissao),
       aptidao: '', // não existe na API
@@ -73,59 +101,35 @@ const PERIODOS: { value: PeriodoKey; label: string }[] = [
   { value: '12m', label: 'Últimos 12 meses' },
 ];
 
-const DADOS_POR_PERIODO: Record<
-  PeriodoKey,
-  {
-    metricas: MetricaDesempenho[];
-    ferramentas: PieDataItem[];
-  }
-> = {
-  '30d': {
-    metricas: [
-      { nome: 'Complexidade', valor: 82, cor: 'var(--roxo-escuro1)' },
-      { nome: 'Qualidade', valor: 94, cor: 'var(--roxo-claro1)' },
-      { nome: 'Quantidade', valor: 76, cor: 'var(--verde)' },
-      { nome: 'Velocidade', valor: 88, cor: 'var(--roxo-escuro2)' },
-    ],
-    ferramentas: [
-      { id: 'csharp', label: 'C# (40%)', value: 40, color: 'var(--roxo-escuro1)' },
-      { id: 'python', label: 'Python (35%)', value: 35, color: 'var(--roxo-claro1)' },
-      { id: 'javascript', label: 'JavaScript (25%)', value: 25, color: 'var(--verde)' },
-    ],
-  },
-  '90d': {
-    metricas: [
-      { nome: 'Complexidade', valor: 86, cor: 'var(--roxo-escuro1)' },
-      { nome: 'Qualidade', valor: 91, cor: 'var(--roxo-claro1)' },
-      { nome: 'Quantidade', valor: 84, cor: 'var(--verde)' },
-      { nome: 'Velocidade', valor: 85, cor: 'var(--roxo-escuro2)' },
-    ],
-    ferramentas: [
-      { id: 'csharp', label: 'C# (45%)', value: 45, color: 'var(--roxo-escuro1)' },
-      { id: 'python', label: 'Python (30%)', value: 30, color: 'var(--roxo-claro1)' },
-      { id: 'javascript', label: 'JavaScript (25%)', value: 25, color: 'var(--verde)' },
-    ],
-  },
-  '12m': {
-    metricas: [
-      { nome: 'Complexidade', valor: 79, cor: 'var(--roxo-escuro1)' },
-      { nome: 'Qualidade', valor: 92, cor: 'var(--roxo-claro1)' },
-      { nome: 'Quantidade', valor: 89, cor: 'var(--verde)' },
-      { nome: 'Velocidade', valor: 83, cor: 'var(--roxo-escuro2)' },
-    ],
-    ferramentas: [
-      { id: 'csharp', label: 'C# (38%)', value: 38, color: 'var(--roxo-escuro1)' },
-      { id: 'python', label: 'Python (32%)', value: 32, color: 'var(--roxo-claro1)' },
-      { id: 'javascript', label: 'JavaScript (30%)', value: 30, color: 'var(--verde)' },
-    ],
-  },
+// Ferramentas continuam mocadas (não existem no tipo Metricas)
+const FERRAMENTAS_POR_PERIODO: Record<PeriodoKey, PieDataItem[]> = {
+  '30d': [
+    { id: 'csharp', label: 'C# (40%)', value: 40, color: 'var(--roxo-escuro1)' },
+    { id: 'python', label: 'Python (35%)', value: 35, color: 'var(--roxo-claro1)' },
+    { id: 'javascript', label: 'JavaScript (25%)', value: 25, color: 'var(--verde)' },
+  ],
+  '90d': [
+    { id: 'csharp', label: 'C# (45%)', value: 45, color: 'var(--roxo-escuro1)' },
+    { id: 'python', label: 'Python (30%)', value: 30, color: 'var(--roxo-claro1)' },
+    { id: 'javascript', label: 'JavaScript (25%)', value: 25, color: 'var(--verde)' },
+  ],
+  '12m': [
+    { id: 'csharp', label: 'C# (38%)', value: 38, color: 'var(--roxo-escuro1)' },
+    { id: 'python', label: 'Python (32%)', value: 32, color: 'var(--roxo-claro1)' },
+    { id: 'javascript', label: 'JavaScript (30%)', value: 30, color: 'var(--verde)' },
+  ],
 };
 
 export default function DetalhesFuncionariosPage() {
   const params = useParams();
   const id = Array.isArray(params?.id) ? params.id[0] : params?.id;
+  const idTeste = 'B0000000-0000-0000-0000-000000000004'
 
   const [usuario, setUsuario] = useState<Usuario>();
+  const [metricas, setMetricas] = useState<Metricas | null>(null);
+  const [nomeCargo, setNomeCargo] = useState<string | null>(null);
+  const [nomeAtuacao, setNomeAtuacao] = useState<string | null>(null);
+
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -150,27 +154,62 @@ export default function DetalhesFuncionariosPage() {
   const periodoRef = useRef<HTMLDivElement | null>(null);
   const editarRef = useRef<HTMLDivElement | null>(null);
 
-  function aplicarUsuarioNosForms(u: Usuario) {
-    const { nome, perfil, infoGeral } = usuarioParaForms(u);
+  function aplicarUsuarioNosForms(u: Usuario, cargoNome?: string | null) {
+    const { nome, perfil, infoGeral } = usuarioParaForms(u, cargoNome);
     setNomeFuncionario(nome);
     setPerfilForm(perfil);
     setInfoGeralForm(infoGeral);
   }
 
-  // Busca do usuário
+  // Busca do usuário, das métricas e do nome do cargo
   useEffect(() => {
-    if (!id) return;
+    // if (!id) return;
 
-    let cancelado = false;
+    let cancelado = true;
 
     async function carregar() {
       try {
         setCarregando(true);
         setErro(null);
-        const response = await UsuarioService.ObterUsuarioPorId(id as string);
+
+        const [respUsuario, respMetricas] = await Promise.allSettled([
+          UsuarioService.ObterUsuarioPorId(idTeste as string),
+          MetricasService.ObterMetricaPorId(idTeste as string),
+        ]);
+
         if (cancelado) return;
-        setUsuario(response);
-        aplicarUsuarioNosForms(response);
+
+        // Sem usuário não há página: segue para o catch
+        if (respUsuario.status === 'rejected') {
+          throw respUsuario.reason;
+        }
+
+        const usuarioCarregado = respUsuario.value;
+
+        // Falha no cargo não derruba a página: usa o valor que veio no usuário
+        let cargoNome: string | null = null;
+        let atuacaoNome: string | null = null;
+        if (usuarioCarregado.cargoId && usuarioCarregado.atuacaoId) {
+          try {
+            const respCargo = await cargoService.ObterCargoPorId(usuarioCarregado.cargoId);
+            const respAtuacao = await AtuacaoService.ObterAtuacaoPorId(usuarioCarregado.atuacaoId);
+            cargoNome = respCargo?.nomeCargo ?? null;
+            atuacaoNome = respAtuacao?.nomeAtuacao ?? null;
+          } catch {
+            cargoNome = null;
+            atuacaoNome = null;
+          }
+        }
+
+        if (cancelado) return;
+
+        setUsuario(usuarioCarregado);
+        setNomeCargo(cargoNome);
+        setNomeAtuacao(atuacaoNome);
+        // Falha nas métricas não derruba a página: o gráfico mostra o estado vazio
+        setMetricas(respMetricas.status === 'fulfilled' ? respMetricas.value : null);
+
+        aplicarUsuarioNosForms(usuarioCarregado, cargoNome);
       } catch (error: any) {
         if (!cancelado) setErro(error?.message ?? 'Erro ao carregar funcionário');
       } finally {
@@ -182,7 +221,7 @@ export default function DetalhesFuncionariosPage() {
     return () => {
       cancelado = true;
     };
-  }, [id]);
+  }, [idTeste]);
 
   // Click outside (roda uma vez)
   useEffect(() => {
@@ -200,8 +239,18 @@ export default function DetalhesFuncionariosPage() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const metricasDesempenho = DADOS_POR_PERIODO[periodoSelecionado].metricas;
-  const dadosFerramentas = DADOS_POR_PERIODO[periodoSelecionado].ferramentas;
+  // Métricas reais vindas da API (escala 0-100)
+  const metricasDesempenho: MetricaDesempenho[] = metricas
+    ? [
+        { nome: 'Qualidade', valor: normalizarNota(metricas.qualidadeSonar), cor: 'var(--roxo-claro1)' },
+        { nome: 'Quantidade', valor: normalizarNota(metricas.notaQuantidade), cor: 'var(--verde)' },
+        { nome: 'Velocidade', valor: normalizarNota(metricas.notaVelocidade), cor: 'var(--roxo-escuro2)' },
+      ]
+    : [];
+
+  const dadosFerramentas = FERRAMENTAS_POR_PERIODO[periodoSelecionado];
+  const periodoMetricas = formatarPeriodoMetricas(metricas?.periodoInicio, metricas?.periodoFim);
+
   const periodoAtualLabel =
     PERIODOS.find((item) => item.value === periodoSelecionado)?.label ?? 'Últimos 30 dias';
 
@@ -284,7 +333,7 @@ export default function DetalhesFuncionariosPage() {
   }
 
   function handleCancelarEdicao() {
-    if (usuario) aplicarUsuarioNosForms(usuario);
+    if (usuario) aplicarUsuarioNosForms(usuario, nomeCargo);
     setModoEdicaoAtivo(false);
     setIsEditarOpen(false);
   }
@@ -544,31 +593,39 @@ export default function DetalhesFuncionariosPage() {
             </div>
 
             <div className={`${estilos.areaInterna} ${estilos.formatoA}`}>
-              <div className={estilos.palcoBarrasA}>
-                {metricasDesempenho.map((item) => (
-                  <div key={item.nome} className={estilos.colunaBarraA}>
-                    <span className={estilos.valorBarra}>{item.valor}%</span>
-                    <div className={estilos.trilhoBarraA}>
-                      <div
-                        className={estilos.preenchimentoBarra}
-                        style={{ height: `${item.valor}%`, background: item.cor }}
-                      />
-                    </div>
-                    <span className={estilos.rotuloCurtoA}>{item.nome}</span>
+              {metricasDesempenho.length === 0 ? (
+                <p>Sem métricas disponíveis para este funcionário.</p>
+              ) : (
+                <>
+                  <div className={estilos.palcoBarrasA}>
+                    {metricasDesempenho.map((item) => (
+                      <div key={item.nome} className={estilos.colunaBarraA}>
+                        <span className={estilos.valorBarra}>{item.valor}%</span>
+                        <div className={estilos.trilhoBarraA}>
+                          <div
+                            className={estilos.preenchimentoBarra}
+                            style={{ height: `${item.valor}%`, background: item.cor }}
+                          />
+                        </div>
+                        <span className={estilos.rotuloCurtoA}>{item.nome}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
 
-              <div className={estilos.legendaGradeA}>
-                {metricasDesempenho.map((item) => (
-                  <div key={item.nome} className={estilos.itemLegenda}>
-                    <span className={estilos.bolinhaCor} style={{ backgroundColor: item.cor }} />
-                    <p>
-                      {item.nome} ({item.valor}%)
-                    </p>
+                  <div className={estilos.legendaGradeA}>
+                    {metricasDesempenho.map((item) => (
+                      <div key={item.nome} className={estilos.itemLegenda}>
+                        <span className={estilos.bolinhaCor} style={{ backgroundColor: item.cor }} />
+                        <p>
+                          {item.nome} ({item.valor}%)
+                        </p>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+
+                  {periodoMetricas && <small>Período das métricas: {periodoMetricas}</small>}
+                </>
+              )}
             </div>
           </section>
 
