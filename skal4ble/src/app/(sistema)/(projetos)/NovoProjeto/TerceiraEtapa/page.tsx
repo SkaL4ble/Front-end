@@ -9,7 +9,7 @@ import { Usuario } from "@/src/@types/usuario";
 import { cargo } from "@/src/@types/cargo";
 import { atuacao } from "@/src/@types/atuacao";
 
-import { UsuarioService } from "@/src/services/UsuarioService";
+import { UsuarioService } from '@/src/services/UsuarioService';
 import { cargoService } from "@/src/services/cargoService";
 import { atuacaoService } from "@/src/services/atuacaoService";
 

@@ -6,5 +6,15 @@ export const cargoService = {
         const response = await api.get<cargo[]>("Cargo");
         
         return response.data
+    },
+
+    async ObterCargoPorId(id: number): Promise<cargo | null> {
+        try {
+            const response = await api.get<cargo>(`Cargo/${id}`);
+            return response.data;
+        } catch (error) {
+            console.error("Erro ao obter o cargo:", error);
+            return null;
+        }
     }
 }

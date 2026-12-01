@@ -144,7 +144,8 @@ export default function DetalhesProjetoPage() {
       const lista = await projetoService.ListarProjetos();
       const encontrado =
         (Array.isArray(lista) ? lista : []).find(
-          (item) => String(item.projetoId) === String(projectId)
+          (item) =>
+            String(item.projetoId).toLowerCase() === String(projectId).toLowerCase()
         ) ?? null;
 
       if (!encontrado) {
@@ -156,8 +157,8 @@ export default function DetalhesProjetoPage() {
     } catch (err: any) {
       setError(
         err?.response?.data?.message ||
-          err?.message ||
-          "Não foi possível carregar os detalhes do projeto."
+        err?.message ||
+        "Não foi possível carregar os detalhes do projeto."
       );
     } finally {
       setLoading(false);
