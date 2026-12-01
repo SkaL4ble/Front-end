@@ -845,7 +845,10 @@ export default function TerceiraEtapa() {
 
         <button
           type="button"
-          onClick={handleCadastrar}
+          onClick={() => {
+            handleCadastrar();
+            router.push("/ListaProjetos")
+          }}
           disabled={isSubmitting}
           className="big-button"
         >

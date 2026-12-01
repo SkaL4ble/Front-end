@@ -1,11 +1,11 @@
-import React from 'react';
-import styles from './lista.module.css';
-import { Projeto } from '@/src/@types/projeto';
-import { Link } from 'lucide-react';
 
-export type ProjectType = 'Eficiência' | 'Nivelamento';
-export type ProjectStatus = 'Em Andamento' | 'Atrasado' | 'Concluído';
+import React from "react";
+import styles from "./lista.module.css";
+import { Projeto } from "@/src/@types/projeto";
+import Link from "next/link";
 
+export type ProjectType = "Eficiência" | "Nivelamento";
+export type ProjectStatus = "Em Andamento" | "Atrasado" | "Concluído";
 
 export interface Project {
   id: string;
@@ -14,8 +14,9 @@ export interface Project {
   deadline: string;
   collaboratorsCount: number;
   type: ProjectType;
-  status: string;
+  status: ProjectStatus;
 }
+
 interface ListaPProps {
   projects: Projeto[];
   onSelectProject?: (project: Projeto) => void;
@@ -27,6 +28,16 @@ export function ListaP({
   onSelectProject,
   selectedProjectId,
 }: ListaPProps) {
+  const formatarData = (data: string | Date | null | undefined) => {
+    if (!data) return "N/A";
+
+    const dataFormatada = new Date(data);
+
+    if (isNaN(dataFormatada.getTime())) return "N/A";
+
+    return dataFormatada.toLocaleDateString("pt-BR");
+  };
+
   return (
     <div className={styles.wrapper}>
       <div className={styles.headerGrid}>
@@ -39,54 +50,84 @@ export function ListaP({
       </div>
 
       <div className={styles.scrollContainer}>
-        {projects.map((project) => {
-          const isSelected = selectedProjectId === project.projetoId;
+        {projects.length === 0 ? (
+          <div className={styles.rowCard}>
+            <span>Nenhum projeto encontrado.</span>
+          </div>
+        ) : (
+          projects.map((project) => {
+            const isSelected =
+              selectedProjectId === project.projetoId;
 
-          if(project.prazo == null)
-            project.prazo = "N/A"
-          if(project.dataCriacao == null)
-            project.dataCriacao = "N/A"
+            return (
+              <div
+                key={project.projetoId}
+                onClick={() => onSelectProject?.(project)}
+                className={`${styles.rowCard} ${
+                  isSelected ? styles.selectedCard : ""
+                }`}
+                style={{
+                  cursor: onSelectProject ? "pointer" : "default",
+                }}
+              >
+                <strong className={styles.name}>
+                  {project.nome || "Sem nome"}
+                </strong>
 
-          return (
-            <div
-              key={project.projetoId}
-              onClick={onSelectProject ? () => onSelectProject(project) : undefined}
-              className={`${styles.rowCard} ${isSelected ? styles.selectedCard : ''}`}
-              style={{ cursor: onSelectProject ? 'pointer' : 'default' }}
-            >
-              <strong className={styles.name}>{project.nome}</strong>
-              <span>{project.dataCriacao}</span>
-              <span>{project.prazo}</span>
-              <span>{project.quantidadeColaboradores}</span>
-              <span>{project.nomeTipo}</span>
-              <span>{project.status}</span>
+                <span>
+                  {formatarData(project.dataCriacao)}
+                </span>
 
-              <div className={styles.cardActions}>
-                {/* Link 1: Detalhes do projeto */}
-                <Link
-                  href={`/projetos/${project.projetoId}`}
-                  className={styles.actionIconBtn}
-                  title="Detalhes do projeto"
-                  aria-label="Detalhes do projeto"
-                  onClick={() => router.push(`/DetalhesProjeto/${project.projetoId}`)}
-                >
-                  <img src="/icon/IDetalhes.svg" alt="Detalhes" />
-                </Link>
+                <span>
+                  {formatarData(project.prazo)}
+                </span>
 
-                {/* Link 2: Documentação do projeto (ajuste o href e o src do ícone) */}
-                <Link
-                  href={`/projetos/documentacao/${project.projetoId}`}
-                  className={styles.actionIconBtn}
-                  title="Documentação do projeto"
-                  aria-label="Documentação do projeto"
+                <span>
+                  {project.quantidadeColaboradores ?? 0}
+                </span>
+
+                <span>
+                  {project.nomeTipo || "N/A"}
+                </span>
+
+                <span>
+                  {project.status || "N/A"}
+                </span>
+
+                <div
+                  className={styles.cardActions}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <img src="/icon/IDocs.svg" alt="Documentação" />
-                </Link>
+                  {/* Detalhes do projeto */}
+                  <Link
+                    href={`/DetalhesProjeto/${project.projetoId}`}
+                    className={styles.actionIconBtn}
+                    title="Detalhes do projeto"
+                    aria-label="Detalhes do projeto"
+                  >
+                    <img
+                      src="/icon/IDetalhes.svg"
+                      alt=""
+                    />
+                  </Link>
+
+                  {/* Documentação do projeto */}
+                  <Link
+                    href={`/projetos/documentacao/${project.projetoId}`}
+                    className={styles.actionIconBtn}
+                    title="Documentação do projeto"
+                    aria-label="Documentação do projeto"
+                  >
+                    <img
+                      src="/icon/IDocumentacao.svg"
+                      alt=""
+                    />
+                  </Link>
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </div>
   );

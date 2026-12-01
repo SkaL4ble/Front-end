@@ -251,7 +251,7 @@ export const ListaF: React.FC<ListaFProps> = ({
                   onKeyDown={(event) => event.stopPropagation()}
                 >
                   <Link
-                    href={`/funcionarios/${memberId}`}
+                    href={`/DetalhesFuncionario/${memberId}`}
                     className={styles.actionIconBtn}
                     title="Detalhes do funcionário"
                     aria-label="Detalhes do funcionário"
