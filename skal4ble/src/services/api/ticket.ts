@@ -35,3 +35,5 @@ export interface TicketResponse {
   statusTicketId: number;
   nomeStatusTicket: string;
 }
+
+export type UpdateTicketPayload = CreateTicketPayload;

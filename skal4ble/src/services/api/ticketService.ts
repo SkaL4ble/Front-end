@@ -1,5 +1,32 @@
-import { CreateTicketPayload, TicketResponse } from "@/src/services/api/ticket";
+import {
+  CreateTicketPayload,
+  TicketResponse,
+  UpdateTicketPayload,
+} from "@/src/services/api/ticket";
 import { api } from "./api";
+
+// Monta uma mensagem de erro informativa a partir da resposta da API:
+// "<mensagem padrão> (HTTP <status>) - <detalhe>"
+function extrairMensagem(error: any, padrao: string): string {
+  const status = error.response?.status;
+  const data = error.response?.data;
+
+  let detalhe = "";
+  if (typeof data === "string") {
+    detalhe = data;
+  } else if (data?.message) {
+    detalhe = data.message;
+  } else if (data?.errors) {
+    // Formato de validação do ASP.NET: { errors: { Campo: ["mensagem"] } }
+    detalhe = Object.entries(data.errors)
+      .map(([campo, msgs]) => `${campo}: ${(msgs as string[]).join(", ")}`)
+      .join(" | ");
+  } else if (data?.title) {
+    detalhe = data.title;
+  }
+
+  return `${padrao}${status ? ` (HTTP ${status})` : ""}${detalhe ? ` - ${detalhe}` : ""}`;
+}
 
 export const ticketService = {
   async listarTickets(): Promise<TicketResponse[]> {
@@ -7,9 +34,7 @@ export const ticketService = {
       const response = await api.get<TicketResponse[]>("Ticket");
       return response.data;
     } catch (error: any) {
-      throw new Error(
-        error.response?.data?.message || "Erro ao listar tickets."
-      );
+      throw new Error(extrairMensagem(error, "Erro ao listar tickets."));
     }
   },
 
@@ -17,9 +42,15 @@ export const ticketService = {
     try {
       await api.post("Ticket", dados);
     } catch (error: any) {
-      throw new Error(
-        error.response?.data?.message || "Erro ao criar ticket."
-      );
+      throw new Error(extrairMensagem(error, "Erro ao criar ticket."));
+    }
+  },
+
+  async atualizarTicket(id: number, dados: UpdateTicketPayload): Promise<void> {
+    try {
+      await api.put(`Ticket/${id}`, dados);
+    } catch (error: any) {
+      throw new Error(extrairMensagem(error, "Erro ao atualizar ticket."));
     }
   },
 
@@ -28,7 +59,7 @@ export const ticketService = {
       await api.patch(`Ticket/${id}/status/${statusTicketId}`);
     } catch (error: any) {
       throw new Error(
-        error.response?.data?.message || "Erro ao atualizar status do ticket."
+        extrairMensagem(error, "Erro ao atualizar status do ticket.")
       );
     }
   },

@@ -1,13 +1,3 @@
-.pageWrapper {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  padding: 1.5rem 2rem;
-  overflow: hidden;
-}
-
 .projectBar {
   display: flex;
   flex-direction: row;
@@ -25,19 +15,21 @@
   gap: 1rem;
 }
 
-.selectBox {
+.campoSelect {
   position: relative;
   display: inline-flex;
   align-items: center;
   background-color: var(--roxo-claro3);
   border-radius: var(--borda-menor);
-  box-shadow: var(--sombra-suave);
+  box-shadow: var(--sombra);
 }
 
-.selectInput {
+.select {
   appearance: none;
+  -webkit-appearance: none;
   background: transparent;
   border: none;
+  outline: none;
   color: var(--preto);
   font-family: var(--font-sansation), system-ui, sans-serif;
   font-weight: 700;
@@ -49,6 +41,8 @@
 .selectIcon {
   position: absolute;
   right: 0.7rem;
+  top: 50%;
+  transform: translateY(-50%);
   pointer-events: none;
 }
 
@@ -76,19 +70,36 @@
   background-color: rgba(188, 177, 248, 0.35);
 }
 
+/* Lista de cards: mostra N tickets de uma vez e rola o resto (sem limite real de dados) */
 .cardsList {
+  --tickets-visiveis: 5;   /* quantos aparecem antes de rolar */
+  --altura-card: 11rem;    /* ajuste para a altura real do card de ticket */
+  --espaco-cards: 0.75rem;
+
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   width: 100%;
-  gap: 0.75rem;
-  overflow-y: auto;
+  gap: var(--espaco-cards);
+  max-height: calc(
+    var(--tickets-visiveis) * var(--altura-card) +
+    (var(--tickets-visiveis) - 1) * var(--espaco-cards) + 0.5rem
+  );
+  overflow-y: auto;        /* a scrollbar roxa do globals aparece aqui */
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
   margin: 0.75rem 0;
-  padding-right: 0.25rem;
+  padding: 0.25rem 0.4rem 0.25rem 0.25rem;
+}
+
+/* Impede que os cards sejam espremidos quando passam do limite: eles rolam */
+.cardsList > * {
+  flex-shrink: 0;
 }
 
 .addButton {
   justify-content: center;
   width: 100%;
+  margin-top: auto;        /* botão sempre no fim da coluna */
 }
