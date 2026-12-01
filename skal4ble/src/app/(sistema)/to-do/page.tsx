@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './to-do.module.css';
 import Ticket, { PrioridadeTicket, StatusTicket } from '@/src/components/ui/ticket/ticket';
+import { ticketService } from '@/src/services/api/ticketService';
+import { TicketResponse } from '@/src/services/api/ticket';
 
 interface ItemTicket {
   id: string;
@@ -16,43 +18,50 @@ interface ItemTicket {
   fotoResponsavel?: string;
 }
 
+const MAPA_PRIORIDADE: Record<number, PrioridadeTicket> = {
+  1: 'Baixa',
+  2: 'Média',
+  3: 'Alta',
+};
+
+const STATUS_VALIDOS: StatusTicket[] = [
+  'Pendentes',
+  'Em Andamento',
+  'Concluídos',
+  'Transferência',
+];
+
 export default function ToDoPage() {
   const [filtro, setFiltro] = useState<'tickets' | 'todos'>('todos');
   const [ticketArrastadoId, setTicketArrastadoId] = useState<string | null>(null);
   const [colunaEmFoco, setColunaEmFoco] = useState<StatusTicket | null>(null);
+  const [tickets, setTickets] = useState<ItemTicket[]>([]);
 
-  const [tickets, setTickets] = useState<ItemTicket[]>([
-    {
-      id: '01',
-      titulo: 'Criar tela de Detalhes',
-      descricao: 'Implementar cards de perfil, desempenho e ferramentas.',
-      status: 'Em Andamento',
-      prioridade: 'Alta',
-      categoria: 'Front-end',
-      prazo: '20/11/2026',
-      responsavel: 'Ana Silva',
-    },
-    {
-      id: '02',
-      titulo: 'Integrar API de Login',
-      descricao: 'Conectar autenticação com o back-end da L4.',
-      status: 'Pendentes',
-      prioridade: 'Média',
-      categoria: 'Back-end',
-      prazo: '22/11/2026',
-      responsavel: 'Carlos Souza',
-    },
-    {
-      id: '03',
-      titulo: 'Estilizar Tela de Login',
-      descricao: 'Ajustar brilho roxo e alinhamento dos inputs.',
-      status: 'Concluídos',
-      prioridade: 'Baixa',
-      categoria: 'UI/UX',
-      prazo: '15/11/2026',
-      responsavel: 'Dev Jr',
-    },
-  ]);
+  useEffect(() => {
+    const carregarTickets = async () => {
+      try {
+        const dados = await ticketService.listarTickets();
+
+        const ticketsFormatados: ItemTicket[] = dados.map((item: TicketResponse) => ({
+          id: String(item.ticketId),
+          titulo: item.nomeTicket,
+          descricao: '',
+          status: STATUS_VALIDOS.includes(item.nomeStatusTicket as StatusTicket)
+            ? (item.nomeStatusTicket as StatusTicket)
+            : 'Pendentes',
+          prioridade: MAPA_PRIORIDADE[item.prioridade] ?? 'Média',
+          prazo: item.dataPrazo ?? undefined,
+          responsavel: item.nomeUsuarioResponsavel,
+        }));
+
+        setTickets(ticketsFormatados);
+      } catch (erro) {
+        console.error('Erro ao carregar tickets:', erro);
+      }
+    };
+
+    carregarTickets();
+  }, []);
 
   // Funções de Drag and Drop
   const iniciarArrasto = (id: string) => {
