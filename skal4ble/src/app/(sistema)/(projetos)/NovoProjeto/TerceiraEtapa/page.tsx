@@ -846,8 +846,14 @@ export default function TerceiraEtapa() {
         <button
           type="button"
           onClick={() => {
-            handleCadastrar();
-            router.push("/ListaProjetos")
+            UsuarioService.cadastrarProjeto({
+              ...carregarDraftNovoProjeto().etapa1,
+              ...carregarDraftNovoProjeto().etapa2,
+              membroIds: selectedMemberIds,
+            })
+              .then(() => {
+                router.push("/ListaProjetos")
+              })
           }}
           disabled={isSubmitting}
           className="big-button"
