@@ -1,5 +1,5 @@
 import { Projeto, StatusProjeto, TipoProjeto } from "@/src/@types/projeto";
-import { Usuario, ListarFuncionarios } from "@/src/@types/usuario";
+import { Usuario} from "@/src/@types/usuario";
 
 export const mockStatusProjeto: StatusProjeto[] = [
   { statusProjetoId: 1, nomeStatusProjeto: "Em Andamento" },

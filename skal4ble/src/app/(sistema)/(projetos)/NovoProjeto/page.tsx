@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React from "react";
 import {
   FolderKanban,
   CalendarClock,
@@ -15,37 +14,7 @@ import {
 import CustomSelect from "@/src/components/ui/select/CustomSelect";
 import { CustomDatePicker } from "@/src/components/ui/date/CustomDatePicker";
 import styles from "./NP.module.css";
-
-const TECNOLOGIAS_DISPONIVEIS = [
-  "JavaScript",
-  "TypeScript",
-  "Python",
-  "Dockerfile",
-  "Docker",
-  "React",
-  "Next.js",
-  "Node.js",
-  "Java",
-  "C#",
-  "Go",
-  "PostgreSQL",
-  "MySQL",
-  "MongoDB",
-  "Tailwind CSS",
-  "HTML / CSS",
-  "Git",
-];
-
-const TIPOS_PROJETO = [
-  { value: "nivelamento", label: "Nivelamento" },
-  { value: "eficiencia", label: "Eficiência" },
-];
-
-const STATUS_PROJETO = [
-  { value: "pendente", label: "Pendente" },
-  { value: "em-andamento", label: "Em Andamento" },
-  { value: "concluido", label: "Concluído" },
-];
+import { usePrimeiraEtapa } from "@/src/hooks/useNovoProjetoPrimeiraEtapa";
 
 function GithubIcon({
   size = 18,
@@ -73,56 +42,34 @@ function GithubIcon({
 }
 
 export default function CadastroProjetos() {
-  const router = useRouter();
-  const [prazo, setPrazo] = useState("");
-  const [selectedTechs, setSelectedTechs] = useState<string[]>([]);
-  const [isTechOpen, setIsTechOpen] = useState(false);
-  const [techSearch, setTechSearch] = useState("");
-  const multiselectRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        multiselectRef.current &&
-        !multiselectRef.current.contains(event.target as Node)
-      ) {
-        setIsTechOpen(false);
-      }
-    };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsTechOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, []);
-
-  const toggleTech = (tech: string) => {
-    setSelectedTechs((prev) =>
-      prev.includes(tech) ? prev.filter((item) => item !== tech) : [...prev, tech]
-    );
-  };
-
-  const removeTech = (tech: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setSelectedTechs((prev) => prev.filter((item) => item !== tech));
-  };
-
-  const filteredTechs = TECNOLOGIAS_DISPONIVEIS.filter((tech) =>
-    tech.toLowerCase().includes(techSearch.toLowerCase())
-  );
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    // Etapa 1: validar e encaminhar os dados básicos do projeto para a próxima etapa
-  };
+  const {
+    nome,
+    setNome,
+    tipo,
+    setTipo,
+    status,
+    setStatus,
+    linkRepositorio,
+    setLinkRepositorio,
+    prazo,
+    setPrazo,
+    selectedTechs,
+    selectedTechObjects,
+    opcoesTipos,
+    opcoesStatus,
+    carregandoDados,
+    multiselectRef,
+    isTechOpen,
+    setIsTechOpen,
+    techSearch,
+    setTechSearch,
+    filteredTechs,
+    toggleTech,
+    removeTech,
+    limparTechs,
+    handleSubmit,
+    handleVoltar,
+  } = usePrimeiraEtapa();
 
   return (
     <>
@@ -160,6 +107,8 @@ export default function CadastroProjetos() {
                   id="nome"
                   type="text"
                   name="nome"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
                   placeholder="ex.: Sistema SkaL4ble"
                   className="input-card has-icon"
                   required
@@ -174,8 +123,12 @@ export default function CadastroProjetos() {
               <CustomSelect
                 id="tipo"
                 name="tipo"
-                dropdownTitle="Tipo de Projeto"
-                options={TIPOS_PROJETO}
+                dropdownTitle={
+                  carregandoDados ? "Carregando tipos..." : "Tipo de Projeto"
+                }
+                options={opcoesTipos}
+                value={tipo}
+                onChange={setTipo}
                 required
               />
             </div>
@@ -225,19 +178,24 @@ export default function CadastroProjetos() {
                       className="multiselect-leading-icon"
                     />
 
-                    {selectedTechs.length === 0 ? (
+                    {selectedTechObjects.length === 0 ? (
                       <span className="multiselect-placeholder">
-                        Selecione as tecnologias (ex.: JavaScript, Python, Dockerfile...)
+                        {carregandoDados
+                          ? "Carregando tecnologias..."
+                          : "Selecione as tecnologias (ex.: JavaScript, Python, Dockerfile...)"}
                       </span>
                     ) : (
                       <div className="multiselect-tags">
-                        {selectedTechs.map((tech) => (
-                          <span key={tech} className="multiselect-tag">
-                            {tech}
+                        {selectedTechObjects.map((tech) => (
+                          <span
+                            key={tech.tecnologiaId}
+                            className="multiselect-tag"
+                          >
+                            {tech.nomeTecnologia}
                             <button
                               type="button"
-                              aria-label={`Remover ${tech}`}
-                              onClick={(e) => removeTech(tech, e)}
+                              aria-label={`Remover ${tech.nomeTecnologia}`}
+                              onClick={(e) => removeTech(tech.tecnologiaId, e)}
                               className="multiselect-tag-remove"
                             >
                               <X size={13} strokeWidth={2.6} />
@@ -269,7 +227,7 @@ export default function CadastroProjetos() {
                       {selectedTechs.length > 0 && (
                         <button
                           type="button"
-                          onClick={() => setSelectedTechs([])}
+                          onClick={limparTechs}
                           className="filters-clear-btn"
                         >
                           Limpar tudo
@@ -306,14 +264,16 @@ export default function CadastroProjetos() {
                         </p>
                       ) : (
                         filteredTechs.map((tech) => {
-                          const isSelected = selectedTechs.includes(tech);
+                          const isSelected = selectedTechs.includes(
+                            tech.tecnologiaId
+                          );
                           return (
                             <button
-                              key={tech}
+                              key={tech.tecnologiaId}
                               type="button"
                               role="option"
                               aria-selected={isSelected}
-                              onClick={() => toggleTech(tech)}
+                              onClick={() => toggleTech(tech.tecnologiaId)}
                               className={`multiselect-option ${
                                 isSelected ? "selected" : ""
                               }`}
@@ -323,7 +283,7 @@ export default function CadastroProjetos() {
                                   <Check size={12} strokeWidth={3} />
                                 )}
                               </span>
-                              <span>{tech}</span>
+                              <span>{tech.nomeTecnologia}</span>
                             </button>
                           );
                         })
@@ -369,8 +329,14 @@ export default function CadastroProjetos() {
                 <CustomSelect
                   id="status"
                   name="status"
-                  dropdownTitle="Status do Projeto"
-                  options={STATUS_PROJETO}
+                  dropdownTitle={
+                    carregandoDados
+                      ? "Carregando status..."
+                      : "Status do Projeto"
+                  }
+                  options={opcoesStatus}
+                  value={status}
+                  onChange={setStatus}
                   required
                 />
               </div>
@@ -397,6 +363,8 @@ export default function CadastroProjetos() {
                   id="linkRepositorio"
                   type="url"
                   name="linkRepositorio"
+                  value={linkRepositorio}
+                  onChange={(e) => setLinkRepositorio(e.target.value)}
                   placeholder="https://github.com/usuario/repositorio"
                   className="input-card has-icon"
                 />
@@ -409,12 +377,12 @@ export default function CadastroProjetos() {
         <div className="form-actions-start">
           <button
             type="button"
-            onClick={() => router.back()}
+            onClick={handleVoltar}
             className="big-button-voltar"
           >
             Voltar
           </button>
-          <button type="submit" className="big-button" onClick={() => router.push("NovoProjeto/SegundaEtapa")}>
+          <button type="submit" className="big-button">
             Avançar
           </button>
         </div>

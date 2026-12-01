@@ -16,12 +16,13 @@ export interface Projeto
 }
 
 export interface CriarProjeto {
-  nomeProjeto: string;
-  prazo: string | null;
-  descricao: string | null;
-  linkRepositorio: string;
-  statusProjetoId: number;
-  tipoProjetoId: number;
+  Nome: string;
+  Prazo: string | null;
+  Descricao: string | null;
+  LinkRepositorio: string;
+  StatusProjetoId: number;
+  TipoProjetoId: number;
+  UsuariosIds: string[];
 }
 
 export interface StatusProjeto{

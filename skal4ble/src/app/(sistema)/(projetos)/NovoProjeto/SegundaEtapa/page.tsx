@@ -1,9 +1,6 @@
-
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-
+import React from "react";
 import {
   FileText,
   Link2,
@@ -11,13 +8,7 @@ import {
   Trash2,
   ExternalLink,
 } from "lucide-react";
-
-import {
-  LinkDocumentacao,
-  carregarDraftNovoProjeto,
-  salvarDraftNovoProjeto,
-} from "@/src/@types/novo-projeto-draft";
-
+import { useNovoProjetoSegundaEtapa } from "@/src/hooks/useNovoProjetoSegundaEtapa";
 import styles from "@/src/app/(sistema)/(projetos)/NovoProjeto/NP.module.css";
 
 interface Etapa2EscopoDetalhesProps {
@@ -25,178 +16,22 @@ interface Etapa2EscopoDetalhesProps {
   onAvancar?: () => void;
 }
 
-function normalizarUrl(rawUrl: string): string {
-  const trimmed = rawUrl.trim();
-
-  if (!trimmed) return "";
-
-  if (/^https?:\/\//i.test(trimmed)) {
-    return trimmed;
-  }
-
-  return `https://${trimmed}`;
-}
-
 export default function Etapa2EscopoDetalhes({
   onVoltar,
   onAvancar,
 }: Etapa2EscopoDetalhesProps) {
-
-  const router = useRouter();
-
-  const [descricao, setDescricao] = useState("");
-  const [documentacoes, setDocumentacoes] = useState<LinkDocumentacao[]>([]);
-  const [urlDoc, setUrlDoc] = useState("");
-  const [erroDoc, setErroDoc] = useState("");
-
-  // ==========================================
-  // CARREGAR RASCUNHO
-  // ==========================================
-
-  useEffect(() => {
-    const draft = carregarDraftNovoProjeto();
-
-    setDescricao(draft.etapa2.descricao ?? "");
-    setDocumentacoes(draft.etapa2.documentacoes ?? []);
-
-    salvarDraftNovoProjeto({
-      ...draft,
-      etapaAtual: 2,
-    });
-  }, []);
-
-  // ==========================================
-  // SALVAR ETAPA 2
-  // ==========================================
-
-  const persistirEtapa2 = (
-    novaDescricao: string,
-    novasDocumentacoes: LinkDocumentacao[]
-  ) => {
-    const draft = carregarDraftNovoProjeto();
-
-    salvarDraftNovoProjeto({
-      ...draft,
-      etapaAtual: 2,
-      etapa2: {
-        descricao: novaDescricao,
-        documentacoes: novasDocumentacoes,
-      },
-    });
-  };
-
-  // ==========================================
-  // ALTERAR DESCRIÇÃO
-  // ==========================================
-
-  const handleDescricaoChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement>
-  ) => {
-    const valor = e.target.value;
-
-    setDescricao(valor);
-
-    persistirEtapa2(valor, documentacoes);
-  };
-
-  // ==========================================
-  // ADICIONAR DOCUMENTAÇÃO
-  // ==========================================
-
-  const handleAdicionarLink = () => {
-    setErroDoc("");
-
-    const urlNormalizada = normalizarUrl(urlDoc);
-
-    if (!urlNormalizada) {
-      setErroDoc("Informe o link da documentação.");
-      return;
-    }
-
-    try {
-      const urlValidada = new URL(urlNormalizada);
-
-      if (
-        urlValidada.protocol !== "http:" &&
-        urlValidada.protocol !== "https:"
-      ) {
-        throw new Error("Protocolo inválido");
-      }
-
-    } catch {
-      setErroDoc("Insira uma URL válida.");
-      return;
-    }
-
-    const novoItem: LinkDocumentacao = {
-      id:
-        typeof crypto !== "undefined" && "randomUUID" in crypto
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      url: urlNormalizada,
-    };
-
-    const atualizada = [...documentacoes, novoItem];
-
-    setDocumentacoes(atualizada);
-
-    persistirEtapa2(descricao, atualizada);
-
-    setUrlDoc("");
-  };
-
-  // ==========================================
-  // REMOVER DOCUMENTAÇÃO
-  // ==========================================
-
-  const handleRemoverLink = (id: string) => {
-    const atualizada = documentacoes.filter(
-      (item) => item.id !== id
-    );
-
-    setDocumentacoes(atualizada);
-
-    persistirEtapa2(descricao, atualizada);
-  };
-
-  // ==========================================
-  // VOLTAR
-  // ==========================================
-
-  const handleVoltarClick = () => {
-    persistirEtapa2(descricao, documentacoes);
-
-    if (onVoltar) {
-      onVoltar();
-      return;
-    }
-
-    router.push("/NovoProjeto/PrimeiraEtapa");
-  };
-
-  // ==========================================
-  // AVANÇAR
-  // ==========================================
-
-  const handleAvancarClick = () => {
-
-    if (!descricao.trim()) {
-      return;
-    }
-
-    persistirEtapa2(descricao, documentacoes);
-
-    if (onAvancar) {
-      onAvancar();
-      return;
-    }
-
-    router.push("/NovoProjeto/TerceiraEtapa");
-  };
-
-  // ==========================================
-  // TELA
-  // ==========================================
+  const {
+    descricao,
+    documentacoes,
+    urlDoc,
+    setUrlDoc,
+    erroDoc,
+    handleDescricaoChange,
+    handleAdicionarLink,
+    handleRemoverLink,
+    handleVoltarClick,
+    handleSubmit,
+  } = useNovoProjetoSegundaEtapa({ onVoltar, onAvancar });
 
   return (
     <>
@@ -205,29 +40,21 @@ export default function Etapa2EscopoDetalhes({
       </header>
 
       <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleAvancarClick();
-        }}
+        onSubmit={handleSubmit}
         className={`container-25op form-card flex-1 panel-enter ${styles.formWrapper}`}
       >
         <section className="form-section-card">
-
           <div className="form-section-header">
             <FileText
               size={18}
               strokeWidth={2.3}
               className="form-section-icon"
             />
-
             <h3>Escopo e Detalhes</h3>
           </div>
 
           <div className="form-group">
-            <label
-              htmlFor="descricao"
-              className="form-field-label"
-            >
+            <label htmlFor="descricao" className="form-field-label">
               Descrição <span className="required-mark">*</span>
             </label>
 
@@ -243,14 +70,8 @@ export default function Etapa2EscopoDetalhes({
             />
           </div>
 
-          <div
-            className="form-group"
-            style={{ marginTop: "1.25rem" }}
-          >
-            <label
-              htmlFor="urlDoc"
-              className="form-field-label"
-            >
+          <div className="form-group" style={{ marginTop: "1.25rem" }}>
+            <label htmlFor="urlDoc" className="form-field-label">
               Links de documentação
             </label>
 
@@ -315,9 +136,7 @@ export default function Etapa2EscopoDetalhes({
               }}
             >
               {documentacoes.length === 0 ? (
-                <p className="multiselect-empty">
-                  Nenhum link adicionado.
-                </p>
+                <p className="multiselect-empty">Nenhum link adicionado.</p>
               ) : (
                 documentacoes.map((doc) => (
                   <div
@@ -376,7 +195,6 @@ export default function Etapa2EscopoDetalhes({
         </section>
 
         {/* Navegação */}
-
         <div className="form-actions-start">
           <button
             type="button"
@@ -386,14 +204,10 @@ export default function Etapa2EscopoDetalhes({
             Voltar
           </button>
 
-          <button
-            type="submit"
-            className="big-button"
-          >
+          <button type="submit" className="big-button">
             Avançar
           </button>
         </div>
-
       </form>
     </>
   );

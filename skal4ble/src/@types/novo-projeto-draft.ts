@@ -7,10 +7,10 @@ export interface LinkDocumentacao {
 
 export interface Etapa1ProjetoData {
   nome: string;
-  tipo: string;
-  tecnologias: string[];
+  tipo: number;
+  tecnologias: number[];
   prazo: string;
-  status: string;
+  status: number;
   linkRepositorio: string;
 }
 
@@ -32,10 +32,10 @@ export const initialDraftNovoProjeto: DraftNovoProjeto = {
   etapaAtual: 1,
   etapa1: {
     nome: "",
-    tipo: "",
+    tipo: 0,
     tecnologias: [],
     prazo: "",
-    status: "",
+    status: 0,
     linkRepositorio: "",
   },
   etapa2: {

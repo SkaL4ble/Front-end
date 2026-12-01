@@ -1,5 +1,6 @@
 import { CriarProjeto, Projeto } from "@/src/@types/projeto";
 import { api } from "./api";
+import { DraftNovoProjeto } from "@/src/@types/novo-projeto-draft";
 
 export const projetoService = {
     async ListarProjetos(): Promise<Projeto[]> {
@@ -8,16 +9,24 @@ export const projetoService = {
         return response.data;
     },
 
-    async cadastrarProjeto(dados: CriarProjeto): Promise<void> {
+    async cadastrarProjeto(dados: DraftNovoProjeto): Promise<void> {
         try {
             const formData = new FormData();
 
-            formData.append("Nome", dados.nomeProjeto);
-            formData.append("Descricao", dados.descricao ?? "");
-            formData.append("Prazo", dados.prazo ?? "");
-            formData.append("LinkRepositorio", dados.linkRepositorio);
-            formData.append("StatusId", dados.statusProjetoId.toString());
-            formData.append("TipoId", dados.tipoProjetoId.toString());
+            formData.append("Nome", dados.etapa1.nome);
+            formData.append("Descricao", dados.etapa2.descricao ?? "");
+            formData.append("Prazo", dados.etapa1.prazo ?? "");
+            formData.append("LinkRepositorio", dados.etapa1.linkRepositorio);
+            formData.append("StatusId", dados.etapa1.status.toString());
+            formData.append("TipoId", dados.etapa1.tipo.toString());
+
+            dados.etapa1.tecnologias?.forEach((techId) => {
+                formData.append("TecnologiasIds", String(techId));
+            });
+
+            dados.etapa3?.selectedMemberIds?.forEach((membroId) => {
+                formData.append("MembrosIds", membroId);
+            });
 
             console.log(Object.fromEntries(formData));
             await api.post("Projeto", formData);
