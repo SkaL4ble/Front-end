@@ -68,7 +68,7 @@ export function ListaP({
                   className={styles.actionIconBtn}
                   title="Detalhes do projeto"
                   aria-label="Detalhes do projeto"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={() => router.push(`/DetalhesProjeto/${project.projetoId}`)}
                 >
                   <img src="/icon/IDetalhes.svg" alt="Detalhes" />
                 </Link>
