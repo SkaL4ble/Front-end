@@ -105,9 +105,8 @@ export default function TerceiraEtapa() {
             <img
               src="/icon/IDown.svg"
               alt=""
-              className={`button-icon filter-chevron ${
-                isFiltersOpen ? "open" : ""
-              }`}
+              className={`button-icon filter-chevron ${isFiltersOpen ? "open" : ""
+                }`}
             />
           </button>
 
@@ -138,9 +137,7 @@ export default function TerceiraEtapa() {
                 <select
                   className="select"
                   value={filters.affinity}
-                  onChange={(e) =>
-                    handleFilterChange("affinity", e.target.value)
-                  }
+                  onChange={(e) => handleFilterChange("affinity", e.target.value)}
                   disabled={isLoadingFilters}
                 >
                   <option value="" disabled hidden>
@@ -150,10 +147,7 @@ export default function TerceiraEtapa() {
                   <option value="nenhum">Nenhum</option>
 
                   {atuacoes.map((item) => (
-                    <option
-                      key={item.atuacaoId}
-                      value={normalizeText(item.nomeAtuacao)}
-                    >
+                    <option key={item.atuacaoId} value={String(item.atuacaoId)}>
                       {item.nomeAtuacao}
                     </option>
                   ))}
@@ -177,10 +171,7 @@ export default function TerceiraEtapa() {
                   <option value="nenhum">Nenhum</option>
 
                   {cargos.map((item) => (
-                    <option
-                      key={item.cargoId}
-                      value={normalizeText(item.nomeCargo)}
-                    >
+                    <option key={item.cargoId} value={String(item.cargoId)}>
                       {item.nomeCargo}
                     </option>
                   ))}

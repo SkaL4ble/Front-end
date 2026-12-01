@@ -107,7 +107,7 @@ export function ErrorScreen({
 
         <div className="w-full flex items-center justify-center z-10 mt-2">
           <Link
-            href="/login"
+            href="/Login"
             className="big-button flex items-center justify-center font-bold text-center no-underline"
             style={{
               color: 'var(--branco)',

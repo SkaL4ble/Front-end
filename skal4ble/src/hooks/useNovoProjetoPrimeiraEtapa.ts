@@ -5,6 +5,10 @@ import { StatusProjetoService } from "@/src/services/api/statusProjetoService";
 import { TipoProjetoService } from "@/src/services/api/tipoProjetoService";
 import { Tecnologia } from "../@types/tecnologia";
 import { tecnologiaService } from "../services/api/tecnologiaService";
+import {
+  carregarDraftNovoProjeto,
+  salvarDraftNovoProjeto,
+} from "@/src/@types/novo-projeto-draft";
 
 export function usePrimeiraEtapa() {
   const router = useRouter();
@@ -24,7 +28,7 @@ export function usePrimeiraEtapa() {
   const [nome, setNome] = useState<string>("");
   const [tipo, setTipo] = useState<string>("");
   const [status, setStatus] = useState<string>("");
-  const [linkRepositorio, setLinkRepositorio] = useState("");
+  const [linkRepositorio, setLinkRepositorio] = useState<string>("");
   const [prazo, setPrazo] = useState("");
   const [selectedTechs, setSelectedTechs] = useState<number[]>([]);
 
@@ -48,8 +52,19 @@ export function usePrimeiraEtapa() {
     }
   }
 
+  // 1. Carrega listas da API e restaura o rascunho da Etapa 1 (caso exista)
   useEffect(() => {
     carregarInformacoes();
+
+    const draft = carregarDraftNovoProjeto();
+    if (draft.etapa1) {
+      setNome(draft.etapa1.nome ?? "");
+      setTipo(draft.etapa1.tipo ? String(draft.etapa1.tipo) : "");
+      setStatus(draft.etapa1.status ? String(draft.etapa1.status) : "");
+      setPrazo(draft.etapa1.prazo ?? "");
+      setLinkRepositorio(draft.etapa1.linkRepositorio ?? "");
+      setSelectedTechs(draft.etapa1.tecnologias ?? []);
+    }
 
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -74,7 +89,6 @@ export function usePrimeiraEtapa() {
     };
   }, []);
 
-  // Mantém value como string para compatibilidade com CustomSelect
   const opcoesTipos = listaTipos.map((item) => ({
     value: String(item.tipoProjetoId),
     label: item.nomeTipoProjeto,
@@ -104,25 +118,30 @@ export function usePrimeiraEtapa() {
     tech.nomeTecnologia.toLowerCase().includes(techSearch.toLowerCase())
   );
 
-  // Objetos completos das tecnologias selecionadas (para renderizar os nomes nas tags)
   const selectedTechObjects = listaTecnologias.filter((tech) =>
     selectedTechs.includes(tech.tecnologiaId)
   );
 
+  // 2. Salva a Etapa 1 no sessionStorage mantendo o que já existe nas etapas 2 e 3
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const dadosProjeto = {
-      nome,
-      tipoProjetoId: Number(tipo),
-      statusProjetoId: Number(status),
-      tecnologias: selectedTechs,
-      prazo,
-      linkRepositorio,
-    };
+    const draftAtual = carregarDraftNovoProjeto();
 
-    console.log("Dados validados:", dadosProjeto);
-    router.push("NovoProjeto/SegundaEtapa");
+    salvarDraftNovoProjeto({
+      ...draftAtual,
+      etapaAtual: 2,
+      etapa1: {
+        nome,
+        tipo: Number(tipo),
+        status: Number(status),
+        tecnologias: selectedTechs,
+        prazo,
+        linkRepositorio,
+      },
+    });
+
+    router.push("/NovoProjeto/SegundaEtapa");
   };
 
   const handleVoltar = () => {
@@ -130,7 +149,6 @@ export function usePrimeiraEtapa() {
   };
 
   return {
-    // Campos do formulário
     nome,
     setNome,
     tipo,
@@ -143,13 +161,9 @@ export function usePrimeiraEtapa() {
     setPrazo,
     selectedTechs,
     selectedTechObjects,
-
-    // Opções e loading
     opcoesTipos,
     opcoesStatus,
     carregandoDados,
-
-    // Multiselect de tecnologias
     multiselectRef,
     isTechOpen,
     setIsTechOpen,
@@ -159,8 +173,6 @@ export function usePrimeiraEtapa() {
     toggleTech,
     removeTech,
     limparTechs,
-
-    // Ações
     handleSubmit,
     handleVoltar,
   };

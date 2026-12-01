@@ -24,16 +24,19 @@ export const projetoService = {
                 formData.append("TecnologiasIds", String(techId));
             });
 
-            dados.etapa3?.selectedMemberIds?.forEach((membroId) => {
-                formData.append("MembrosIds", membroId);
+            dados.etapa3?.selectedMemberIds?.forEach((usuarioId) => {
+                formData.append("UsuariosId", usuarioId);
             });
 
-            console.log(Object.fromEntries(formData));
+            console.table(Array.from(formData.entries()));
             await api.post("Projeto", formData);
 
         } catch (error: any) {
+            console.error("ERRO DETALHADO DA API:", error.response?.data);
             throw new Error(
-                error.response?.data?.message || "Erro ao cadastrar projeto."
+                error.response?.data?.message ||
+                JSON.stringify(error.response?.data?.errors) ||
+                "Erro ao cadastrar projeto."
             );
         }
     },

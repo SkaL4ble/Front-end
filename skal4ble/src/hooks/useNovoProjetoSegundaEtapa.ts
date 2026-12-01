@@ -129,7 +129,7 @@ export function useNovoProjetoSegundaEtapa({
       return;
     }
 
-    router.push("/NovoProjeto/PrimeiraEtapa");
+    router.push("/NovoProjeto");
   };
 
   // Avançar
