@@ -1,5 +1,5 @@
 import { api } from "./api";
-import { TipoProjeto } from "@/src/@types/tipoProjeto";
+import { TipoProjeto } from "@/src/@types/projeto";
 
 export const TipoProjetoService = {
     async ListarStatusProjeto(): Promise<TipoProjeto[]>{
