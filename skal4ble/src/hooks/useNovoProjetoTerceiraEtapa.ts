@@ -12,24 +12,6 @@ import {
 } from "@/src/@types/novo-projeto-draft";
 import { projetoService } from "@/src/services/api/projetoService";
 
-export type UsuarioItem = Omit<Usuario, "cargo" | "atuacao"> & {
-  cargo: string;
-  atuacao: string;
-  id: string;
-  github?: string;
-  nomeGithub?: string;
-  avatarUrl?: string;
-  fotoPerfil?: string | null;
-  canTeach: boolean;
-  train: string;
-  aptoEnsinar?: boolean;
-  aptoAEnsinar?: boolean;
-};
-
-export type MemberItem = UsuarioItem & {
-  projectType?: string;
-};
-
 export const normalizeText = (text?: string | null) =>
   (text ?? "")
     .normalize("NFD")
@@ -45,28 +27,36 @@ const normalizeBoolean = (value: unknown): boolean => {
   return ["true", "1", "sim", "yes"].includes(normalized);
 };
 
-function obterCargo(cargo: unknown): string {
+function obterCargo(cargo: unknown): { id: string; nome: string } {
   if (typeof cargo === "string") {
-    return cargo || "Não definido";
+    return { id: "", nome: cargo || "Não definido" };
   }
 
-  if (cargo && typeof cargo === "object" && "nomeCargo" in cargo) {
-    return String(cargo.nomeCargo || "Não definido");
+  if (cargo && typeof cargo === "object") {
+    const obj = cargo as { cargoId?: number | string; id?: number | string; nomeCargo?: string };
+    return {
+      id: String(obj.cargoId ?? obj.id ?? ""),
+      nome: String(obj.nomeCargo || "Não definido"),
+    };
   }
 
-  return "Não definido";
+  return { id: "", nome: "Não definido" };
 }
 
-function obterAtuacao(atuacao: unknown): string {
+function obterAtuacao(atuacao: unknown): { id: string; nome: string } {
   if (typeof atuacao === "string") {
-    return atuacao || "Não definido";
+    return { id: "", nome: atuacao || "Não definido" };
   }
 
-  if (atuacao && typeof atuacao === "object" && "nomeAtuacao" in atuacao) {
-    return String(atuacao.nomeAtuacao || "Não definido");
+  if (atuacao && typeof atuacao === "object") {
+    const obj = atuacao as { atuacaoId?: number | string; id?: number | string; nomeAtuacao?: string };
+    return {
+      id: String(obj.atuacaoId ?? obj.id ?? ""),
+      nome: String(obj.nomeAtuacao || "Não definido"),
+    };
   }
 
-  return "Não definido";
+  return { id: "", nome: "Não definido" };
 }
 
 function obterImagem(imagem: unknown): string {
@@ -96,8 +86,8 @@ function obterImagem(imagem: unknown): string {
 }
 
 const INITIAL_FILTERS = {
-  affinity: "",
-  role: "",
+  affinity: "", // guarda atuacaoId
+  role: "",     // guarda cargoId
   canTeach: "",
 };
 
@@ -108,7 +98,7 @@ export function useNovoProjetoTerceiraEtapa() {
   const filtersRef = useRef<HTMLDivElement>(null);
 
   // Funcionários e opções de filtro
-  const [usuarios, setUsuarios] = useState<MemberItem[]>([]);
+  const [usuarios, setUsuarios] = useState<any[]>([]);
   const [cargos, setCargos] = useState<cargo[]>([]);
   const [atuacoes, setAtuacoes] = useState<atuacao[]>([]);
 
@@ -121,7 +111,7 @@ export function useNovoProjetoTerceiraEtapa() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(INITIAL_FILTERS);
 
-  // Seleção de funcionários
+  // Seleção de funcionários (armazena os usuarioId)
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
 
   // Submissão e erros
@@ -129,7 +119,7 @@ export function useNovoProjetoTerceiraEtapa() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Carrega os funcionários salvos no rascunho
+  // Carrega os IDs dos funcionários salvos no rascunho
   useEffect(() => {
     const draft = carregarDraftNovoProjeto();
 
@@ -138,7 +128,7 @@ export function useNovoProjetoTerceiraEtapa() {
     };
 
     const savedIds = Array.isArray(etapa3Draft?.selectedMemberIds)
-      ? etapa3Draft.selectedMemberIds
+      ? etapa3Draft.selectedMemberIds.map(String)
       : [];
 
     setSelectedMemberIds(savedIds);
@@ -186,34 +176,37 @@ export function useNovoProjetoTerceiraEtapa() {
             ? usuariosResponse.data
             : [];
 
-        const formattedMembers: MemberItem[] = listaUsuarios.map(
-          (item: any) => {
-            const nomeCargo = obterCargo(item.cargo);
-            const nomeAtuacao = obterAtuacao(item.atuacao);
-            const nomeUsuario = item.nomeUsuario ?? item.nome ?? "Sem nome";
-            const aptoEnsinar = normalizeBoolean(
-              item.aptoEnsinar ?? item.aptoAEnsinar
-            );
-            const imagem = obterImagem(item.fotoPerfil ?? item.imagem);
+        const formattedMembers = listaUsuarios.map((item: any) => {
+          const cargoInfo = obterCargo(item.cargo);
+          const atuacaoInfo = obterAtuacao(item.atuacao);
+          const nomeUsuario = item.nomeUsuario ?? item.nome ?? "Sem nome";
+          const aptoEnsinar = normalizeBoolean(
+            item.aptoEnsinar ?? item.aptoAEnsinar
+          );
+          const imagem = obterImagem(item.fotoPerfil ?? item.imagem);
 
-            return {
-              ...item,
-              usuarioId: String(item.usuarioId ?? item.id ?? ""),
-              id: String(item.usuarioId ?? item.id ?? ""),
-              nomeUsuario,
-              name: nomeUsuario,
-              cargo: nomeCargo,
-              atuacao: nomeAtuacao,
-              github: item.nomeGithub ?? "",
-              nomeGithub: item.nomeGithub ?? "",
-              imagem,
-              fotoPerfil: imagem,
-              avatarUrl: imagem,
-              canTeach: aptoEnsinar,
-              train: aptoEnsinar ? "Sim" : "Não",
-            };
-          }
-        );
+          // Garante a captura exata do ID do usuário vindo da API
+          const idReal = String(item.usuarioId ?? item.id ?? item.UsuarioId ?? "");
+
+          return {
+            ...item,
+            usuarioId: idReal,
+            id: idReal,
+            nomeUsuario,
+            name: nomeUsuario,
+            cargo: cargoInfo.nome,
+            cargoId: String(item.cargoId ?? cargoInfo.id ?? ""),
+            atuacao: atuacaoInfo.nome,
+            atuacaoId: String(item.atuacaoId ?? atuacaoInfo.id ?? ""),
+            github: item.nomeGithub ?? "",
+            nomeGithub: item.nomeGithub ?? "",
+            imagem,
+            fotoPerfil: imagem,
+            avatarUrl: imagem,
+            canTeach: aptoEnsinar,
+            train: aptoEnsinar ? "Sim" : "Não",
+          };
+        });
 
         setUsuarios(formattedMembers);
       } catch (error) {
@@ -292,17 +285,22 @@ export function useNovoProjetoTerceiraEtapa() {
     setFilters(INITIAL_FILTERS);
   };
 
+  // Seleciona/remove o ID do usuário
   const handleToggleMember = (memberId: string) => {
+    const idNormalizado = String(memberId);
+    if (!idNormalizado) return;
+
     setSelectedMemberIds((prev) => {
-      const updated = prev.includes(memberId)
-        ? prev.filter((id) => id !== memberId)
-        : [...prev, memberId];
+      const updated = prev.includes(idNormalizado)
+        ? prev.filter((id) => id !== idNormalizado)
+        : [...prev, idNormalizado];
 
       persistirEtapa3(updated);
       return updated;
     });
   };
 
+  // Filtragem por busca textual e pelos IDs dos selects
   const filteredMembers = useMemo(() => {
     const normalizedSearch = normalizeText(searchQuery);
 
@@ -311,7 +309,7 @@ export function useNovoProjetoTerceiraEtapa() {
         const matchesName = normalizeText(usuario.nomeUsuario).includes(
           normalizedSearch
         );
-        const matchesGithub = normalizeText(usuario.github).includes(
+        const matchesGithub = normalizeText(usuario.nomeGithub).includes(
           normalizedSearch
         );
         const matchesCargo = normalizeText(usuario.cargo).includes(
@@ -331,18 +329,21 @@ export function useNovoProjetoTerceiraEtapa() {
         }
       }
 
+      // Filtro por atuacaoId
       if (filters.affinity) {
-        if (normalizeText(usuario.atuacao) !== filters.affinity) {
+        if (usuario.atuacaoId !== filters.affinity) {
           return false;
         }
       }
 
+      // Filtro por cargoId
       if (filters.role) {
-        if (normalizeText(usuario.cargo) !== filters.role) {
+        if (usuario.cargoId !== filters.role) {
           return false;
         }
       }
 
+      // Filtro por aptidão para ensinar
       if (filters.canTeach) {
         const isMentor = Boolean(usuario.canTeach);
         if (filters.canTeach === "sim" && !isMentor) return false;
@@ -375,6 +376,7 @@ export function useNovoProjetoTerceiraEtapa() {
       persistirEtapa3(selectedMemberIds);
       const draftAtualizado = carregarDraftNovoProjeto();
 
+      console.log("IDs dos usuários selecionados:", selectedMemberIds);
       await projetoService.cadastrarProjeto(draftAtualizado);
 
       router.push("/ListaProjetos");
@@ -390,7 +392,6 @@ export function useNovoProjetoTerceiraEtapa() {
   };
 
   return {
-    // Listas e carregamento
     usuarios,
     cargos,
     atuacoes,
@@ -398,8 +399,6 @@ export function useNovoProjetoTerceiraEtapa() {
     isLoading,
     isLoadingFilters,
     loadError,
-
-    // Pesquisa e filtros
     filtersRef,
     isFiltersOpen,
     setIsFiltersOpen,
@@ -409,8 +408,6 @@ export function useNovoProjetoTerceiraEtapa() {
     activeFiltersCount,
     handleFilterChange,
     handleClearFilters,
-
-    // Seleção e cadastro
     selectedMemberIds,
     handleToggleMember,
     isSubmitting,

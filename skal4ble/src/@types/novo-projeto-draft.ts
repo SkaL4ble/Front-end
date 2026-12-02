@@ -19,7 +19,11 @@ export interface Etapa2EscopoData {
   documentacoes: LinkDocumentacao[];
 }
 
-export interface DraftNovoProjeto<TEtapa3 = Record<string, unknown>> {
+export interface Etapa3EquipeData {
+  selectedMemberIds: string[];
+}
+
+export interface DraftNovoProjeto<TEtapa3 = Etapa3EquipeData> {
   etapaAtual: 1 | 2 | 3;
   etapa1: Etapa1ProjetoData;
   etapa2: Etapa2EscopoData;
@@ -42,7 +46,9 @@ export const initialDraftNovoProjeto: DraftNovoProjeto = {
     descricao: "",
     documentacoes: [],
   },
-  etapa3: {},
+  etapa3: {
+    selectedMemberIds: [],
+  },
 };
 
 export function carregarDraftNovoProjeto(): DraftNovoProjeto {
@@ -55,9 +61,27 @@ export function carregarDraftNovoProjeto(): DraftNovoProjeto {
 
     return {
       etapaAtual: parsed.etapaAtual ?? 1,
-      etapa1: { ...initialDraftNovoProjeto.etapa1, ...parsed.etapa1 },
-      etapa2: { ...initialDraftNovoProjeto.etapa2, ...parsed.etapa2 },
-      etapa3: { ...initialDraftNovoProjeto.etapa3, ...parsed.etapa3 },
+      etapa1: {
+        ...initialDraftNovoProjeto.etapa1,
+        ...parsed.etapa1,
+        tecnologias: Array.isArray(parsed.etapa1?.tecnologias)
+          ? parsed.etapa1.tecnologias
+          : [],
+      },
+      etapa2: {
+        ...initialDraftNovoProjeto.etapa2,
+        ...parsed.etapa2,
+        documentacoes: Array.isArray(parsed.etapa2?.documentacoes)
+          ? parsed.etapa2.documentacoes
+          : [],
+      },
+      etapa3: {
+        ...initialDraftNovoProjeto.etapa3,
+        ...parsed.etapa3,
+        selectedMemberIds: Array.isArray(parsed.etapa3?.selectedMemberIds)
+          ? parsed.etapa3.selectedMemberIds
+          : [],
+      },
     };
   } catch {
     return initialDraftNovoProjeto;
