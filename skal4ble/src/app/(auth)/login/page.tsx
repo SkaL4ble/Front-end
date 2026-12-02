@@ -67,7 +67,7 @@ export default function LoginPage() {
                 Entrar
               </button>
 
-              <Link href="/recuperar-senha" className={estilos.linkRecuperarSenha}>
+              <Link href="/redefinicao-senha" className={estilos.linkRecuperarSenha}>
                 Esqueceu sua senha?
               </Link>
             </div>

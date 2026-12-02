@@ -1,5 +1,5 @@
-import { ListarFuncionarios, Usuario } from "../@types/usuario";
-import { api } from "./api/api";
+import { ListarFuncionarios, Usuario } from "../../@types/usuario";
+import { api } from "./api";
 
 export const UsuarioService = {
     async ListarFuncionario(): Promise<Usuario>{
