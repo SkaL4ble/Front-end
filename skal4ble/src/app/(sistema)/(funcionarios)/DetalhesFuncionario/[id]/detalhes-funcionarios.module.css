@@ -744,4 +744,8 @@
   .legendaGradeA {
     grid-template-columns: 1fr;
   }
+
+  .periodoMetricas {
+  color: var(--roxo-escuro1);
+}
 } 

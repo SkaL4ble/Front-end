@@ -358,22 +358,22 @@ export default function DetalhesFuncionariosPage() {
 
   const metricasDesempenho: MetricaDesempenho[] = metricas
     ? [
-        {
-          nome: "Qualidade",
-          valor: normalizarNota(metricas.qualidadeSonar),
-          cor: "var(--roxo-claro1)",
-        },
-        {
-          nome: "Quantidade",
-          valor: normalizarNota(metricas.notaQuantidade),
-          cor: "var(--verde)",
-        },
-        {
-          nome: "Velocidade",
-          valor: normalizarNota(metricas.notaVelocidade),
-          cor: "var(--roxo-escuro2)",
-        },
-      ]
+      {
+        nome: "Qualidade",
+        valor: normalizarNota(metricas.qualidadeSonar),
+        cor: "var(--roxo-claro1)",
+      },
+      {
+        nome: "Quantidade",
+        valor: normalizarNota(metricas.notaQuantidade),
+        cor: "var(--verde)",
+      },
+      {
+        nome: "Velocidade",
+        valor: normalizarNota(metricas.notaVelocidade),
+        cor: "var(--roxo-escuro2)",
+      },
+    ]
     : [];
 
   const dadosFerramentas =
@@ -603,13 +603,11 @@ export default function DetalhesFuncionariosPage() {
               <img
                 src="/icon/IDown.svg"
                 alt=""
-                className={`${estilos.buttonIcon} ${
-                  estilos.filterChevron
-                } button-icon filter-chevron ${
-                  isEditarOpen
+                className={`${estilos.buttonIcon} ${estilos.filterChevron
+                  } button-icon filter-chevron ${isEditarOpen
                     ? `${estilos.open} open`
                     : ""
-                }`}
+                  }`}
               />
             </button>
 
@@ -824,13 +822,11 @@ export default function DetalhesFuncionariosPage() {
                   <img
                     src="/icon/IDown.svg"
                     alt=""
-                    className={`${estilos.buttonIcon} ${
-                      estilos.filterChevron
-                    } button-icon filter-chevron ${
-                      isPeriodoOpen
+                    className={`${estilos.buttonIcon} ${estilos.filterChevron
+                      } button-icon filter-chevron ${isPeriodoOpen
                         ? `${estilos.open} open`
                         : ""
-                    }`}
+                      }`}
                   />
                 </button>
 
@@ -847,11 +843,10 @@ export default function DetalhesFuncionariosPage() {
                         <button
                           key={opcao.value}
                           type="button"
-                          className={`${estilos.dropdownItem} ${
-                            selecionado
+                          className={`${estilos.dropdownItem} ${selecionado
                               ? estilos.dropdownItemAtivo
                               : ""
-                          }`}
+                            }`}
                           onClick={() => {
                             setPeriodoSelecionado(opcao.value);
                             setIsPeriodoOpen(false);
@@ -927,7 +922,7 @@ export default function DetalhesFuncionariosPage() {
                   </div>
 
                   {periodoMetricas && (
-                    <small>
+                    <small className={estilos.periodoMetricas}>
                       Período das métricas: {periodoMetricas}
                     </small>
                   )}
