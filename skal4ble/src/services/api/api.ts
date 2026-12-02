@@ -13,9 +13,8 @@ export const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const token = secureLocalStorage.getItem(
-    process.env.NEXT_PUBLIC_TOKEN_KEY || "token"
+    process.env.NEXT_PUBLIC_TOKEN_KEY || "Token"
   );
-  console.log(config)
 
   if (typeof token === "string" && token) {
     config.headers.Authorization = `Bearer ${token}`;
