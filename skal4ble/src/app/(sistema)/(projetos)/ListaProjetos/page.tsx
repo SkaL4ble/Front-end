@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ListaP } from "@/src/components/ui/(listas)/lista-projetos/lista";
 import { Projeto } from "@/src/@types/projeto";
 import { projetoService } from "@/src/services/api/projetoService";
@@ -94,6 +95,10 @@ const PROJECT_FILTER_FIELDS: FilterField[] = [
 ];
 
 export default function ListagemProjetos() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const jaAutenticouGitHub = useRef(false);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [projects, setProjects] = useState<Projeto[]>([]);
@@ -123,9 +128,43 @@ export default function ListagemProjetos() {
     }
   }, []);
 
+  // Fluxo inicial: verifica se veio do GitHub (?code=...) antes de buscar os projetos
   useEffect(() => {
-    fetchProjects();
-  }, [fetchProjects]);
+    const code = searchParams.get("code");
+
+    if (!code) {
+      fetchProjects();
+      return;
+    }
+
+    if (jaAutenticouGitHub.current) return;
+    jaAutenticouGitHub.current = true;
+
+    async function finalizarLoginGitHub() {
+      try {
+        setLoading(true);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/github`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code }),
+        });
+
+        if (!res.ok) throw new Error("Falha ao autenticar com GitHub");
+
+        const data = await res.json();
+        localStorage.setItem("token", data.token);
+
+        // Limpa "?code=..." da URL e carrega os projetos já autenticado
+        router.replace("/ListaProjetos");
+        await fetchProjects();
+      } catch (err) {
+        console.error(err);
+        router.replace("/login?error=github_failed");
+      }
+    }
+
+    finalizarLoginGitHub();
+  }, [searchParams, router, fetchProjects]);
 
   const handleFilterChange = (key: string, value: string) => {
     setFilters((prev) => ({

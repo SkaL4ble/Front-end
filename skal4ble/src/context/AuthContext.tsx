@@ -3,7 +3,7 @@
 import { jwtDecode } from "jwt-decode";
 import { AuthContextData, Login, UsuarioAuth, UsuarioPayload } from "../@types/autenticacao";
 import { autenticacaoService, NEXT_PUBLIC_TOKEN_KEY} from "../services/api/autenticacaoService";
-import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import secureLocalStorage from "react-secure-storage";
 import { useRouter } from "next/navigation";
 
@@ -63,6 +63,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUsuario(usuarioDecodificado);
     }
 
+    const loginGitHub = useCallback(async (code: string) => {
+        const novoToken = await autenticacaoService.LoginGitHub(code);
+        const usuarioDecodificado = decodificarToken(novoToken);
+
+        if (!usuarioDecodificado) throw new Error("Token inválido");
+
+        setToken(novoToken);
+        setUsuario(usuarioDecodificado);
+    }, []);
+
     async function logout() {
         secureLocalStorage.removeItem(NEXT_PUBLIC_TOKEN_KEY);
         setToken(null);
@@ -71,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     return (
-        <AuthContext.Provider value={{ usuario, token, loading, login, logout }}>
+        <AuthContext.Provider value={{ usuario, token, loading, login, loginGitHub, logout }}>
             {children}
         </AuthContext.Provider>
     );

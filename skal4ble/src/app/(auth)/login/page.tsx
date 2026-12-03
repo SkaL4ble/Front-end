@@ -18,6 +18,21 @@ export default function LoginPage() {
 
   const router = useRouter();
 
+  const handleLoginGitHub = () => {
+    const clientId = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
+    if (!clientId) {
+      setErro("Login com GitHub não está configurado.");
+      return;
+    }
+
+    const redirectUri = `${window.location.origin}/github/callback`;
+    const scope = "read:user user:email";
+
+    const githubAuthUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}`;
+
+    window.location.href = githubAuthUrl;
+  };
+
   async function autenticar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
@@ -102,6 +117,14 @@ export default function LoginPage() {
               </Link>
             </div>
           </form>
+
+          <button
+            type="button"
+            onClick={handleLoginGitHub}
+            className="px-4 py-2 bg-zinc-900 text-white rounded-md hover:bg-zinc-800"
+          >
+            Entrar com GitHub
+          </button>
         </div>
       </section>
     </main>

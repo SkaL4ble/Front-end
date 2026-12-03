@@ -29,5 +29,6 @@ export interface AuthContextData{
     token: string | null,
     loading: boolean,
     login: (dados: Login) => Promise<void>,
+    loginGitHub: (code: string) => Promise<void>,
     logout: () => Promise<void>;
 }
