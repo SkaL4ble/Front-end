@@ -168,6 +168,43 @@
   color: var(--vermelho);
 }
 
+.textoAjuda {
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.textoAjuda strong {
+  overflow-wrap: anywhere;
+}
+
+.botaoSecundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.8rem;
+  color: var(--roxo-escuro1);
+  background-color: transparent;
+  border: 1px solid var(--roxo-escuro1);
+  border-radius: var(--borda-menor);
+  box-shadow: none;
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.9rem;
+}
+
+.botaoSecundario:hover {
+  color: var(--branco);
+  background-color: var(--roxo-escuro1);
+}
+
+.botaoEntrar:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 @media (max-width: 768px) {
   .painelLogo {
     flex: 0.7;

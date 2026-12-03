@@ -2,18 +2,55 @@
 
 import React, { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Mail } from 'lucide-react';
+import Link from 'next/link';
+import { KeyRound, Lock, Mail } from 'lucide-react';
 import { useSolicitacaoRedefinicao } from '@/src/hooks/redefinir-senha';
 import estilos from './redefinir.module.css';
 
-export default function RedefinirSenhaPage() {
+type Etapa = 'solicitar' | 'redefinir';
+
+export default function RecuperarSenhaPage() {
+  const [etapa, setEtapa] = useState<Etapa>('solicitar');
   const [email, setEmail] = useState('');
-  const { enviando, mensagemSucesso, mensagemErro, solicitar } =
-    useSolicitacaoRedefinicao();
+  const [token, setToken] = useState('');
+  const [novaSenha, setNovaSenha] = useState('');
+  const [solicitacaoEnviada, setSolicitacaoEnviada] = useState(false);
+  const [senhaRedefinida, setSenhaRedefinida] = useState(false);
+  const {
+    enviando,
+    mensagemSucesso,
+    mensagemErro,
+    limparMensagens,
+    solicitar,
+    redefinir,
+  } = useSolicitacaoRedefinicao();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    await solicitar({ email: email.trim() });
+    limparMensagens();
+
+    if (etapa === 'solicitar') {
+      const sucesso = await solicitar({ email: email.trim() });
+      setSolicitacaoEnviada(sucesso);
+      return;
+    }
+
+    const sucesso = await redefinir(email.trim(), {
+      token: token.trim(),
+      novaSenha,
+    });
+    setSenhaRedefinida(sucesso);
+  };
+
+  const avancarParaToken = () => {
+    limparMensagens();
+    setEtapa('redefinir');
+  };
+
+  const voltarParaEmail = () => {
+    limparMensagens();
+    setEtapa('solicitar');
+    setSolicitacaoEnviada(false);
   };
 
   return (
@@ -28,46 +65,132 @@ export default function RedefinirSenhaPage() {
 
       <section className={estilos.painelFormulario}>
         <div className={estilos.caixaLogin}>
-          <h1 className={estilos.tituloLogin}>Redefinir Senha</h1>
+          <h1 className={estilos.tituloLogin}>
+            {senhaRedefinida
+              ? 'Senha redefinida'
+              : etapa === 'solicitar'
+                ? 'Redefinir Senha'
+                : 'Nova senha'}
+          </h1>
 
-          <form className={estilos.formulario} onSubmit={handleSubmit}>
-            <div className="form-group">
-              <h3>Email:</h3>
-              <div className={estilos.campoComIcone}>
-                <Mail className={estilos.iconeEsquerda} size={18} />
-                <input
-                  type="email"
-                  placeholder="Insira seu e-mail de redefinição"
-                  className={`input-pill ${estilos.inputComIcone}`}
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  autoComplete="email"
-                  required
-                />
-              </div>
-            </div>
-
-            {mensagemSucesso && (
+          {senhaRedefinida ? (
+            <div className={estilos.formulario}>
               <p className={estilos.mensagemSucesso} role="status">
-                {mensagemSucesso}
+                {mensagemSucesso || 'Sua senha foi redefinida com sucesso.'}
               </p>
-            )}
-            {mensagemErro && (
-              <p className={estilos.mensagemErro} role="alert">
-                {mensagemErro}
-              </p>
-            )}
-
-            <div className={estilos.acoesLogin}>
-              <button
-                type="submit"
-                className={`big-button ${estilos.botaoEntrar}`}
-                disabled={enviando}
-              >
-                {enviando ? 'Enviando...' : 'Enviar'}
-              </button>
+              <Link href="/login" className={`big-button ${estilos.botaoEntrar}`}>
+                Voltar para o login
+              </Link>
             </div>
-          </form>
+          ) : (
+            <form className={estilos.formulario} onSubmit={handleSubmit}>
+              {etapa === 'solicitar' ? (
+                <div className="form-group">
+                  <h3>Email:</h3>
+                  <div className={estilos.campoComIcone}>
+                    <Mail className={estilos.iconeEsquerda} size={18} />
+                    <input
+                      type="email"
+                      placeholder="Insira seu e-mail de redefinição"
+                      className={`input-pill ${estilos.inputComIcone}`}
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      autoComplete="email"
+                      required
+                    />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p className={estilos.textoAjuda}>
+                    Insira o token enviado para <strong>{email}</strong> e escolha uma nova senha.
+                  </p>
+
+                  <div className="form-group">
+                    <h3>Token:</h3>
+                    <div className={estilos.campoComIcone}>
+                      <KeyRound className={estilos.iconeEsquerda} size={18} />
+                      <input
+                        type="text"
+                        placeholder="Cole o token recebido por e-mail"
+                        className={`input-pill ${estilos.inputComIcone}`}
+                        value={token}
+                        onChange={(event) => setToken(event.target.value)}
+                        autoComplete="one-time-code"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <h3>Nova senha:</h3>
+                    <div className={estilos.campoComIcone}>
+                      <Lock className={estilos.iconeEsquerda} size={18} />
+                      <input
+                        type="password"
+                        placeholder="Digite sua nova senha"
+                        className={`input-pill ${estilos.inputComIcone}`}
+                        value={novaSenha}
+                        onChange={(event) => setNovaSenha(event.target.value)}
+                        autoComplete="new-password"
+                        required
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {mensagemSucesso && (
+                <p className={estilos.mensagemSucesso} role="status">
+                  {mensagemSucesso}
+                </p>
+              )}
+              {mensagemErro && (
+                <p className={estilos.mensagemErro} role="alert">
+                  {mensagemErro}
+                </p>
+              )}
+
+              <div className={estilos.acoesLogin}>
+                {etapa === 'solicitar' ? (
+                  solicitacaoEnviada ? (
+                    <button
+                      type="button"
+                      className={`big-button ${estilos.botaoEntrar}`}
+                      onClick={avancarParaToken}
+                    >
+                      Já tenho o token
+                    </button>
+                  ) : (
+                    <button
+                      type="submit"
+                      className={`big-button ${estilos.botaoEntrar}`}
+                      disabled={enviando}
+                    >
+                      {enviando ? 'Enviando...' : 'Enviar'}
+                    </button>
+                  )
+                ) : (
+                  <>
+                    <button
+                      type="submit"
+                      className={`big-button ${estilos.botaoEntrar}`}
+                      disabled={enviando}
+                    >
+                      {enviando ? 'Redefinindo...' : 'Redefinir senha'}
+                    </button>
+                    <button
+                      type="button"
+                      className={estilos.botaoSecundario}
+                      onClick={voltarParaEmail}
+                    >
+                      Voltar e alterar e-mail
+                    </button>
+                  </>
+                )}
+              </div>
+            </form>
+          )}
         </div>
       </section>
     </main>
