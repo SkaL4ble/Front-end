@@ -10,8 +10,46 @@
 }
 
 .pageWrapper h1,
-.pageWrapper h2 {
+.pageWrapper h2,
+.pageWrapper h3 {
   font-style: normal;
+}
+
+/* Seletor de Trilhas */
+.trilhasBar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.trilhaTabBtn {
+  border: 1.5px solid rgba(57, 12, 136, 0.35);
+  background-color: rgba(255, 253, 244, 0.72);
+  color: var(--roxo-escuro1);
+  font-family: var(--font-chakra-petch), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.45rem 1.05rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.trilhaTabBtn:hover {
+  background-color: rgba(229, 220, 249, 0.9);
+}
+
+.trilhaTabActive {
+  background-color: var(--roxo-escuro1);
+  color: var(--branco);
+  border-color: var(--roxo-escuro1);
+}
+
+.trilhaTabActive:hover {
+  background-color: var(--roxo-escuro1);
+  color: var(--branco);
 }
 
 .eloContainer.eloContainer {
@@ -23,7 +61,7 @@
   flex-direction: column;
   align-items: stretch;
   justify-content: center;
-  gap: clamp(2.25rem, 5.5vh, 4.25rem);
+  gap: clamp(2.1rem, 5vh, 3.8rem);
   overflow-y: auto;
   box-sizing: border-box;
 }
@@ -86,7 +124,7 @@
   color: var(--roxo-escuro2);
 }
 
-/* Card de Detalhes da Divisão Selecionada (à direita do título) */
+/* Card de Detalhes da Divisão Selecionada */
 .selectedRewardCard {
   flex: 1;
   min-width: 0;
@@ -172,19 +210,108 @@
 }
 
 /* ==========================================
+   Badges: seleção apenas com contorno roxo + scale
+   ========================================== */
+.milestonesLabelsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: start;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 1.25rem;
+}
+
+button.milestoneItem,
+button.milestoneItem:hover,
+button.milestoneItem:focus,
+button.milestoneItem:focus-visible,
+button.milestoneItem:active {
+  all: unset;
+  box-sizing: border-box;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(0.6rem, 1.1vh, 0.9rem);
+  padding: 0.25rem 0.5rem;
+  background: transparent;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+button.milestoneItem:hover .eloEmblemImg {
+  transform: scale(1.06);
+}
+
+button.itemSelected .eloEmblemImg {
+  transform: scale(1.1);
+  filter:
+    drop-shadow(2px 0 0 var(--roxo-escuro1))
+    drop-shadow(-2px 0 0 var(--roxo-escuro1))
+    drop-shadow(0 2px 0 var(--roxo-escuro1))
+    drop-shadow(0 -2px 0 var(--roxo-escuro1))
+    drop-shadow(0 0 10px rgba(57, 12, 136, 0.45));
+}
+
+button.itemSelected .eloTierTitle {
+  color: var(--roxo-escuro1);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ==========================================
    Trilha Horizontal (4 Divisões)
    ========================================== */
 .trackArea {
   display: flex;
   flex-direction: column;
-  gap: clamp(2.15rem, 3.6vh, 3rem);
+  gap: clamp(1rem, 2vh, 1.5rem);
   width: 100%;
+}
+
+.trackHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.trackHeading {
+  margin: 0;
+  font-family: var(--font-chakra-petch), system-ui, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--roxo-escuro1);
+}
+
+.modalTriggerBtn {
+  background-color: var(--roxo-escuro1);
+  color: var(--branco);
+  border: none;
+  border-radius: var(--borda-menor);
+  padding: 0.5rem 1rem;
+  font-family: var(--font-chakra-petch), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.modalTriggerBtn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
 }
 
 .progressTrack {
   position: relative;
   width: 100%;
-  height: 22px;
+  height: 24px;
   background-color: rgba(229, 220, 249, 0.75);
   border: 1.5px solid rgba(57, 12, 136, 0.25);
   border-radius: 999px;
@@ -197,17 +324,19 @@
     90deg,
     var(--roxo-escuro1) 0%,
     var(--roxo-escuro3) 72%,
-    var(--verde) 100%
+    #b82562 100%
   );
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Indicadores visuais maiores por natureza e não selecionáveis */
 .milestonesOverlay {
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-items: center;
+  pointer-events: none;
 }
 
 .dotCell {
@@ -216,23 +345,16 @@
   justify-content: center;
 }
 
-.milestoneDot {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  padding: 0;
+.milestoneIndicator {
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: var(--branco);
-  border: 2px solid var(--roxo-escuro1);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.milestoneDot:hover {
-  transform: scale(1.16);
-  background-color: var(--branco);
+  border: 2.5px solid var(--roxo-escuro1);
+  box-shadow: 0 2px 6px rgba(17, 14, 0, 0.16);
 }
 
 .dotUnlocked {
@@ -241,24 +363,19 @@
 }
 
 .checkIcon {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
 }
 
-/* Marcador da posição atual na barra */
 .dotCurrent {
   background-color: var(--branco);
-  border: 2px solid var(--roxo-escuro1);
+  border: 2.5px solid var(--roxo-escuro1);
   color: var(--roxo-escuro1);
 }
 
-.dotCurrent:hover {
-  background-color: var(--branco);
-}
-
 .currentPinIcon {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .dotLocked {
@@ -267,56 +384,54 @@
   color: var(--roxo-escuro2);
 }
 
-.dotLocked:hover {
-  background-color: var(--branco);
-}
-
-.dotSelected {
-  box-shadow: 0 0 0 4px var(--amarelo1);
-  transform: scale(1.12);
-}
-
 .lockIcon {
-  width: 14px;
-  height: 14px;
+  width: 17px;
+  height: 17px;
 }
 
-/* Grid de Escudos e Rótulos dos Elos abaixo da barra */
+/* ==========================================
+   Badges: seleção apenas com contorno roxo + scale
+   ========================================== */
 .milestonesLabelsGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-items: start;
   gap: 1rem;
   width: 100%;
+  margin-top: 1.25rem;
 }
 
 .milestoneItem {
-  width: fit-content;
-  min-width: 185px;
+  all: unset;
+  box-sizing: border-box;
   justify-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: clamp(0.65rem, 1.2vh, 0.95rem);
-  padding: clamp(0.85rem, 1.6vh, 1.2rem) 1.5rem;
-  border-radius: var(--borda-menor);
+  gap: clamp(0.6rem, 1.1vh, 0.9rem);
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.milestoneItem:hover {
-  background-color: rgba(255, 253, 244, 0.5);
-  transform: translateY(-2px);
+  transition: transform 0.2s ease;
 }
 
 .milestoneItem:hover .eloEmblemImg {
   transform: scale(1.06);
 }
 
-.itemSelected {
-  background-color: rgba(255, 253, 244, 0.72);
-  outline: 1.5px solid var(--roxo-escuro1);
+.itemSelected .eloEmblemImg {
+  transform: scale(1.1);
+  filter:
+    drop-shadow(2px 0 0 var(--roxo-escuro1))
+    drop-shadow(-2px 0 0 var(--roxo-escuro1))
+    drop-shadow(0 2px 0 var(--roxo-escuro1))
+    drop-shadow(0 -2px 0 var(--roxo-escuro1))
+    drop-shadow(0 0 10px rgba(57, 12, 136, 0.45));
+}
+
+.itemSelected .eloTierTitle {
+  color: var(--roxo-escuro1);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .eloTierTitle {
@@ -332,7 +447,7 @@
   height: 140px;
   object-fit: contain;
   filter: drop-shadow(0 4px 10px rgba(17, 14, 0, 0.2));
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform 0.22s ease, filter 0.22s ease;
 }
 
 .itemLocked .eloEmblemImg {
@@ -342,6 +457,109 @@
 
 .itemLocked .eloTierTitle {
   opacity: 0.7;
+}
+
+/* ==========================================
+   Modal de Progresso e Recomendações
+   ========================================== */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background-color: rgba(17, 14, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.modalCard {
+  width: 100%;
+  max-width: 720px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background-color: var(--branco);
+  border: 2px solid var(--roxo-escuro1);
+  border-radius: var(--borda-menor);
+  padding: 1.5rem 1.75rem;
+  box-shadow: 0 16px 40px rgba(17, 14, 0, 0.3);
+  color: var(--preto);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(57, 12, 136, 0.18);
+}
+
+.modalTitle {
+  margin: 0;
+  font-family: var(--font-chakra-petch), system-ui, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--roxo-escuro1);
+}
+
+.modalCloseBtn {
+  background: transparent;
+  border: 1.5px solid rgba(57, 12, 136, 0.3);
+  color: var(--roxo-escuro1);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modalCloseBtn:hover {
+  background-color: rgba(229, 220, 249, 0.7);
+}
+
+.modalBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  padding-top: 1.1rem;
+}
+
+.modalSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.modalSubtitle {
+  margin: 0;
+  font-family: var(--font-chakra-petch), system-ui, sans-serif;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--roxo-escuro1);
+}
+
+.modalList {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.modalListItem {
+  font-size: 0.96rem;
+  line-height: 1.4;
+}
+
+.modalEmptyText {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--roxo-escuro2);
 }
 
 @media (max-width: 960px) {

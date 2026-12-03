@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -152,7 +151,6 @@ export const ListaF: React.FC<ListaFProps> = ({
 }) => {
   const isClickable = Boolean(onToggleMember || onSelectMember);
 
-  // Compatibilidade com seleção simples e múltipla.
   const isMemberSelected = (memberId: string) => {
     if (Array.isArray(selectedMemberIds)) {
       return selectedMemberIds.includes(memberId);
@@ -217,9 +215,8 @@ export const ListaF: React.FC<ListaFProps> = ({
                 role={isClickable ? "button" : undefined}
                 tabIndex={isClickable ? 0 : undefined}
                 aria-pressed={isClickable ? isSelected : undefined}
-                className={`${styles.rowCard} ${
-                  isSelected ? styles.selectedCard : ""
-                }`}
+                className={`${styles.rowCard} ${isSelected ? styles.selectedCard : ""
+                  }`}
                 style={{
                   cursor: isClickable ? "pointer" : "default",
                   gridTemplateColumns:
@@ -260,10 +257,10 @@ export const ListaF: React.FC<ListaFProps> = ({
                   </Link>
 
                   <Link
-                    href={`/funcionarios/editar/${memberId}`}
+                    href={`/TrilhaFuncionario?usuarioId=${memberId}`}
                     className={styles.actionIconBtn}
-                    title="Editar funcionário"
-                    aria-label="Editar funcionário"
+                    title="Trilha de gameficação do funcionário"
+                    aria-label="Trilha de gameficação do funcionário"
                   >
                     <img src="/icon/ITreinoW.svg" alt="" />
                   </Link>
