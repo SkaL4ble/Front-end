@@ -1,4 +1,6 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import { ArrowLeft, Calendar, Flag, Tag, User } from 'lucide-react';
 import estilos from './ticket.module.css';
 
@@ -17,10 +19,100 @@ export interface TicketProps {
   fotoResponsavel?: string;
   aoIniciarArrasto?: (e: React.DragEvent<HTMLElement>) => void;
   aoVoltar?: () => void;
-  aoAvancar?: () => void;
-  aoTransferir?: () => void;
   aoMudarPrioridade?: () => void;
 }
+
+/* ===================== */
+/*   Helpers: iniciais   */
+/* ===================== */
+
+// "Mariana Silva" -> "MS"
+const obterIniciais = (nome: string) => {
+  const partes = nome.trim().split(/\s+/).filter(Boolean);
+  if (partes.length === 0) return '?';
+  const primeira = partes[0][0];
+  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : '';
+  return (primeira + ultima).toUpperCase();
+};
+
+/* ================== */
+/*   Helpers: prazo   */
+/* ================== */
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+type TomPrazo = 'atrasado' | 'urgente' | 'proximo' | 'normal' | 'concluido';
+
+const CLASSE_TOM_PRAZO: Record<TomPrazo, string> = {
+  atrasado: estilos.prazoAtrasado,
+  urgente: estilos.prazoUrgente,
+  proximo: estilos.prazoProximo,
+  normal: estilos.prazoNormal,
+  concluido: estilos.prazoConcluido,
+};
+
+// Lê só AAAA-MM-DD para evitar o deslocamento de fuso (UTC x horário local)
+const lerDataLocal = (valor: string) => {
+  const [ano, mes, dia] = valor.slice(0, 10).split('-').map(Number);
+  if (!ano || !mes || !dia) return null;
+  return new Date(ano, mes - 1, dia);
+};
+
+// "15 dez" (com o ano só se for diferente do atual)
+const formatarDataCurta = (data: Date) => {
+  const base = `${data.getDate()} ${MESES[data.getMonth()]}`;
+  return data.getFullYear() === new Date().getFullYear() ? base : `${base} ${data.getFullYear()}`;
+};
+
+interface InfoPrazo {
+  texto: string;
+  data: string;
+  mostrarData: boolean;
+  completo: string;
+  tom: TomPrazo;
+}
+
+const descreverPrazo = (prazo: string, concluido: boolean): InfoPrazo | null => {
+  const data = lerDataLocal(prazo);
+  if (!data) return null;
+
+  const agora = new Date();
+  const inicioHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  const dias = Math.round((data.getTime() - inicioHoje.getTime()) / 86_400_000);
+
+  const dataCurta = formatarDataCurta(data);
+  const completo = data.toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const base = { data: dataCurta, completo };
+
+  if (concluido) {
+    return { ...base, texto: `Prazo: ${dataCurta}`, mostrarData: false, tom: 'concluido' };
+  }
+  if (dias < 0) {
+    const atraso = Math.abs(dias);
+    return {
+      ...base,
+      texto: `Atrasado há ${atraso} dia${atraso > 1 ? 's' : ''}`,
+      mostrarData: true,
+      tom: 'atrasado',
+    };
+  }
+  if (dias === 0) return { ...base, texto: 'Vence hoje', mostrarData: false, tom: 'urgente' };
+  if (dias === 1) return { ...base, texto: 'Vence amanhã', mostrarData: false, tom: 'urgente' };
+  if (dias <= 3) return { ...base, texto: `Vence em ${dias} dias`, mostrarData: true, tom: 'proximo' };
+  if (dias <= 7) return { ...base, texto: `Vence em ${dias} dias`, mostrarData: true, tom: 'normal' };
+
+  return { ...base, texto: `Entrega ${dataCurta}`, mostrarData: false, tom: 'normal' };
+};
+
+/* =============== */
+/*   Componente    */
+/* =============== */
 
 export default function Ticket({
   id,
@@ -34,10 +126,12 @@ export default function Ticket({
   fotoResponsavel,
   aoIniciarArrasto,
   aoVoltar,
-  aoAvancar,
-  aoTransferir,
   aoMudarPrioridade,
 }: TicketProps) {
+  // Se a imagem não carregar (URL quebrada), cai para as iniciais
+  const [fotoQuebrada, setFotoQuebrada] = useState(false);
+  const mostrarFoto = Boolean(fotoResponsavel) && !fotoQuebrada;
+
   const classeBordaStatus =
     status === 'Pendentes'
       ? estilos.bordaPendente
@@ -54,6 +148,8 @@ export default function Ticket({
       ? estilos.prioridadeMedia
       : estilos.prioridadeBaixa;
 
+  const infoPrazo = prazo ? descreverPrazo(prazo, status === 'Concluídos') : null;
+
   return (
     <article
       className={`${estilos.ticket} ${classeBordaStatus}`}
@@ -65,7 +161,7 @@ export default function Ticket({
           <span className={estilos.codigo}>#{id}</span>
           {categoria && (
             <span className={estilos.categoria}>
-              <Tag size={11} />
+              <Tag size={14} />
               {categoria}
             </span>
           )}
@@ -77,7 +173,7 @@ export default function Ticket({
           style={{ cursor: aoMudarPrioridade ? 'pointer' : 'default' }}
           title="Clique para alterar a prioridade"
         >
-          <Flag size={11} />
+          <Flag size={14} />
           {prioridade}
         </span>
       </div>
@@ -85,24 +181,31 @@ export default function Ticket({
       <h4 className={estilos.titulo}>{titulo}</h4>
       {descricao && <p className={estilos.descricao}>{descricao}</p>}
 
-      {prazo && (
-        <div className={estilos.linhaPrazo}>
-          <Calendar size={11} />
-          <span>Entrega: {prazo}</span>
+      {infoPrazo && (
+        <div
+          className={`${estilos.linhaPrazo} ${CLASSE_TOM_PRAZO[infoPrazo.tom]}`}
+          title={infoPrazo.completo}
+        >
+          <Calendar size={14} />
+          <span>{infoPrazo.texto}</span>
+          {infoPrazo.mostrarData && <span className={estilos.dataExata}>· {infoPrazo.data}</span>}
         </div>
       )}
 
       <div className={estilos.rodape}>
         <div className={estilos.infoFuncionario}>
           <div className={estilos.avatarContainer}>
-            {fotoResponsavel ? (
+            {mostrarFoto ? (
               <img
                 src={fotoResponsavel}
                 alt={responsavel || 'Funcionário'}
                 className={estilos.fotoAvatar}
+                onError={() => setFotoQuebrada(true)}
               />
+            ) : responsavel ? (
+              <span className={estilos.avatarIniciais}>{obterIniciais(responsavel)}</span>
             ) : (
-              <User size={18} />
+              <User size={22} />
             )}
           </div>
           <span className={estilos.nomeFuncionario}>
@@ -110,44 +213,19 @@ export default function Ticket({
           </span>
         </div>
 
-        <div className={estilos.acoes}>
-          {/* Botão para voltar o ticket para a etapa anterior */}
-          {status !== 'Pendentes' && aoVoltar && (
+        {/* Voltar etapa: iniciar, concluir e transferir agora são feitos por drag and drop */}
+        {status !== 'Pendentes' && aoVoltar && (
+          <div className={estilos.acoes}>
             <button
               type="button"
               className={estilos.botaoSecundario}
               onClick={aoVoltar}
               title="Voltar etapa"
             >
-              <ArrowLeft size={20} />
+              <ArrowLeft size={22} />
             </button>
-          )}
-
-          {status !== 'Concluídos' && aoAvancar && (
-            <button
-              type="button"
-              className={estilos.botaoMover}
-              onClick={aoAvancar}
-            >
-              {status === 'Pendentes'
-                ? 'Iniciar'
-                : status === 'Transferência'
-                ? 'Aceitar'
-                : 'Concluir'}
-            </button>
-          )}
-
-          {status !== 'Concluídos' && aoTransferir && (
-            <button
-              type="button"
-              className={estilos.botaoSecundario}
-              onClick={aoTransferir}
-              title="Transferir Ticket"
-            >
-              <img src="/icon/ITransfer.svg" alt="Transferir" className={estilos.iconeMini} />
-            </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </article>
   );
