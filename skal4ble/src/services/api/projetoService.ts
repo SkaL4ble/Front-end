@@ -24,6 +24,10 @@ export const projetoService = {
                 formData.append("TecnologiasIds", String(techId));
             });
 
+            dados.etapa2.documentacoes?.forEach((link) => {
+                formData.append("Documentacoes", link.url);
+            });
+
             dados.etapa3?.selectedMemberIds?.forEach((usuarioId) => {
                 formData.append("UsuariosId", usuarioId);
             });
@@ -40,4 +44,16 @@ export const projetoService = {
             );
         }
     },
-}
+
+    async obterProjetoPorId(projetoId: string): Promise<Projeto> {
+        try {
+            const response = await api.get<Projeto>(`Projeto/${projetoId}`);
+            return response.data;
+        } catch (error: any) {
+            console.error("ERRO DETALHADO DA API:", error.response?.data);
+            throw new Error(
+                error.response?.data?.message || JSON.stringify(error.response?.data?.errors) || "Erro ao obter projeto."
+            );
+        }
+    },
+};

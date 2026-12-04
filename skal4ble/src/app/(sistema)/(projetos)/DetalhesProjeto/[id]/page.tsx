@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -32,12 +31,6 @@ interface FerramentaProjeto {
   cor: string;
   percentual: number;
   valorGrafico: number;
-}
-
-interface DocumentacaoItem {
-  id: string;
-  titulo: string;
-  url: string;
 }
 
 interface SonarIssuePlaceholder {
@@ -97,8 +90,6 @@ const FERRAMENTAS_FALLBACK: FerramentaProjeto[] = [
   },
 ];
 
-const DOCUMENTACOES_FALLBACK: DocumentacaoItem[] = [];
-
 // TODO: Substituir por dados vindos da integração com o SonarQube
 const SONARQUBE_ISSUES_PLACEHOLDER: SonarIssuePlaceholder[] = [
   {
@@ -130,6 +121,11 @@ export default function DetalhesProjetoPage() {
   const [modalDocAberto, setModalDocAberto] = useState(false);
   const [modalIssuesAberto, setModalIssuesAberto] = useState(false);
 
+  // Só transforma em <a> se for http(s); evita links "javascript:" vindos do banco
+  function ehUrlHttp(valor: string) {
+    return /^https?:\/\//i.test(valor.trim());
+  }
+
   const carregarProjeto = useCallback(async () => {
     if (!projectId) {
       setError("ID do projeto não informado.");
@@ -140,25 +136,18 @@ export default function DetalhesProjetoPage() {
     try {
       setLoading(true);
       setError(null);
-
-      const lista = await projetoService.ListarProjetos();
-      const encontrado =
-        (Array.isArray(lista) ? lista : []).find(
-          (item) =>
-            String(item.projetoId).toLowerCase() === String(projectId).toLowerCase()
-        ) ?? null;
-
-      if (!encontrado) {
+      const dadosProjeto = await projetoService.obterProjetoPorId(projectId);
+      if (dadosProjeto === null) {
         setError("Projeto não encontrado.");
         setProjeto(null);
       } else {
-        setProjeto(encontrado);
+        setProjeto(dadosProjeto);
       }
     } catch (err: any) {
       setError(
         err?.response?.data?.message ||
-        err?.message ||
-        "Não foi possível carregar os detalhes do projeto."
+          err?.message ||
+          "Não foi possível carregar os detalhes do projeto."
       );
     } finally {
       setLoading(false);
@@ -368,7 +357,9 @@ export default function DetalhesProjetoPage() {
         </div>
 
         <section className={`container-25op ${styles.ferramentasContainer}`}>
-          <div className={`${styles.sectionHeader} ${styles.sectionHeaderCentered}`}>
+          <div
+            className={`${styles.sectionHeader} ${styles.sectionHeaderCentered}`}
+          >
             <Code2 size={24} strokeWidth={2.2} className={styles.sectionIcon} />
             <h2>Ferramentas no Projeto</h2>
           </div>
@@ -400,7 +391,6 @@ export default function DetalhesProjetoPage() {
                 />
                 <h2 id="modal-doc-titulo">Descrição e Documentação</h2>
               </div>
-
               <button
                 type="button"
                 aria-label="Fechar modal"
@@ -421,7 +411,8 @@ export default function DetalhesProjetoPage() {
                     className={styles.infoIcon}
                   />
                   <p className={styles.descricaoTexto}>
-                    {projeto.descricao || "Nenhuma descrição informada para este projeto."}
+                    {projeto.descricao ||
+                      "Nenhuma descrição informada para este projeto."}
                   </p>
                 </div>
               </div>
@@ -429,44 +420,52 @@ export default function DetalhesProjetoPage() {
               <div className={styles.infoBlock}>
                 <span className={styles.itemLabel}>Links de Documentação</span>
                 <div className={styles.docsLista}>
-                  {DOCUMENTACOES_FALLBACK.length === 0 ? (
+                  {(projeto.documentacoes ?? []).length === 0 ? (
                     <span className={styles.sonarSubinfo}>
                       Nenhuma documentação cadastrada para este projeto.
                     </span>
                   ) : (
-                    DOCUMENTACOES_FALLBACK.map((doc) => (
-                      <div key={doc.id} className={styles.docRow}>
+                    projeto.documentacoes.map((doc, index) => (
+                      <div key={doc.documentacaoId} className={styles.docRow}>
                         <ExternalLink
                           size={20}
                           strokeWidth={2.2}
                           className={styles.infoIcon}
                         />
                         <div className={styles.docMeta}>
-                          <span className={styles.docTitulo}>{doc.titulo}</span>
-                          <a
-                            href={doc.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.repoLink}
-                          >
-                            {doc.url}
-                          </a>
+                          <span className={styles.docTitulo}>
+                            Documentação {index + 1}
+                          </span>
+                          {ehUrlHttp(doc.documentacao) ? (
+                            <a
+                              href={doc.documentacao}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={styles.repoLink}
+                            >
+                              {doc.documentacao}
+                            </a>
+                          ) : (
+                            <span className={styles.sonarSubinfo}>
+                              {doc.documentacao}
+                            </span>
+                          )}
                         </div>
                       </div>
                     ))
                   )}
                 </div>
               </div>
-            </div>
 
-            <div className={styles.modalFooter}>
-              <button
-                type="button"
-                onClick={() => setModalDocAberto(false)}
-                className={styles.modalOkBtn}
-              >
-                Fechar
-              </button>
+              <div className={styles.modalFooter}>
+                <button
+                  type="button"
+                  onClick={() => setModalDocAberto(false)}
+                  className={styles.modalOkBtn}
+                >
+                  Fechar
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -493,7 +492,6 @@ export default function DetalhesProjetoPage() {
                 />
                 <h2 id="modal-issues-titulo">Issues (SonarQube)</h2>
               </div>
-
               <button
                 type="button"
                 aria-label="Fechar modal de issues"
@@ -512,7 +510,8 @@ export default function DetalhesProjetoPage() {
                   className={styles.infoIcon}
                 />
                 <span>
-                  Integração com o SonarQube pendente — exibindo estrutura placeholder para o projeto {projeto.nome}.
+                  Integração com o SonarQube pendente — exibindo estrutura
+                  placeholder para o projeto {projeto.nome}.
                 </span>
               </div>
 
@@ -521,12 +520,10 @@ export default function DetalhesProjetoPage() {
                   <span className={styles.itemLabel}>Bugs</span>
                   <span className={styles.sonarResumoValor}>--</span>
                 </div>
-
                 <div className={styles.sonarResumoCard}>
                   <span className={styles.itemLabel}>Vulnerabilidades</span>
                   <span className={styles.sonarResumoValor}>--</span>
                 </div>
-
                 <div className={styles.sonarResumoCard}>
                   <span className={styles.itemLabel}>Code Smells</span>
                   <span className={styles.sonarResumoValor}>--</span>
