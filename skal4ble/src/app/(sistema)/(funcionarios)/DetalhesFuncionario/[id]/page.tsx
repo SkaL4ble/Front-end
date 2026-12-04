@@ -169,9 +169,12 @@ export default function DetalhesFuncionariosPage() {
     useState<PeriodoKey>("30d");
 
   const [isPeriodoOpen, setIsPeriodoOpen] = useState(false);
+  const [isEditarOpen, setIsEditarOpen] = useState(false);
+  const [editando, setEditando] = useState(false);
   const [modalIssuesAberto, setModalIssuesAberto] = useState(false);
 
   const periodoRef = useRef<HTMLDivElement | null>(null);
+  const editarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!id) {
@@ -264,11 +267,12 @@ export default function DetalhesFuncionariosPage() {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
 
-      if (
-        periodoRef.current &&
-        !periodoRef.current.contains(target)
-      ) {
+      if (periodoRef.current && !periodoRef.current.contains(target)) {
         setIsPeriodoOpen(false);
+      }
+
+      if (editarRef.current && !editarRef.current.contains(target)) {
+        setIsEditarOpen(false);
       }
     }
 
@@ -291,6 +295,30 @@ export default function DetalhesFuncionariosPage() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [modalIssuesAberto]);
+
+  const handleAtivarEdicao = () => {
+    setEditando(true);
+    setIsEditarOpen(false);
+  };
+
+  const handleSalvarEdicao = () => {
+    setEditando(false);
+    setIsEditarOpen(false);
+  };
+
+  const handleCancelarEdicao = () => {
+    if (usuario) {
+      const { perfil, infoGeral: dadosGerais } = usuarioParaInfo(
+        usuario,
+        infoGeral.cargo,
+        infoGeral.especialidade
+      );
+      setPerfilInfo(perfil);
+      setInfoGeral(dadosGerais);
+    }
+    setEditando(false);
+    setIsEditarOpen(false);
+  };
 
   const metricasDesempenho: MetricaDesempenho[] = metricas
     ? [
@@ -317,8 +345,21 @@ export default function DetalhesFuncionariosPage() {
     metricas?.periodoFim
   );
 
-  const activePeriodoCount =
-    periodoSelecionado !== "30d" ? 1 : 0;
+  const activePeriodoCount = periodoSelecionado !== "30d" ? 1 : 0;
+  const activeEditarCount = editando ? 1 : 0;
+  const periodoAtualLabel =
+    PERIODOS.find((p) => p.value === periodoSelecionado)?.label ??
+    "Últimos 30 dias";
+
+  const resumoAptidao = {
+    destaque: infoGeral.especialidade
+      ? `Atuação em ${infoGeral.especialidade}`
+      : "Resumo de aptidão em consolidação",
+    pontosFortes: metricasDesempenho.map(
+      (m) => `${m.nome}: ${m.valor}%`
+    ),
+    observacao: "Indicadores consolidados no período selecionado",
+  };
 
   const camposPerfil = [
     {
@@ -422,14 +463,67 @@ export default function DetalhesFuncionariosPage() {
       </header>
 
       <div className={`projetos-controls ${estilos.barraAcoesTopo}`}>
-        <button
-          type="button"
-          className={estilos.botaoAcaoPrincipal}
-          onClick={() => {}}
+        <div
+          ref={editarRef}
+          className={`${estilos.filterWrapper} filter-wrapper`}
         >
-          <Pencil size={20} strokeWidth={2.2} aria-hidden="true" />
-          <span>Editar</span>
-        </button>
+          <button
+            type="button"
+            className={`${estilos.filterToggleBtn} filter-toggle-btn`}
+            onClick={() => setIsEditarOpen((prev) => !prev)}
+            aria-expanded={isEditarOpen}
+            aria-controls="menu-editar-funcionario"
+          >
+            <Pencil size={18} strokeWidth={2.2} aria-hidden="true" />
+
+            <span>Editar</span>
+
+            {activeEditarCount > 0 && (
+              <span className={`${estilos.filterBadge} filter-badge`}>
+                Editando
+              </span>
+            )}
+
+            <img
+              src="/icon/IDown.svg"
+              alt=""
+              className={`${estilos.buttonIcon} ${estilos.filterChevron} button-icon filter-chevron ${
+                isEditarOpen ? `${estilos.open} open` : ""
+              }`}
+            />
+          </button>
+
+          {isEditarOpen && (
+            <div
+              id="menu-editar-funcionario"
+              className={estilos.dropdownMenu}
+            >
+              <button
+                type="button"
+                className={estilos.dropdownItem}
+                onClick={handleAtivarEdicao}
+              >
+                <span>Habilitar edição dos campos</span>
+              </button>
+
+              <button
+                type="button"
+                className={estilos.dropdownItem}
+                onClick={handleSalvarEdicao}
+              >
+                <span>Salvar alterações</span>
+              </button>
+
+              <button
+                type="button"
+                className={estilos.dropdownItem}
+                onClick={handleCancelarEdicao}
+              >
+                <span>Restaurar valores originais</span>
+              </button>
+            </div>
+          )}
+        </div>
 
         <button
           type="button"
@@ -466,10 +560,7 @@ export default function DetalhesFuncionariosPage() {
             <div className={estilos.topoPerfil}>
               <div className={estilos.containerFoto}>
                 <img
-                  src={
-                    usuario.imagem ||
-                    "/icon/IShouldFuncionario.SVG"
-                  }
+                  src={usuario.imagem || "/icon/IShouldFuncionario.SVG"}
                   alt="Foto do Funcionário"
                   className={estilos.fotoFuncionario}
                 />
@@ -529,7 +620,7 @@ export default function DetalhesFuncionariosPage() {
           </section>
         </div>
 
-        {/* COLUNA DIREITA: GRÁFICO DE DESEMPENHO */}
+        {/* COLUNA DIREITA: GRÁFICO DE DESEMPENHO + RESUMO DE APTIDÃO */}
         <section className={`container-25op ${estilos.desempenhoContainer}`}>
           <div className={estilos.sectionHeaderComAcao}>
             <div className={estilos.sectionHeaderTitulo}>
@@ -599,9 +690,7 @@ export default function DetalhesFuncionariosPage() {
                         key={opcao.value}
                         type="button"
                         className={`${estilos.dropdownItem} ${
-                          selecionado
-                            ? estilos.dropdownItemAtivo
-                            : ""
+                          selecionado ? estilos.dropdownItemAtivo : ""
                         }`}
                         onClick={() => {
                           setPeriodoSelecionado(opcao.value);
@@ -681,6 +770,32 @@ export default function DetalhesFuncionariosPage() {
               </>
             )}
           </div>
+
+          <section
+            className={`${estilos.card} ${estilos.cardResumoAptidao}`}
+          >
+            <h2 className={estilos.subtituloCard}>
+              Resumo de Aptidão
+            </h2>
+
+            <div
+              className={`${estilos.areaInterna} ${estilos.resumoAptidaoBox}`}
+            >
+              <p className={estilos.resumoDestaque}>
+                {resumoAptidao.destaque}
+              </p>
+
+              <ul className={estilos.listaAptidao}>
+                {resumoAptidao.pontosFortes.map((ponto) => (
+                  <li key={ponto}>{ponto}</li>
+                ))}
+              </ul>
+
+              <p className={estilos.resumoRodape}>
+                {resumoAptidao.observacao} ({periodoAtualLabel})
+              </p>
+            </div>
+          </section>
         </section>
       </div>
 
@@ -726,7 +841,8 @@ export default function DetalhesFuncionariosPage() {
                   className={estilos.infoIcon}
                 />
                 <span>
-                  Integração com o SonarQube pendente — exibindo estrutura placeholder para {nomeExibicao}.
+                  Integração com o SonarQube pendente — exibindo estrutura
+                  placeholder para {nomeExibicao}.
                 </span>
               </div>
 
