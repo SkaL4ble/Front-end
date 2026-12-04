@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 import { cargoService } from "@/src/services/cargoService";
-import { atuacaoService } from "@/src/services/atuacaoService";
+import { atuacaoService } from "@/src/services/api/atuacaoService";
 import { UsuarioService } from '@/src/services/UsuarioService';
 
 import styles from "./NF.module.css";

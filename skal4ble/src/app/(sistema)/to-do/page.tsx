@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import styles from './to-do.module.css';
 import Ticket, { PrioridadeTicket, StatusTicket } from '@/src/components/ui/ticket/ticket';
 import { ticketService } from '@/src/services/api/ticketService';
-import { TicketResponse } from '@/src/services/api/ticket';
+import { TicketResponse } from '@/src/@types/ticket';
 
 interface ItemTicket {
   id: string;

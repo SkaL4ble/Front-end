@@ -2,7 +2,7 @@ import {
   CreateTicketPayload,
   TicketResponse,
   UpdateTicketPayload,
-} from "@/src/services/api/ticket";
+} from "@/src/@types/ticket";
 import { api } from "./api";
 
 // Monta uma mensagem de erro informativa a partir da resposta da API:
