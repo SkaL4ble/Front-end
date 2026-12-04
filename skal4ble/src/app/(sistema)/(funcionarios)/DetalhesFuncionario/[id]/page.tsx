@@ -1,9 +1,10 @@
-
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
 import {
+  Activity,
   Briefcase,
+  Bug,
   Calendar,
   Check,
   Code2,
@@ -11,13 +12,10 @@ import {
   Mail,
   Pencil,
   Route,
+  ShieldAlert,
+  User,
   X,
 } from "lucide-react";
-
-import {
-  CustomPieChart,
-  type PieDataItem,
-} from "@/src/components/ui/(graficos)/pie/CustomPieChart";
 
 import estilos from "./detalhes-funcionarios.module.css";
 
@@ -39,17 +37,26 @@ interface MetricaDesempenho {
   cor: string;
 }
 
-interface PerfilForm {
+interface PerfilInfo {
+  nome: string;
   emailGithub: string;
   nomeGithub: string;
   email: string;
 }
 
-interface InfoGeralForm {
+interface InfoGeral {
   cargo: string;
   especialidade: string;
   tempoEmpresa: string;
   aptidao: string;
+}
+
+interface IssueFuncionarioSonarPlaceholder {
+  id: string;
+  severidade: string;
+  tipo: string;
+  mensagem: string;
+  origem: string;
 }
 
 function formatarTempoEmpresa(dataAdmissao?: string): string {
@@ -82,19 +89,17 @@ function formatarPeriodoMetricas(
   return `${i.toLocaleDateString("pt-BR")} a ${f.toLocaleDateString("pt-BR")}`;
 }
 
-function usuarioParaForms(
+function usuarioParaInfo(
   usuario: Usuario,
   nomeCargo?: string | null,
   nomeAtuacao?: string | null
 ): {
-  nome: string;
-  perfil: PerfilForm;
-  infoGeral: InfoGeralForm;
+  perfil: PerfilInfo;
+  infoGeral: InfoGeral;
 } {
   return {
-    nome: usuario.nomeUsuario ?? "",
-
     perfil: {
+      nome: usuario.nomeUsuario ?? "",
       emailGithub: usuario.emailsGit?.join(", ") ?? "",
       nomeGithub: "",
       email: usuario.emailPessoal ?? "",
@@ -115,71 +120,26 @@ const PERIODOS: { value: PeriodoKey; label: string }[] = [
   { value: "12m", label: "Últimos 12 meses" },
 ];
 
-// Dados temporários: aguardando endpoint de ferramentas
-const FERRAMENTAS_POR_PERIODO: Record<PeriodoKey, PieDataItem[]> = {
-  "30d": [
+// TODO: Substituir por dados vindos da integração com o SonarQube para o funcionário
+const SONARQUBE_ISSUES_FUNCIONARIO_PLACEHOLDER: IssueFuncionarioSonarPlaceholder[] =
+  [
     {
-      id: "csharp",
-      label: "C# (40%)",
-      value: 40,
-      color: "var(--roxo-escuro1)",
+      id: "SQ-FUNC-1",
+      severidade: "Major",
+      tipo: "Code Smell",
+      mensagem:
+        "Placeholder de issue do SonarQube vinculada ao autor — integração será conectada futuramente.",
+      origem: "Repositorio/src/exemplo/servico.ts",
     },
     {
-      id: "python",
-      label: "Python (35%)",
-      value: 35,
-      color: "var(--roxo-claro1)",
+      id: "SQ-FUNC-2",
+      severidade: "Minor",
+      tipo: "Maintainability",
+      mensagem:
+        "Exemplo de issue individual do funcionário aguardando sincronização com o SonarQube.",
+      origem: "Repositorio/src/exemplo/modulo.py",
     },
-    {
-      id: "javascript",
-      label: "JavaScript (25%)",
-      value: 25,
-      color: "var(--verde)",
-    },
-  ],
-
-  "90d": [
-    {
-      id: "csharp",
-      label: "C# (45%)",
-      value: 45,
-      color: "var(--roxo-escuro1)",
-    },
-    {
-      id: "python",
-      label: "Python (30%)",
-      value: 30,
-      color: "var(--roxo-claro1)",
-    },
-    {
-      id: "javascript",
-      label: "JavaScript (25%)",
-      value: 25,
-      color: "var(--verde)",
-    },
-  ],
-
-  "12m": [
-    {
-      id: "csharp",
-      label: "C# (38%)",
-      value: 38,
-      color: "var(--roxo-escuro1)",
-    },
-    {
-      id: "python",
-      label: "Python (32%)",
-      value: 32,
-      color: "var(--roxo-claro1)",
-    },
-    {
-      id: "javascript",
-      label: "JavaScript (30%)",
-      value: 30,
-      color: "var(--verde)",
-    },
-  ],
-};
+  ];
 
 export default function DetalhesFuncionariosPage() {
   const params = useParams<{ id: string }>();
@@ -188,21 +148,17 @@ export default function DetalhesFuncionariosPage() {
   const [usuario, setUsuario] = useState<Usuario>();
   const [metricas, setMetricas] = useState<Metricas | null>(null);
 
-  const [nomeCargo, setNomeCargo] = useState<string | null>(null);
-  const [nomeAtuacao, setNomeAtuacao] = useState<string | null>(null);
-
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
-  const [nomeFuncionario, setNomeFuncionario] = useState("");
-
-  const [perfilForm, setPerfilForm] = useState<PerfilForm>({
+  const [perfilInfo, setPerfilInfo] = useState<PerfilInfo>({
+    nome: "",
     emailGithub: "",
     nomeGithub: "",
     email: "",
   });
 
-  const [infoGeralForm, setInfoGeralForm] = useState<InfoGeralForm>({
+  const [infoGeral, setInfoGeral] = useState<InfoGeral>({
     cargo: "",
     especialidade: "",
     tempoEmpresa: "",
@@ -214,26 +170,11 @@ export default function DetalhesFuncionariosPage() {
 
   const [isPeriodoOpen, setIsPeriodoOpen] = useState(false);
   const [isEditarOpen, setIsEditarOpen] = useState(false);
-  const [modoEdicaoAtivo, setModoEdicaoAtivo] = useState(false);
+  const [editando, setEditando] = useState(false);
+  const [modalIssuesAberto, setModalIssuesAberto] = useState(false);
 
   const periodoRef = useRef<HTMLDivElement | null>(null);
   const editarRef = useRef<HTMLDivElement | null>(null);
-
-  function aplicarUsuarioNosForms(
-    u: Usuario,
-    cargoNome?: string | null,
-    atuacaoNome?: string | null
-  ) {
-    const { nome, perfil, infoGeral } = usuarioParaForms(
-      u,
-      cargoNome,
-      atuacaoNome
-    );
-
-    setNomeFuncionario(nome);
-    setPerfilForm(perfil);
-    setInfoGeralForm(infoGeral);
-  }
 
   useEffect(() => {
     if (!id) {
@@ -249,7 +190,6 @@ export default function DetalhesFuncionariosPage() {
         setCarregando(true);
         setErro(null);
 
-        // Usuário e métricas são buscados simultaneamente
         const [respUsuario, respMetricas] = await Promise.allSettled([
           UsuarioService.ObterUsuarioPorId(String(id)),
           MetricasService.ObterMetricaPorId(String(id)),
@@ -257,14 +197,12 @@ export default function DetalhesFuncionariosPage() {
 
         if (cancelado) return;
 
-        // Usuário é obrigatório
         if (respUsuario.status === "rejected") {
           throw respUsuario.reason;
         }
 
         const usuarioCarregado = respUsuario.value;
 
-        // Cargo e atuação são consultas independentes
         const [respCargo, respAtuacao] = await Promise.allSettled([
           usuarioCarregado.cargoId
             ? cargoService.ObterCargoPorId(usuarioCarregado.cargoId)
@@ -287,21 +225,16 @@ export default function DetalhesFuncionariosPage() {
             ? respAtuacao.value?.nomeAtuacao ?? null
             : null;
 
-        // Armazena o funcionário
-        setUsuario(usuarioCarregado);
-
-        // Armazena cargo e atuação
-        setNomeCargo(cargoNome);
-        setNomeAtuacao(atuacaoNome);
-
-        // Preenche os formulários
-        aplicarUsuarioNosForms(
+        const { perfil, infoGeral: dadosGerais } = usuarioParaInfo(
           usuarioCarregado,
           cargoNome,
           atuacaoNome
         );
 
-        // Métricas são opcionais
+        setUsuario(usuarioCarregado);
+        setPerfilInfo(perfil);
+        setInfoGeral(dadosGerais);
+
         setMetricas(
           respMetricas.status === "fulfilled"
             ? respMetricas.value
@@ -334,17 +267,11 @@ export default function DetalhesFuncionariosPage() {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
 
-      if (
-        periodoRef.current &&
-        !periodoRef.current.contains(target)
-      ) {
+      if (periodoRef.current && !periodoRef.current.contains(target)) {
         setIsPeriodoOpen(false);
       }
 
-      if (
-        editarRef.current &&
-        !editarRef.current.contains(target)
-      ) {
+      if (editarRef.current && !editarRef.current.contains(target)) {
         setIsEditarOpen(false);
       }
     }
@@ -356,580 +283,493 @@ export default function DetalhesFuncionariosPage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!modalIssuesAberto) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setModalIssuesAberto(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [modalIssuesAberto]);
+
+  const handleAtivarEdicao = () => {
+    setEditando(true);
+    setIsEditarOpen(false);
+  };
+
+  const handleSalvarEdicao = () => {
+    setEditando(false);
+    setIsEditarOpen(false);
+  };
+
+  const handleCancelarEdicao = () => {
+    if (usuario) {
+      const { perfil, infoGeral: dadosGerais } = usuarioParaInfo(
+        usuario,
+        infoGeral.cargo,
+        infoGeral.especialidade
+      );
+      setPerfilInfo(perfil);
+      setInfoGeral(dadosGerais);
+    }
+    setEditando(false);
+    setIsEditarOpen(false);
+  };
+
   const metricasDesempenho: MetricaDesempenho[] = metricas
     ? [
-      {
-        nome: "Qualidade",
-        valor: normalizarNota(metricas.qualidadeSonar),
-        cor: "var(--roxo-claro1)",
-      },
-      {
-        nome: "Quantidade",
-        valor: normalizarNota(metricas.notaQuantidade),
-        cor: "var(--verde)",
-      },
-      {
-        nome: "Velocidade",
-        valor: normalizarNota(metricas.notaVelocidade),
-        cor: "var(--roxo-escuro2)",
-      },
-    ]
+        {
+          nome: "Qualidade",
+          valor: normalizarNota(metricas.qualidadeSonar),
+          cor: "var(--roxo-claro1)",
+        },
+        {
+          nome: "Quantidade",
+          valor: normalizarNota(metricas.notaQuantidade),
+          cor: "var(--verde)",
+        },
+        {
+          nome: "Velocidade",
+          valor: normalizarNota(metricas.notaVelocidade),
+          cor: "var(--roxo-escuro2)",
+        },
+      ]
     : [];
-
-  const dadosFerramentas =
-    FERRAMENTAS_POR_PERIODO[periodoSelecionado];
 
   const periodoMetricas = formatarPeriodoMetricas(
     metricas?.periodoInicio,
     metricas?.periodoFim
   );
 
+  const activePeriodoCount = periodoSelecionado !== "30d" ? 1 : 0;
+  const activeEditarCount = editando ? 1 : 0;
   const periodoAtualLabel =
-    PERIODOS.find(
-      (item) => item.value === periodoSelecionado
-    )?.label ?? "Últimos 30 dias";
+    PERIODOS.find((p) => p.value === periodoSelecionado)?.label ??
+    "Últimos 30 dias";
 
-  const activePeriodoCount =
-    periodoSelecionado !== "30d" ? 1 : 0;
-
-  const activeEditarCount = modoEdicaoAtivo ? 1 : 0;
-
-  // Dados temporários: aguardando endpoint de aptidão
   const resumoAptidao = {
-    destaque:
-      "Boa base em desenvolvimento Full-Stack com foco em C# e JavaScript/TypeScript.",
-
-    pontosFortes: [
-      "Estruturação de APIs e regras de negócio",
-      "Componentização de interfaces e consumo de dados",
-      "Boa adaptação a novas stacks e entregas recorrentes",
-    ],
-
-    observacao:
-      "Pronto para avançar na trilha de arquitetura e escalabilidade.",
+    destaque: infoGeral.especialidade
+      ? `Atuação em ${infoGeral.especialidade}`
+      : "Resumo de aptidão em consolidação",
+    pontosFortes: metricasDesempenho.map(
+      (m) => `${m.nome}: ${m.valor}%`
+    ),
+    observacao: "Indicadores consolidados no período selecionado",
   };
 
-  const dadosPerfil = [
+  const camposPerfil = [
     {
       id: "email-github",
       rotulo: "Email do GitHub",
-      valor: perfilForm.emailGithub,
+      valor: perfilInfo.emailGithub,
       icone: Mail,
-      onChange: (valor: string) =>
-        setPerfilForm((prev) => ({
-          ...prev,
-          emailGithub: valor,
-        })),
     },
     {
       id: "nome-github",
       rotulo: "Nome do GitHub",
-      valor: perfilForm.nomeGithub,
+      valor: perfilInfo.nomeGithub,
       icone: Code2,
-      onChange: (valor: string) =>
-        setPerfilForm((prev) => ({
-          ...prev,
-          nomeGithub: valor,
-        })),
     },
     {
       id: "email",
       rotulo: "Email",
-      valor: perfilForm.email,
+      valor: perfilInfo.email,
       icone: Mail,
-      onChange: (valor: string) =>
-        setPerfilForm((prev) => ({
-          ...prev,
-          email: valor,
-        })),
     },
   ];
 
-  const informacoesGerais = [
+  const camposGerais = [
     {
       id: "cargo",
       rotulo: "Cargo",
-      valor: infoGeralForm.cargo,
+      valor: infoGeral.cargo,
       icone: Briefcase,
-      onChange: (valor: string) =>
-        setInfoGeralForm((prev) => ({
-          ...prev,
-          cargo: valor,
-        })),
     },
     {
       id: "especialidade",
       rotulo: "Especialidade",
-      valor: infoGeralForm.especialidade,
+      valor: infoGeral.especialidade,
       icone: Layers,
-      onChange: (valor: string) =>
-        setInfoGeralForm((prev) => ({
-          ...prev,
-          especialidade: valor,
-        })),
     },
     {
       id: "tempo-empresa",
       rotulo: "Tempo de Empresa",
-      valor: infoGeralForm.tempoEmpresa,
+      valor: infoGeral.tempoEmpresa,
       icone: Calendar,
-      onChange: (valor: string) =>
-        setInfoGeralForm((prev) => ({
-          ...prev,
-          tempoEmpresa: valor,
-        })),
     },
     {
       id: "aptidao",
       rotulo: "Aptidão",
-      valor: infoGeralForm.aptidao,
+      valor: infoGeral.aptidao,
       icone: Code2,
-      onChange: (valor: string) =>
-        setInfoGeralForm((prev) => ({
-          ...prev,
-          aptidao: valor,
-        })),
     },
   ];
 
-
-  function handleAtivarEdicao() {
-    setModoEdicaoAtivo(true);
-    setIsEditarOpen(false);
-  }
-
-  function handleSalvarEdicao() {
-    // Ainda não há integração com endpoint PUT.
-    setModoEdicaoAtivo(false);
-    setIsEditarOpen(false);
-  }
-
-  function handleCancelarEdicao() {
-    if (usuario) {
-      aplicarUsuarioNosForms(
-        usuario,
-        nomeCargo,
-        nomeAtuacao
-      );
-    }
-
-    setModoEdicaoAtivo(false);
-    setIsEditarOpen(false);
-  }
-
   if (carregando) {
     return (
-      <section className={estilos.conteudoPagina}>
-        <p>Carregando funcionário...</p>
+      <section className={`flex-1 panel-enter ${estilos.conteudoPagina}`}>
+        <header className="header-projetos">
+          <h1>Detalhes do Funcionário</h1>
+        </header>
+        <div className="py-4" role="status" aria-live="polite">
+          <p className="api-status-text api-status-loading api-status-dots">
+            Carregando funcionário
+          </p>
+        </div>
       </section>
     );
   }
 
   if (erro) {
     return (
-      <section className={estilos.conteudoPagina}>
-        <p>{erro}</p>
+      <section className={`flex-1 panel-enter ${estilos.conteudoPagina}`}>
+        <header className="header-projetos">
+          <h1>Detalhes do Funcionário</h1>
+        </header>
+        <div className="py-4" role="alert">
+          <p className="api-status-text">{erro}</p>
+        </div>
       </section>
     );
   }
 
   if (!usuario) {
     return (
-      <section className={estilos.conteudoPagina}>
-        <p>Funcionário não encontrado.</p>
+      <section className={`flex-1 panel-enter ${estilos.conteudoPagina}`}>
+        <header className="header-projetos">
+          <h1>Detalhes do Funcionário</h1>
+        </header>
+        <div className="py-4">
+          <p className="api-status-text">Funcionário não encontrado.</p>
+        </div>
       </section>
     );
   }
 
-  return (
-    <section className={estilos.conteudoPagina}>
-      <div className={estilos.cabecalhoPagina}>
-        <h1 className={estilos.tituloPagina}>
-          Detalhes do Funcionário
-        </h1>
+  const nomeExibicao = perfilInfo.nome || "Funcionário";
 
-        <div className={estilos.barraAcoesTopo}>
-          {modoEdicaoAtivo && (
-            <div className={estilos.acoesEdicaoAtiva}>
+  return (
+    <section className={`flex-1 panel-enter ${estilos.conteudoPagina}`}>
+      <header className="header-projetos">
+        <h1>
+          {perfilInfo.nome
+            ? `Detalhes de ${perfilInfo.nome}`
+            : "Detalhes do Funcionário"}
+        </h1>
+      </header>
+
+      <div className={`projetos-controls ${estilos.barraAcoesTopo}`}>
+        <div
+          ref={editarRef}
+          className={`${estilos.filterWrapper} filter-wrapper`}
+        >
+          <button
+            type="button"
+            className={`${estilos.filterToggleBtn} filter-toggle-btn`}
+            onClick={() => setIsEditarOpen((prev) => !prev)}
+            aria-expanded={isEditarOpen}
+            aria-controls="menu-editar-funcionario"
+          >
+            <Pencil size={18} strokeWidth={2.2} aria-hidden="true" />
+
+            <span>Editar</span>
+
+            {activeEditarCount > 0 && (
+              <span className={`${estilos.filterBadge} filter-badge`}>
+                Editando
+              </span>
+            )}
+
+            <img
+              src="/icon/IDown.svg"
+              alt=""
+              className={`${estilos.buttonIcon} ${estilos.filterChevron} button-icon filter-chevron ${
+                isEditarOpen ? `${estilos.open} open` : ""
+              }`}
+            />
+          </button>
+
+          {isEditarOpen && (
+            <div
+              id="menu-editar-funcionario"
+              className={estilos.dropdownMenu}
+            >
               <button
                 type="button"
-                className={estilos.botaoSecundario}
-                onClick={handleCancelarEdicao}
+                className={estilos.dropdownItem}
+                onClick={handleAtivarEdicao}
               >
-                <X size={16} />
-                <span>Cancelar</span>
+                <span>Habilitar edição dos campos</span>
               </button>
 
               <button
                 type="button"
-                className={estilos.botaoConfirmar}
+                className={estilos.dropdownItem}
                 onClick={handleSalvarEdicao}
               >
-                <Check size={16} />
-                <span>Salvar</span>
+                <span>Salvar alterações</span>
+              </button>
+
+              <button
+                type="button"
+                className={estilos.dropdownItem}
+                onClick={handleCancelarEdicao}
+              >
+                <span>Restaurar valores originais</span>
               </button>
             </div>
           )}
-
-          <div
-            ref={editarRef}
-            className={`${estilos.filterWrapper} filter-wrapper`}
-          >
-            <button
-              type="button"
-              className={`${estilos.filterToggleBtn} filter-toggle-btn`}
-              onClick={() =>
-                setIsEditarOpen((prev) => !prev)
-              }
-              aria-expanded={isEditarOpen}
-              aria-controls="menu-editar-funcionario"
-            >
-              <Pencil
-                size={18}
-                strokeWidth={2.2}
-                aria-hidden="true"
-              />
-
-              <span>Editar</span>
-
-              {activeEditarCount > 0 && (
-                <span
-                  className={`${estilos.filterBadge} filter-badge`}
-                >
-                  Editando
-                </span>
-              )}
-
-              <img
-                src="/icon/IDown.svg"
-                alt=""
-                className={`${estilos.buttonIcon} ${estilos.filterChevron
-                  } button-icon filter-chevron ${isEditarOpen
-                    ? `${estilos.open} open`
-                    : ""
-                  }`}
-              />
-            </button>
-
-            {isEditarOpen && (
-              <div
-                id="menu-editar-funcionario"
-                className={estilos.dropdownMenu}
-              >
-                <button
-                  type="button"
-                  className={estilos.dropdownItem}
-                  onClick={handleAtivarEdicao}
-                >
-                  <span>Habilitar edição dos campos</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={estilos.dropdownItem}
-                  onClick={handleSalvarEdicao}
-                >
-                  <span>Salvar alterações</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={estilos.dropdownItem}
-                  onClick={handleCancelarEdicao}
-                >
-                  <span>Restaurar valores originais</span>
-                </button>
-              </div>
-            )}
-          </div>
         </div>
+
+        <button
+          type="button"
+          className={estilos.botaoAcaoPrincipal}
+          onClick={() => {}}
+        >
+          <Route size={20} strokeWidth={2.2} aria-hidden="true" />
+          <span>Trilha de Aptidão</span>
+        </button>
+
+        <button
+          type="button"
+          className={estilos.botaoAcaoPrincipal}
+          onClick={() => setModalIssuesAberto(true)}
+        >
+          <Bug size={20} strokeWidth={2.2} aria-hidden="true" />
+          <span>Exibir Issues</span>
+        </button>
       </div>
 
-      {/* GRADE PRINCIPAL */}
-
+      {/* GRADE PRINCIPAL: ~65% Perfil e Informações Gerais | ~35% Gráfico de Desempenho */}
       <div className={estilos.gradePrincipal}>
-        {/* COLUNA 1: PERFIL */}
+        <div className={estilos.colunaEsquerda}>
+          <section className={`${estilos.sectionCard} ${estilos.sectionCardFull}`}>
+            <div className={estilos.sectionHeader}>
+              <User
+                size={24}
+                strokeWidth={2.2}
+                className={estilos.sectionIcon}
+              />
+              <h2>Perfil e Informações Gerais</h2>
+            </div>
 
-        <section
-          className={`${estilos.card} ${estilos.cardPerfilUnico}`}
-        >
-          {modoEdicaoAtivo ? (
-            <input
-              type="text"
-              aria-label="Nome do Funcionário"
-              value={nomeFuncionario}
-              onChange={(e) =>
-                setNomeFuncionario(e.target.value)
-              }
-              className={estilos.inputTituloCard}
-            />
-          ) : (
-            <h2 className={estilos.subtituloCard}>
-              {nomeFuncionario}
-            </h2>
-          )}
-
-          <div className={estilos.containerFoto}>
-            <img
-              src={
-                usuario.imagem ||
-                "/icon/IShouldFuncionario.SVG"
-              }
-              alt="Foto do Funcionário"
-              className={estilos.fotoFuncionario}
-            />
-          </div>
-
-          <div className={estilos.listaCampos}>
-            {dadosPerfil.map((item) => {
-              const Icone = item.icone;
-
-              return (
-                <div
-                  key={item.id}
-                  className={estilos.campoItem}
-                >
-                  <label
-                    className={estilos.rotuloCampo}
-                    htmlFor={item.id}
-                  >
-                    {item.rotulo}
-                  </label>
-
-                  <div className={estilos.inputWrapper}>
-                    <Icone
-                      className={estilos.icone}
-                      size={16}
-                    />
-
-                    <input
-                      id={item.id}
-                      type="text"
-                      readOnly={!modoEdicaoAtivo}
-                      value={item.valor}
-                      onChange={(e) =>
-                        item.onChange(e.target.value)
-                      }
-                      className={estilos.inputCampo}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className={estilos.divisorSecao}>
-            <h2 className={estilos.subtituloSecaoInterna}>
-              Informações Gerais
-            </h2>
-          </div>
-
-          <div className={estilos.listaCampos}>
-            {informacoesGerais.map((item) => {
-              const Icone = item.icone;
-
-              return (
-                <div
-                  key={item.id}
-                  className={estilos.campoItem}
-                >
-                  <label
-                    className={estilos.rotuloCampo}
-                    htmlFor={item.id}
-                  >
-                    {item.rotulo}
-                  </label>
-
-                  <div className={estilos.inputWrapper}>
-                    <Icone
-                      className={estilos.icone}
-                      size={16}
-                    />
-
-                    <input
-                      id={item.id}
-                      type="text"
-                      readOnly={!modoEdicaoAtivo}
-                      value={item.valor}
-                      onChange={(e) =>
-                        item.onChange(e.target.value)
-                      }
-                      className={estilos.inputCampo}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            className={`${estilos.botaoPrimario} ${estilos.botaoTrilha}`}
-          >
-            <Route size={16} />
-            Trilha de aptidão
-          </button>
-        </section>
-
-        {/* COLUNA 2: DESEMPENHO E APTIDÃO */}
-
-        <div className={estilos.colunaDupla}>
-          <section className={estilos.card}>
-            <div className={estilos.cabecalhoCard}>
-              <h2 className={estilos.subtituloCardSemBorda}>
-                Gráfico de Desempenho
-              </h2>
-
-              <div
-                ref={periodoRef}
-                className={`${estilos.filterWrapper} filter-wrapper`}
-              >
-                <button
-                  type="button"
-                  className={`${estilos.filterToggleBtn} ${estilos.filterToggleBtnCompacto} filter-toggle-btn`}
-                  onClick={() =>
-                    setIsPeriodoOpen((prev) => !prev)
-                  }
-                  aria-expanded={isPeriodoOpen}
-                  aria-controls="menu-periodo-funcionario"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <line x1="4" y1="6" x2="20" y2="6" />
-                    <line x1="7" y1="12" x2="17" y2="12" />
-                    <line x1="10" y1="18" x2="14" y2="18" />
-                  </svg>
-
-                  <span>Período</span>
-
-                  {activePeriodoCount > 0 && (
-                    <span
-                      className={`${estilos.filterBadge} filter-badge`}
-                    >
-                      {periodoSelecionado}
-                    </span>
-                  )}
-
-                  <img
-                    src="/icon/IDown.svg"
-                    alt=""
-                    className={`${estilos.buttonIcon} ${estilos.filterChevron
-                      } button-icon filter-chevron ${isPeriodoOpen
-                        ? `${estilos.open} open`
-                        : ""
-                      }`}
-                  />
-                </button>
-
-                {isPeriodoOpen && (
-                  <div
-                    id="menu-periodo-funcionario"
-                    className={estilos.dropdownMenu}
-                  >
-                    {PERIODOS.map((opcao) => {
-                      const selecionado =
-                        opcao.value === periodoSelecionado;
-
-                      return (
-                        <button
-                          key={opcao.value}
-                          type="button"
-                          className={`${estilos.dropdownItem} ${selecionado
-                              ? estilos.dropdownItemAtivo
-                              : ""
-                            }`}
-                          onClick={() => {
-                            setPeriodoSelecionado(opcao.value);
-                            setIsPeriodoOpen(false);
-                          }}
-                        >
-                          <span>{opcao.label}</span>
-
-                          {selecionado && (
-                            <Check size={15} />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+            <div className={estilos.topoPerfil}>
+              <div className={estilos.containerFoto}>
+                <img
+                  src={usuario.imagem || "/icon/IShouldFuncionario.SVG"}
+                  alt="Foto do Funcionário"
+                  className={estilos.fotoFuncionario}
+                />
               </div>
+
+              <div className={estilos.blocoNome}>
+                <span className={estilos.itemLabel}>Nome</span>
+                <div className={estilos.infoItem}>
+                  <span className={estilos.valorCampo}>
+                    {perfilInfo.nome || "N/A"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className={estilos.gridCampos}>
+              {camposPerfil.map((item) => {
+                const Icone = item.icone;
+
+                return (
+                  <div key={item.id} className={estilos.infoBlock}>
+                    <span className={estilos.itemLabel}>{item.rotulo}</span>
+                    <div className={estilos.infoItem}>
+                      <Icone
+                        className={estilos.infoIcon}
+                        size={20}
+                        strokeWidth={2.2}
+                      />
+                      <span className={estilos.valorCampo}>
+                        {item.valor || ""}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {camposGerais.map((item) => {
+                const Icone = item.icone;
+
+                return (
+                  <div key={item.id} className={estilos.infoBlock}>
+                    <span className={estilos.itemLabel}>{item.rotulo}</span>
+                    <div className={estilos.infoItem}>
+                      <Icone
+                        className={estilos.infoIcon}
+                        size={20}
+                        strokeWidth={2.2}
+                      />
+                      <span className={estilos.valorCampo}>
+                        {item.valor || ""}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        {/* COLUNA DIREITA: GRÁFICO DE DESEMPENHO + RESUMO DE APTIDÃO */}
+        <section className={`container-25op ${estilos.desempenhoContainer}`}>
+          <div className={estilos.sectionHeaderComAcao}>
+            <div className={estilos.sectionHeaderTitulo}>
+              <Activity
+                size={24}
+                strokeWidth={2.2}
+                className={estilos.sectionIcon}
+              />
+              <h2>Gráfico de Desempenho</h2>
             </div>
 
             <div
-              className={`${estilos.areaInterna} ${estilos.formatoA}`}
+              ref={periodoRef}
+              className={`${estilos.filterWrapper} filter-wrapper`}
             >
-              {metricasDesempenho.length === 0 ? (
-                <p>
-                  Sem métricas disponíveis para este funcionário.
-                </p>
-              ) : (
-                <>
-                  <div className={estilos.palcoBarrasA}>
-                    {metricasDesempenho.map((item) => (
-                      <div
-                        key={item.nome}
-                        className={estilos.colunaBarraA}
+              <button
+                type="button"
+                className={`${estilos.botaoAcaoPrincipal} ${estilos.botaoCompacto}`}
+                onClick={() => setIsPeriodoOpen((prev) => !prev)}
+                aria-expanded={isPeriodoOpen}
+                aria-controls="menu-periodo-funcionario"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="4" y1="6" x2="20" y2="6" />
+                  <line x1="7" y1="12" x2="17" y2="12" />
+                  <line x1="10" y1="18" x2="14" y2="18" />
+                </svg>
+
+                <span>Período</span>
+
+                {activePeriodoCount > 0 && (
+                  <span className={estilos.filterBadge}>
+                    {periodoSelecionado}
+                  </span>
+                )}
+
+                <img
+                  src="/icon/IDown.svg"
+                  alt=""
+                  className={`${estilos.filterChevron} ${
+                    isPeriodoOpen ? estilos.open : ""
+                  }`}
+                />
+              </button>
+
+              {isPeriodoOpen && (
+                <div
+                  id="menu-periodo-funcionario"
+                  className={estilos.dropdownMenu}
+                >
+                  {PERIODOS.map((opcao) => {
+                    const selecionado =
+                      opcao.value === periodoSelecionado;
+
+                    return (
+                      <button
+                        key={opcao.value}
+                        type="button"
+                        className={`${estilos.dropdownItem} ${
+                          selecionado ? estilos.dropdownItemAtivo : ""
+                        }`}
+                        onClick={() => {
+                          setPeriodoSelecionado(opcao.value);
+                          setIsPeriodoOpen(false);
+                        }}
                       >
-                        <span className={estilos.valorBarra}>
-                          {item.valor}%
-                        </span>
+                        <span>{opcao.label}</span>
 
-                        <div className={estilos.trilhoBarraA}>
-                          <div
-                            className={estilos.preenchimentoBarra}
-                            style={{
-                              height: `${item.valor}%`,
-                              background: item.cor,
-                            }}
-                          />
-                        </div>
-
-                        <span className={estilos.rotuloCurtoA}>
-                          {item.nome}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className={estilos.legendaGradeA}>
-                    {metricasDesempenho.map((item) => (
-                      <div
-                        key={item.nome}
-                        className={estilos.itemLegenda}
-                      >
-                        <span
-                          className={estilos.bolinhaCor}
-                          style={{
-                            backgroundColor: item.cor,
-                          }}
-                        />
-
-                        <p>
-                          {item.nome} ({item.valor}%)
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  {periodoMetricas && (
-                    <small className={estilos.periodoMetricas}>
-                      Período das métricas: {periodoMetricas}
-                    </small>
-                  )}
-                </>
+                        {selecionado && <Check size={15} />}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
             </div>
-          </section>
+          </div>
+
+          <div className={estilos.areaInterna}>
+            {metricasDesempenho.length === 0 ? (
+              <p className={estilos.textoVazio}>
+                Sem métricas disponíveis para este funcionário.
+              </p>
+            ) : (
+              <>
+                <div className={estilos.palcoBarrasA}>
+                  {metricasDesempenho.map((item) => (
+                    <div
+                      key={item.nome}
+                      className={estilos.colunaBarraA}
+                    >
+                      <span className={estilos.valorBarra}>
+                        {item.valor}%
+                      </span>
+
+                      <div className={estilos.trilhoBarraA}>
+                        <div
+                          className={estilos.preenchimentoBarra}
+                          style={{
+                            height: `${item.valor}%`,
+                            background: item.cor,
+                          }}
+                        />
+                      </div>
+
+                      <span className={estilos.rotuloCurtoA}>
+                        {item.nome}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className={estilos.legendaGradeA}>
+                  {metricasDesempenho.map((item) => (
+                    <div
+                      key={item.nome}
+                      className={estilos.itemLegenda}
+                    >
+                      <span
+                        className={estilos.bolinhaCor}
+                        style={{
+                          backgroundColor: item.cor,
+                        }}
+                      />
+
+                      <p>
+                        {item.nome} ({item.valor}%)
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {periodoMetricas && (
+                  <small className={estilos.periodoInfo}>
+                    Período das métricas: {periodoMetricas}
+                  </small>
+                )}
+              </>
+            )}
+          </div>
 
           <section
             className={`${estilos.card} ${estilos.cardResumoAptidao}`}
@@ -956,22 +796,104 @@ export default function DetalhesFuncionariosPage() {
               </p>
             </div>
           </section>
-        </div>
-
-        {/* COLUNA 3: FERRAMENTAS */}
-
-        <section
-          className={`${estilos.card} ${estilos.cardFerramentas}`}
-        >
-          <h2 className={estilos.subtituloCard}>
-            Ferramentas
-          </h2>
-
-          <div className={estilos.areaInterna}>
-            <CustomPieChart data={dadosFerramentas} />
-          </div>
         </section>
       </div>
+
+      {modalIssuesAberto && (
+        <div
+          className={estilos.modalBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-issues-funcionario-titulo"
+          onClick={() => setModalIssuesAberto(false)}
+        >
+          <div
+            className={estilos.modalCard}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={estilos.modalHeader}>
+              <div className={estilos.modalTitleGroup}>
+                <Bug
+                  size={22}
+                  strokeWidth={2.2}
+                  className={estilos.sectionIcon}
+                />
+                <h2 id="modal-issues-funcionario-titulo">
+                  Issues do Funcionário (SonarQube)
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Fechar modal de issues"
+                onClick={() => setModalIssuesAberto(false)}
+                className={estilos.modalCloseBtn}
+              >
+                <X size={20} strokeWidth={2.2} />
+              </button>
+            </div>
+
+            <div className={estilos.modalBody}>
+              <div className={estilos.sonarPlaceholderBanner}>
+                <ShieldAlert
+                  size={22}
+                  strokeWidth={2.2}
+                  className={estilos.infoIcon}
+                />
+                <span>
+                  Integração com o SonarQube pendente — exibindo estrutura
+                  placeholder para {nomeExibicao}.
+                </span>
+              </div>
+
+              <div className={estilos.sonarResumoGrid}>
+                <div className={estilos.sonarResumoCard}>
+                  <span className={estilos.itemLabel}>Bugs</span>
+                  <span className={estilos.sonarResumoValor}>--</span>
+                </div>
+
+                <div className={estilos.sonarResumoCard}>
+                  <span className={estilos.itemLabel}>Vulnerabilidades</span>
+                  <span className={estilos.sonarResumoValor}>--</span>
+                </div>
+
+                <div className={estilos.sonarResumoCard}>
+                  <span className={estilos.itemLabel}>Code Smells</span>
+                  <span className={estilos.sonarResumoValor}>--</span>
+                </div>
+              </div>
+
+              <div className={estilos.issuesLista}>
+                {SONARQUBE_ISSUES_FUNCIONARIO_PLACEHOLDER.map((issue) => (
+                  <div key={issue.id} className={estilos.sonarIssueCard}>
+                    <div className={estilos.sonarIssueTop}>
+                      <span className={estilos.issueTitulo}>
+                        {issue.mensagem}
+                      </span>
+                      <span className={estilos.sonarBadge}>
+                        {issue.severidade} • {issue.tipo}
+                      </span>
+                    </div>
+                    <span className={estilos.sonarSubinfo}>
+                      Origem: {issue.origem}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className={estilos.modalFooter}>
+              <button
+                type="button"
+                onClick={() => setModalIssuesAberto(false)}
+                className={estilos.modalOkBtn}
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
