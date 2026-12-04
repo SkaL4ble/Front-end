@@ -12,3 +12,10 @@ export interface IssueSonar {
   esforcoRemediacao?: string | null;
   comoCorrigir?: string | null;
 }
+
+export interface IssuesNumero {
+  projeto: string;
+  bugs: number;
+  vulnerabilidades: number;
+  codeSmells: number;
+}

@@ -3,14 +3,14 @@ import { useRouter } from "next/navigation";
 import { Usuario } from "@/src/@types/usuario";
 import { cargo } from "@/src/@types/cargo";
 import { atuacao } from "@/src/@types/atuacao";
-import { UsuarioService } from "@/src/services/UsuarioService";
-import { cargoService } from "@/src/services/cargoService";
-import { atuacaoService } from "@/src/services/api/atuacaoService";
 import {
   carregarDraftNovoProjeto,
   salvarDraftNovoProjeto,
 } from "@/src/@types/novo-projeto-draft";
 import { projetoService } from "@/src/services/api/projetoService";
+import { UsuarioService } from "../services/api/UsuarioService";
+import { cargoService } from "../services/api/cargoService";
+import { atuacaoService } from "../services/api/atuacaoService";
 
 export const normalizeText = (text?: string | null) =>
   (text ?? "")
