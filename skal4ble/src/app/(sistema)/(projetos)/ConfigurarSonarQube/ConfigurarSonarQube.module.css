@@ -1,0 +1,213 @@
+.sectionStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.introText {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--preto);
+  opacity: 0.88;
+}
+
+.secretBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--borda-menor);
+  background-color: rgba(255, 253, 244, 0.82);
+  border: 1.5px solid rgba(57, 12, 136, 0.2);
+}
+
+.secretRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.secretMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.secretLabel {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--roxo-escuro1);
+}
+
+.codePill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border-radius: 8px;
+  background-color: rgba(57, 12, 136, 0.09);
+  border: 1px solid rgba(57, 12, 136, 0.18);
+  color: var(--preto);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+
+.chipButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--branco);
+  background-color: var(--roxo-escuro1);
+  border: 1.5px solid var(--roxo-escuro1);
+  border-radius: var(--borda-menor);
+  box-shadow: none;
+}
+
+.chipButton:hover {
+  background-color: var(--roxo-escuro2);
+  border-color: var(--roxo-escuro2);
+}
+
+.chipButtonOutline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--roxo-escuro1);
+  background-color: var(--branco);
+  border: 1.5px solid rgba(57, 12, 136, 0.35);
+  border-radius: var(--borda-menor);
+  box-shadow: none;
+}
+
+.chipButtonOutline:hover {
+  background-color: var(--roxo-claro3);
+  border-color: var(--roxo-escuro1);
+}
+
+.chipButtonActive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.48rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--branco);
+  background-color: var(--roxo-escuro1);
+  border: 1.5px solid var(--roxo-escuro1);
+  border-radius: var(--borda-menor);
+  box-shadow: none;
+}
+
+.optionGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.25rem;
+}
+
+.tokenBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--borda-menor);
+  background-color: rgba(249, 238, 114, 0.24);
+  border: 1.5px solid rgba(17, 14, 0, 0.22);
+}
+
+.tokenInputRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.tokenInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--borda-menor);
+  background-color: var(--branco);
+  border: 1.5px solid rgba(57, 12, 136, 0.28);
+  color: var(--preto);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88rem;
+}
+
+.tokenWarning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--preto);
+}
+
+.codeHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.codeBlock {
+  display: block;
+  width: 100%;
+  padding: 1rem 1.1rem;
+  margin: 0;
+  border-radius: var(--borda-menor);
+  background-color: #1b1429;
+  color: var(--branco);
+  border: 1.5px solid rgba(57, 12, 136, 0.35);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  overflow: auto;
+  max-height: 340px;
+  white-space: pre;
+}
+
+.infoBanner {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--borda-menor);
+  background-color: var(--roxo-claro3);
+  border: 1px solid rgba(57, 12, 136, 0.22);
+  color: var(--preto);
+  font-size: 0.88rem;
+}
+
+.errorText {
+  display: block;
+  color: var(--vermelho);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.mutedNote {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--preto);
+  opacity: 0.78;
+}

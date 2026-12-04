@@ -24,9 +24,9 @@ import { Metricas } from "@/src/@types/metricas";
 
 import { useParams } from "next/navigation";
 
-import { UsuarioService } from "@/src/services/UsuarioService";
+import { UsuarioService } from "@/src/services/api/usuarioService";
 import { MetricasService } from "@/src/services/api/metricasService";
-import { cargoService } from "@/src/services/cargoService";
+import { cargoService } from "@/src/services/api/cargoService";
 import { AtuacaoService } from "@/src/services/api/atuacaoService";
 
 type PeriodoKey = "30d" | "90d" | "12m";
