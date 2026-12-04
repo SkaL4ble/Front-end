@@ -1,7 +1,10 @@
 export type EloId = 'bronze' | 'prata' | 'ouro' | 'platina';
 
 export interface TrilhaRecomendacao {
-  [key: string]: unknown;
+  trilhaTreinamentoId: number;
+  nomeTrilha: string;
+  descricao?: string | null;
+  nivel: number;
 }
 
 export interface TipoTicketGameficacao {
@@ -16,13 +19,10 @@ export interface TipoTicketGameficacao {
 export interface RecomendacaoGameficacao {
   tipoTicketId: number;
   nomeTipoTicket: string;
-  tipoRecomendacao: string;
-  justificativa: string;
   nivelAtual: number;
-  nivelRecomendado: number;
   quantidadeTicketsRelacionados: number;
   quantidadeProjetosRelacionados: number;
-  prioridade: number;
+  pontuacaoDemanda: number;
   trilhas: TrilhaRecomendacao[];
 }
 

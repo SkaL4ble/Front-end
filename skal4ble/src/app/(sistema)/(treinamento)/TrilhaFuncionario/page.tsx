@@ -41,7 +41,7 @@ const DIVISOES: DivisaoElo[] = [
     icone: ICONES_ELO.bronze,
     recompensa: 'Kit Boas-Vindas',
     descricaoRecompensa: 'Acesso completo à trilha técnica e badge inicial no perfil.',
-    requisito: 'Nível 1+ • Divisão inicial',
+    requisito: 'Níveis 1–2 (0 a 249 XP)',
     nivelMinimo: 1,
   },
   {
@@ -49,9 +49,9 @@ const DIVISOES: DivisaoElo[] = [
     nome: 'Prata',
     icone: ICONES_ELO.prata,
     recompensa: 'Vale Livro ou Curso',
-    descricaoRecompensa: 'Auxílio de até R\$ 150 em livros técnicos ou cursos da stack.',
-    requisito: 'Nível 2+ • Concluir módulo base + entregas',
-    nivelMinimo: 2,
+    descricaoRecompensa: 'Auxílio de até R$ 150 em livros técnicos ou cursos da stack.',
+    requisito: 'Níveis 3–5 (250 a 1.399 XP)',
+    nivelMinimo: 3,
   },
   {
     id: 'ouro',
@@ -59,8 +59,8 @@ const DIVISOES: DivisaoElo[] = [
     icone: ICONES_ELO.ouro,
     recompensa: 'Upgrade de Setup',
     descricaoRecompensa: 'Periférico ergonômico ou acessório para estação de trabalho.',
-    requisito: 'Nível 4+ • Concluir trilha intermediária + code reviews',
-    nivelMinimo: 4,
+    requisito: 'Níveis 6–8 (1.400 a 4.199 XP)',
+    nivelMinimo: 6,
   },
   {
     id: 'platina',
@@ -68,10 +68,51 @@ const DIVISOES: DivisaoElo[] = [
     icone: ICONES_ELO.platina,
     recompensa: 'Day Off + Certificação',
     descricaoRecompensa: '1 dia de folga remunerada e custeio de certificação oficial.',
-    requisito: 'Nível 6+ • Domínio completo da trilha + mentoria',
-    nivelMinimo: 6,
+    requisito: 'Níveis 9–10 (4.200+ XP • Máx. 6.000 XP)',
+    nivelMinimo: 9,
   },
 ];
+
+function resolverEloEProgresso(
+  nivel: number,
+  experiencia: number
+): { eloId: EloId; progressoNoElo: number } {
+  const xp = Math.max(0, experiencia);
+
+  if (nivel >= 10 || xp >= 6000) {
+    return { eloId: 'platina', progressoNoElo: 100 };
+  }
+
+  if (nivel >= 9 || xp >= 4200) {
+    const progresso = Math.min(
+      100,
+      Math.max(0, Math.round(((xp - 4200) / (6000 - 4200)) * 100))
+    );
+    return { eloId: 'platina', progressoNoElo: progresso };
+  }
+
+  if (nivel >= 6 || xp >= 1400) {
+    const progresso = Math.min(
+      100,
+      Math.max(0, Math.round(((xp - 1400) / (4200 - 1400)) * 100))
+    );
+    return { eloId: 'ouro', progressoNoElo: progresso };
+  }
+
+  if (nivel >= 3 || xp >= 250) {
+    const progresso = Math.min(
+      100,
+      Math.max(0, Math.round(((xp - 250) / (1400 - 250)) * 100))
+    );
+    return { eloId: 'prata', progressoNoElo: progresso };
+  }
+
+  const progresso = Math.min(
+    100,
+    Math.max(0, Math.round((xp / 250) * 100))
+  );
+  return { eloId: 'bronze', progressoNoElo: progresso };
+}
 
 const TRILHAS_FIXAS: { id: ModoTrilha; label: string }[] = [
   { id: 'geral', label: 'Trilha Geral' },
@@ -85,43 +126,6 @@ function normalizarTexto(texto?: string | null): string {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
-}
-
-function resolverEloEProgresso(
-  nivel: number,
-  experiencia: number
-): { eloId: EloId; progressoNoElo: number } {
-  if (nivel >= 6) {
-    return { eloId: 'platina', progressoNoElo: 100 };
-  }
-
-  if (nivel >= 4) {
-    const progresso = Math.min(
-      100,
-      Math.max(
-        0,
-        Math.round(((nivel - 4) / 2) * 100 + (experiencia % 100) * 0.2)
-      )
-    );
-    return { eloId: 'ouro', progressoNoElo: progresso };
-  }
-
-  if (nivel >= 2) {
-    const progresso = Math.min(
-      100,
-      Math.max(
-        0,
-        Math.round(((nivel - 2) / 2) * 100 + (experiencia % 100) * 0.2)
-      )
-    );
-    return { eloId: 'prata', progressoNoElo: progresso };
-  }
-
-  const progresso = Math.min(
-    100,
-    Math.max(0, Math.round((experiencia / 200) * 100))
-  );
-  return { eloId: 'bronze', progressoNoElo: progresso };
 }
 
 function encontrarTipoCorrespondente(
@@ -360,7 +364,6 @@ export default function TrilhaFuncionarioPage() {
         </h1>
       </header>
 
-      {/* Seletor de Trilhas (apenas Geral, Back-End e Front-End) */}
       <div className={styles.trilhasBar}>
         {TRILHAS_FIXAS.map((trilha) => {
           const ativa = trilha.id === trilhaAtiva;
@@ -381,7 +384,7 @@ export default function TrilhaFuncionarioPage() {
         <div className={styles.topRow}>
           <div className={styles.eloSummary}>
             <p className={styles.eloGreeting}>
-              {nomeExibicao}, o seu elo atual na {trilhaAtualInfo.titulo} é:
+              {nomeExibicao}, o elo atual em {trilhaAtualInfo.titulo} é:
             </p>
 
             <div className={styles.currentEloShowcase}>
@@ -430,7 +433,6 @@ export default function TrilhaFuncionarioPage() {
           </aside>
         </div>
 
-        {/* Barra de XP com Nível e XP acima dela + Botão para abrir o modal */}
         <div className={styles.trackArea}>
           <div className={styles.trackHeaderRow}>
             <h2 className={styles.trackHeading}>
@@ -507,7 +509,6 @@ export default function TrilhaFuncionarioPage() {
             </div>
           </div>
 
-          {/* Seleção apenas nas badges (contorno roxo + scale leve) */}
           <div className={styles.milestonesLabelsGrid}>
             {DIVISOES.map((divisao, index) => {
               const alcancado = index <= indiceEloAtual;
@@ -536,7 +537,6 @@ export default function TrilhaFuncionarioPage() {
         </div>
       </section>
 
-      {/* Modal de Progresso por Tipo de Ticket e Recomendações */}
       {modalAberto && (
         <div
           className={styles.modalBackdrop}
@@ -585,10 +585,28 @@ export default function TrilhaFuncionarioPage() {
                   </p>
                 ) : (
                   <ul className={styles.modalList}>
-                    {recomendacoesFiltradas.map((rec) => (
-                      <li key={rec.tipoTicketId} className={styles.modalListItem}>
-                        <strong>{rec.nomeTipoTicket}</strong> ({rec.tipoRecomendacao}: Nível{' '}
-                        {rec.nivelAtual} → {rec.nivelRecomendado}) — {rec.justificativa}
+                    {recomendacoesFiltradas.map((rec, index) => (
+                      <li
+                        key={`${rec.tipoTicketId}-${index}`}
+                        className={styles.modalListItem}
+                      >
+                        <div>
+                          <strong>{rec.nomeTipoTicket}</strong> — Nível atual{' '}
+                          {rec.nivelAtual} • {rec.quantidadeTicketsRelacionados} ticket(s) em{' '}
+                          {rec.quantidadeProjetosRelacionados} projeto(s) • Demanda:{' '}
+                          {rec.pontuacaoDemanda}
+                        </div>
+
+                        {Array.isArray(rec.trilhas) && rec.trilhas.length > 0 && (
+                          <ul>
+                            {rec.trilhas.map((trilha) => (
+                              <li key={trilha.trilhaTreinamentoId}>
+                                <strong>{trilha.nomeTrilha}</strong> (Nível {trilha.nivel})
+                                {trilha.descricao ? ` — ${trilha.descricao}` : ''}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </li>
                     ))}
                   </ul>

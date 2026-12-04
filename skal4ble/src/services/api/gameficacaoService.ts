@@ -8,7 +8,7 @@ export async function obterGameficacaoPorFuncionario(
   usuarioId: string
 ): Promise<GameficacaoFuncionario> {
   const { data } = await api.get<GameficacaoFuncionario>(
-    `funcionarios-gameficacao/${usuarioId}`
+    `funcionarios-gameficacao/${encodeURIComponent(usuarioId)}`
   );
   return data;
 }
@@ -16,6 +16,8 @@ export async function obterGameficacaoPorFuncionario(
 export async function obterUsuarioTrilha(
   usuarioId: string
 ): Promise<UsuarioResumoTrilha> {
-  const { data } = await api.get<UsuarioResumoTrilha>(`Usuario/${usuarioId}`);
+  const { data } = await api.get<UsuarioResumoTrilha>(
+    `Usuario/${encodeURIComponent(usuarioId)}`
+  );
   return data;
 }
