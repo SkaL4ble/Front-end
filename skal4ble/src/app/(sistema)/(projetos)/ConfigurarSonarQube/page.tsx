@@ -20,14 +20,17 @@ import npStyles from "@/src/app/(sistema)/(projetos)/NovoProjeto/NP.module.css";
 import styles from "./ConfigurarSonarQube.module.css";
 
 interface ConfigurarSonarQubeProps {
+  projetoSonarId?: string;
   projetoId?: number | string;
   projectKey?: string;
   sonarHostUrl?: string;
   onVoltar?: () => void;
+  onPular?: () => void;
   onConcluir?: (dados: {
     workflowTipo: SonarWorkflowTipo;
     os?: SonarRunnerOS;
     tokenGerado: boolean;
+    pulado?: boolean;
   }) => void;
 }
 
@@ -35,10 +38,12 @@ const WORKFLOW_OPTIONS: SonarWorkflowTipo[] = ["Maven", "JS/TS & Web", ".NET"];
 const OS_OPTIONS: SonarRunnerOS[] = ["Linux", "Windows", "macOS"];
 
 export default function ConfigurarSonarQube({
+  projetoSonarId,
   projetoId,
   projectKey = "SkaL4ble",
   sonarHostUrl = "http://localhost:9000",
   onVoltar,
+  onPular,
   onConcluir,
 }: ConfigurarSonarQubeProps) {
   const {
@@ -58,12 +63,14 @@ export default function ConfigurarSonarQube({
     handleConfirmarToken,
     handleDescartarTokenVisual,
     handleVoltarClick,
+    handlePularClick,
     handleSubmit,
   } = useConfigurarSonarQube({
-    projetoId,
+    projetoSonarId,
     projectKey,
     sonarHostUrl,
     onVoltar,
+    onPular,
     onConcluir,
   });
 
@@ -193,7 +200,7 @@ export default function ConfigurarSonarQube({
                     </span>
                   </div>
 
-                  <div style={{ justifyContent: "flex-end" }}>
+                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
                     <button
                       type="button"
                       onClick={handleConfirmarToken}
@@ -390,12 +397,22 @@ export default function ConfigurarSonarQube({
 
           {/* NAVEGAÇÃO */}
           <div className="form-actions-start">
+            {onVoltar && (
+              <button
+                type="button"
+                onClick={handleVoltarClick}
+                className="big-button-voltar"
+              >
+                Voltar
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={handleVoltarClick}
+              onClick={handlePularClick}
               className="big-button-voltar"
             >
-              Voltar
+              Pular por agora
             </button>
 
             <button type="submit" className="big-button">

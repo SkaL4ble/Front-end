@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   LinkDocumentacao,
   carregarDraftNovoProjeto,
   salvarDraftNovoProjeto,
 } from "@/src/@types/novo-projeto-draft";
+import { DocumentacaoProjeto } from "../@types/projeto";
 
 interface UseNovoProjetoSegundaEtapaProps {
   onVoltar?: () => void;
@@ -29,8 +30,11 @@ export function useNovoProjetoSegundaEtapa({
 }: UseNovoProjetoSegundaEtapaProps = {}) {
   const router = useRouter();
 
+  const searchParams = useSearchParams();
+const projetoId = searchParams.get("id");
+
   const [descricao, setDescricao] = useState<string>("");
-  const [documentacoes, setDocumentacoes] = useState<LinkDocumentacao[]>([]);
+  const [documentacoes, setDocumentacoes] = useState<DocumentacaoProjeto[]>([]);
   const [urlDoc, setUrlDoc] = useState("");
   const [erroDoc, setErroDoc] = useState("");
 
@@ -50,7 +54,7 @@ export function useNovoProjetoSegundaEtapa({
   // Salvar Etapa 2
   const persistirEtapa2 = (
     novaDescricao: string,
-    novasDocumentacoes: LinkDocumentacao[]
+    novasDocumentacoes: DocumentacaoProjeto[]
   ) => {
     const draft = carregarDraftNovoProjeto();
 
@@ -98,12 +102,12 @@ export function useNovoProjetoSegundaEtapa({
       return;
     }
 
-    const novoItem: LinkDocumentacao = {
-      id:
+    const novoItem: DocumentacaoProjeto = {
+      documentacaoId:
         typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
           : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      url: urlNormalizada,
+      documentacao: urlNormalizada,
     };
 
     const atualizada = [...documentacoes, novoItem];
@@ -115,22 +119,29 @@ export function useNovoProjetoSegundaEtapa({
 
   // Remover documentação
   const handleRemoverLink = (id: string) => {
-    const atualizada = documentacoes.filter((item) => item.id !== id);
+    const atualizada = documentacoes.filter((item) => item.documentacaoId !== id);
     setDocumentacoes(atualizada);
     persistirEtapa2(descricao, atualizada);
   };
 
   // Voltar
   const handleVoltarClick = () => {
-    persistirEtapa2(descricao, documentacoes);
+  persistirEtapa2(descricao, documentacoes);
 
-    if (onVoltar) {
-      onVoltar();
-      return;
-    }
+  if (onVoltar) {
+    onVoltar();
+    return;
+  }
 
-    router.push("/NovoProjeto");
-  };
+  if (projetoId) {
+    router.push(
+      `/NovoProjeto?id=${encodeURIComponent(projetoId)}`
+    );
+    return;
+  }
+
+  router.push("/NovoProjeto");
+};
 
   // Avançar
   const handleAvancarClick = () => {
@@ -148,10 +159,36 @@ export function useNovoProjetoSegundaEtapa({
     router.push("/NovoProjeto/TerceiraEtapa");
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    handleAvancarClick();
-  };
+const handleSubmit = (
+  e: React.FormEvent<HTMLFormElement>
+) => {
+  e.preventDefault();
+
+  if (!descricao.trim()) {
+    return;
+  }
+
+  const draftAtual = carregarDraftNovoProjeto();
+
+  salvarDraftNovoProjeto({
+    ...draftAtual,
+    etapaAtual: 3,
+    etapa2: {
+      ...draftAtual.etapa2,
+      descricao,
+      documentacoes,
+    },
+  });
+
+  if (projetoId) {
+    router.push(
+      `/NovoProjeto/TerceiraEtapa?id=${encodeURIComponent(projetoId)}`
+    );
+    return;
+  }
+
+  router.push("/NovoProjeto/TerceiraEtapa");
+};
 
   return {
     // Estados

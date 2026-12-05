@@ -13,9 +13,10 @@ import FilterMenu, {
     FilterField,
 } from "@/src/components/ui/filter/FilterMenu";
 
-import { UsuarioService } from '@/src/services/api/usuarioService';
 import { cargoService } from "@/src/services/api/cargoService";
 import { atuacaoService } from "@/src/services/api/atuacaoService";
+import { UsuarioService } from "@/src/services/api/usuarioService";
+
 
 // Extensão dos dados utilizados na listagem
 type UsuarioItem = Usuario & {

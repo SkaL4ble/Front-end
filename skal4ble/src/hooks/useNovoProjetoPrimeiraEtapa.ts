@@ -1,93 +1,155 @@
 import { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { StatusProjeto, TipoProjeto } from "@/src/@types/projeto";
 import { StatusProjetoService } from "@/src/services/api/statusProjetoService";
 import { TipoProjetoService } from "@/src/services/api/tipoProjetoService";
-import { Tecnologia } from "../@types/tecnologia";
-import { tecnologiaService } from "../services/api/tecnologiaService";
+import { Tecnologia } from "@/src/@types/tecnologia";
+import { tecnologiaService } from "@/src/services/api/tecnologiaService";
+import { projetoService } from "@/src/services/api/projetoService";
 import {
   carregarDraftNovoProjeto,
   salvarDraftNovoProjeto,
 } from "@/src/@types/novo-projeto-draft";
 
+function paraInputDate(valor?: string | null): string {
+  if (!valor) return "";
+
+  // já está em ISO (yyyy-MM-dd...)
+  if (/^\d{4}-\d{2}-\d{2}/.test(valor)) return valor.slice(0, 10);
+
+  // dd/MM/yyyy
+  const [dia, mes, ano] = valor.split("/");
+  return dia && mes && ano ? `${ano}-${mes}-${dia}` : "";
+}
+
 export function usePrimeiraEtapa() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const multiselectRef = useRef<HTMLDivElement>(null);
 
-  // Lista de tecnologias disponíveis
-  const [isTechOpen, setIsTechOpen] = useState(false);
-  const [techSearch, setTechSearch] = useState<string>("");
-  const [listaTecnologias, setListaTecnologias] = useState<Tecnologia[]>([]);
+  const projetoId = searchParams.get("id");
+  const modoEdicao = Boolean(projetoId);
 
-  // Estados das listagens da API
+  const [isTechOpen, setIsTechOpen] = useState(false);
+  const [techSearch, setTechSearch] = useState("");
+
+  const [listaTecnologias, setListaTecnologias] = useState<Tecnologia[]>(
+    []
+  );
   const [listaStatus, setListaStatus] = useState<StatusProjeto[]>([]);
   const [listaTipos, setListaTipos] = useState<TipoProjeto[]>([]);
+
   const [carregandoDados, setCarregandoDados] = useState(true);
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
 
-  // Estados dos inputs do formulário
-  const [nome, setNome] = useState<string>("");
-  const [tipo, setTipo] = useState<string>("");
-  const [status, setStatus] = useState<string>("");
-  const [linkRepositorio, setLinkRepositorio] = useState<string>("");
+  const [nome, setNome] = useState("");
+  const [tipo, setTipo] = useState("");
+  const [status, setStatus] = useState("");
+  const [linkRepositorio, setLinkRepositorio] = useState("");
   const [prazo, setPrazo] = useState("");
-  const [selectedTechs, setSelectedTechs] = useState<number[]>([]);
+  const [selectedTechs, setSelectedTechs] = useState<Tecnologia[]>([]);
 
-  async function carregarInformacoes() {
-    try {
-      setCarregandoDados(true);
-      const [responseStatus, responseTipos, responseTecnologias] =
-        await Promise.all([
+  useEffect(() => {
+    let ativo = true;
+
+    async function carregarDados() {
+      try {
+        setCarregandoDados(true);
+        setErro(null);
+
+        const [
+          responseStatus,
+          responseTipos,
+          responseTecnologias,
+        ] = await Promise.all([
           StatusProjetoService.ListarStatusProjeto(),
           TipoProjetoService.ListarTiposProjeto(),
           tecnologiaService.ListarTecnologias(),
         ]);
 
-      setListaStatus(responseStatus);
-      setListaTipos(responseTipos);
-      setListaTecnologias(responseTecnologias);
-    } catch (error) {
-      console.error("Erro ao carregar informações do projeto:", error);
-    } finally {
-      setCarregandoDados(false);
+        if (!ativo) return;
+
+        setListaStatus(responseStatus);
+        setListaTipos(responseTipos);
+        setListaTecnologias(responseTecnologias);
+
+        if (modoEdicao && projetoId) {
+          const projeto = await projetoService.buscarPorId(projetoId);
+
+          salvarDraftNovoProjeto({
+            etapaAtual: 1,
+            etapa1: {
+              nome: projeto.nome ?? "",
+              tipo: projeto.tipoId ?? 0,
+              status: projeto.statusId ?? 0,
+              prazo: projeto.prazo ?? "",
+              linkRepositorio: projeto.linkRepositorio ?? "",
+              tecnologias: projeto.tecnologias ?? [],
+            },
+            etapa2: {
+              descricao: projeto.descricao ?? "",
+              documentacoes: projeto.documentacoes ?? [],
+            },
+            etapa3: {
+              selectedMemberIds: (projeto.usuariosIds ?? []).map(String),
+            },
+          });
+
+          if (!ativo) return;
+
+          setNome(projeto.nome ?? "");
+          setTipo(projeto.tipoId ? String(projeto.tipoId) : "");
+          setStatus(projeto.statusId ? String(projeto.statusId) : "");
+          setPrazo(paraInputDate(projeto.prazo));
+          setLinkRepositorio(projeto.linkRepositorio ?? "");
+          setSelectedTechs(projeto.tecnologias ?? []);
+        } else {
+          const draft = carregarDraftNovoProjeto();
+
+          setNome(draft.etapa1.nome ?? "");
+          setTipo(draft.etapa1.tipo ? String(draft.etapa1.tipo) : "");
+          setStatus(draft.etapa1.status ? String(draft.etapa1.status) : "");
+          setPrazo(paraInputDate(draft.etapa1.prazo));
+          setLinkRepositorio(draft.etapa1.linkRepositorio ?? "");
+          setSelectedTechs(draft.etapa1.tecnologias ?? []);
+        }
+      } catch (error) {
+        console.error("Erro ao carregar dados do projeto:", error);
+        setErro("Não foi possível carregar os dados do projeto.");
+      } finally {
+        if (ativo) {
+          setCarregandoDados(false);
+        }
+      }
     }
-  }
 
-  // 1. Carrega listas da API e restaura o rascunho da Etapa 1 (caso exista)
-  useEffect(() => {
-    carregarInformacoes();
+    carregarDados();
 
-    const draft = carregarDraftNovoProjeto();
-    if (draft.etapa1) {
-      setNome(draft.etapa1.nome ?? "");
-      setTipo(draft.etapa1.tipo ? String(draft.etapa1.tipo) : "");
-      setStatus(draft.etapa1.status ? String(draft.etapa1.status) : "");
-      setPrazo(draft.etapa1.prazo ?? "");
-      setLinkRepositorio(draft.etapa1.linkRepositorio ?? "");
-      setSelectedTechs(draft.etapa1.tecnologias ?? []);
-    }
-
-    const handleClickOutside = (event: MouseEvent) => {
+    function handleClickOutside(event: MouseEvent) {
       if (
         multiselectRef.current &&
         !multiselectRef.current.contains(event.target as Node)
       ) {
         setIsTechOpen(false);
       }
-    };
+    }
 
-    const handleEscape = (event: KeyboardEvent) => {
+    function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setIsTechOpen(false);
       }
-    };
+    }
 
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleEscape);
+
     return () => {
+      ativo = false;
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, []);
+  }, [modoEdicao, projetoId]);
 
   const opcoesTipos = listaTipos.map((item) => ({
     value: String(item.tipoProjetoId),
@@ -99,30 +161,31 @@ export function usePrimeiraEtapa() {
     label: item.nomeStatusProjeto,
   }));
 
-  const toggleTech = (techId: number) => {
+  const toggleTech = (tech: Tecnologia) => {
     setSelectedTechs((prev) =>
-      prev.includes(techId)
-        ? prev.filter((id) => id !== techId)
-        : [...prev, techId]
+      prev.includes(tech)
+        ? prev.filter((t) => t !== tech)
+        : [...prev, tech]
     );
   };
 
-  const removeTech = (techId: number, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setSelectedTechs((prev) => prev.filter((id) => id !== techId));
+  const removeTech = (tech: Tecnologia, event: React.MouseEvent) => {
+    event.stopPropagation();
+    setSelectedTechs((prev) => prev.filter((t) => t !== tech));
   };
 
-  const limparTechs = () => setSelectedTechs([]);
+  const limparTechs = () => {
+    setSelectedTechs([]);
+  };
 
   const filteredTechs = listaTecnologias.filter((tech) =>
     tech.nomeTecnologia.toLowerCase().includes(techSearch.toLowerCase())
   );
 
   const selectedTechObjects = listaTecnologias.filter((tech) =>
-    selectedTechs.includes(tech.tecnologiaId)
+    selectedTechs.includes(tech) ? tech : null
   );
 
-  // 2. Salva a Etapa 1 no sessionStorage mantendo o que já existe nas etapas 2 e 3
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -132,6 +195,7 @@ export function usePrimeiraEtapa() {
       ...draftAtual,
       etapaAtual: 2,
       etapa1: {
+        ...draftAtual.etapa1,
         nome,
         tipo: Number(tipo),
         status: Number(status),
@@ -141,12 +205,16 @@ export function usePrimeiraEtapa() {
       },
     });
 
-    router.push("/NovoProjeto/SegundaEtapa");
+    router.push(
+      modoEdicao
+        ? `/NovoProjeto/SegundaEtapa?id=${encodeURIComponent(projetoId!)}`
+        : "/NovoProjeto/SegundaEtapa"
+    );
   };
 
-  const handleVoltar = () => {
+  function handleVoltar() {
     router.back();
-  };
+  }
 
   return {
     nome,
@@ -164,6 +232,8 @@ export function usePrimeiraEtapa() {
     opcoesTipos,
     opcoesStatus,
     carregandoDados,
+    salvando,
+    erro,
     multiselectRef,
     isTechOpen,
     setIsTechOpen,
@@ -175,5 +245,6 @@ export function usePrimeiraEtapa() {
     limparTechs,
     handleSubmit,
     handleVoltar,
+    modoEdicao,
   };
 }

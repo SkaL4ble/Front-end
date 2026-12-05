@@ -1,3 +1,6 @@
+import { DocumentacaoProjeto } from "./projeto";
+import { Tecnologia } from "./tecnologia";
+
 export type TipoLinkDocumentacao = "download" | "redirect";
 
 export interface LinkDocumentacao {
@@ -8,7 +11,7 @@ export interface LinkDocumentacao {
 export interface Etapa1ProjetoData {
   nome: string;
   tipo: number;
-  tecnologias: number[];
+  tecnologias: Tecnologia[];
   prazo: string;
   status: number;
   linkRepositorio: string;
@@ -16,7 +19,7 @@ export interface Etapa1ProjetoData {
 
 export interface Etapa2EscopoData {
   descricao: string;
-  documentacoes: LinkDocumentacao[];
+  documentacoes: DocumentacaoProjeto[];
 }
 
 export interface Etapa3EquipeData {
