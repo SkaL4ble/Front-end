@@ -1,7 +1,7 @@
-'use client';
+  'use client';
 
 import { useEffect, useMemo, useRef } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Renderer, Program, Mesh, Triangle, RenderTarget, Texture } from 'ogl';
 
 type SwellPreset = 'swell' | 'tide' | 'storm' | 'signal';
@@ -39,6 +39,7 @@ export interface MicroSlatsProps extends Partial<WaveValues> {
   paused?: boolean;
   className?: string;
   style?: CSSProperties;
+  children?: ReactNode;
 }
 
 interface Settings extends WaveValues {
@@ -458,7 +459,8 @@ const MicroSlats = ({
   introDuration = 1.5,
   paused = false,
   className = '',
-  style
+  style,
+  children
 }: MicroSlatsProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<Settings | null>(null);
@@ -982,8 +984,7 @@ const MicroSlats = ({
 
     wakeRef.current = start;
     resize();
-
-    return () => {
+return () => {
       alive = false;
       visible = false;
       cancelAnimationFrame(raf);
@@ -997,12 +998,34 @@ const MicroSlats = ({
       wakeRef.current = null;
       disposeFluid();
       dispose(fieldTarget);
+      gl.deleteTexture(blank.texture);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
-      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      if (canvas.parentNode === container) {
+        container.removeChild(canvas);
+      }
     };
   }, []);
 
-  return <div ref={containerRef} className={`micro-slats ${className}`.trim()} style={style} />;
+  return (
+    <div style={{ position: 'relative', minHeight: '100vh', width: '100%' }}>
+      <div
+        ref={containerRef}
+        className={className}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          pointerEvents: 'none',
+          zIndex: 0,
+          ...style
+        }}
+      />
+      <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
+        {children}
+      </div>
+    </div>
+  );
 };
 
 export default MicroSlats;

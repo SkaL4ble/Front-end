@@ -4,9 +4,54 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import estilos from './login.module.css';
+import { useAuth } from '@/src/context/AuthContext';
+import { useRouter } from 'next/navigation';
 
-export default function LoginPage() {
+export default function loginPage() {
   const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [carregandoGitHub, setCarregandoGitHub] = useState(false);
+
+  const { login, loading } = useAuth();
+
+  const [email, setEmail] = useState<string>("");
+  const [senha, setSenha] = useState<string>("");
+  const [erro, setErro] = useState("");
+
+  const router = useRouter();
+
+  const handleLoginGitHub = () => {
+    const clientId = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
+    if (!clientId) {
+      setErro("Login com GitHub não está configurado.");
+      return;
+    }
+
+    setErro("");
+    setCarregandoGitHub(true);
+
+    const redirectUri = `${window.location.origin}/github/callback`;
+    const scope = "read:user user:email";
+
+    const githubAuthUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}`;
+
+    window.location.href = githubAuthUrl;
+  };
+
+  async function autenticar(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setErro("");
+
+    try {
+      await login({ email, senha });
+      router.replace("/ListaProjetos");
+    } catch (error) {
+      setErro(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível realizar o login."
+      );
+    }
+  }
 
   return (
     <main>
@@ -24,7 +69,7 @@ export default function LoginPage() {
         <div className={estilos.caixaLogin}>
           <h1 className={estilos.tituloLogin}>Login</h1>
 
-          <form className={estilos.formulario}>
+          <form className={estilos.formulario} onSubmit={autenticar}>
             {/* Campo Email */}
             <div className="form-group">
               <h3>Email:</h3>
@@ -32,6 +77,8 @@ export default function LoginPage() {
                 <Mail className={estilos.iconeEsquerda} size={18} />
                 <input
                   type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="email@email.com"
                   className={`input-pill ${estilos.inputComIcone}`}
                   required
@@ -49,6 +96,8 @@ export default function LoginPage() {
                   placeholder="••••••••••••"
                   className={`input-pill ${estilos.inputComIcone} ${estilos.inputSenha}`}
                   required
+                  value={senha}
+                  onChange={(e) => setSenha(e.target.value)}
                 />
                 <button
                   type="button"

@@ -14,6 +14,44 @@ const normalizeText = (text: string) =>
     .toLowerCase()
     .trim();
 
+<<<<<<< Updated upstream
+=======
+import { UsuarioService } from '@/src/services/api/UsuarioService';
+import { cargoService } from "@/src/services/api/cargoService";
+import { atuacaoService } from "@/src/services/api/atuacaoService";
+
+// Extensão dos dados utilizados na listagem
+type UsuarioItem = Usuario & {
+    id?: string;
+    name?: string;
+    github?: string;
+    role?: string;
+    affinity?: string;
+    avatarUrl?: string;
+    canTeach?: boolean;
+};
+
+// Normaliza textos para comparação
+const normalizeText = (text?: string | null) =>
+    (text ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+
+// Converte valores para boolean
+const normalizeBoolean = (value: unknown): boolean => {
+    if (typeof value === "boolean") return value;
+
+    if (typeof value === "number") return value !== 0;
+
+    const normalized = normalizeText(String(value ?? ""));
+
+    return ["true", "1", "sim", "yes"].includes(normalized);
+};
+
+// Filtros iniciais
+>>>>>>> Stashed changes
 const INITIAL_FILTERS = {
   atuacao: "",
   cargo: "",

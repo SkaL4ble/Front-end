@@ -12,7 +12,15 @@ import {
   Eye,
   X,
 } from "lucide-react";
+<<<<<<< Updated upstream
 import CustomSelect from "@/src/components/ui/select/CustomSelect";
+=======
+
+import { cargoService } from "@/src/services/api/cargoService";
+import { atuacaoService } from "@/src/services/api/atuacaoService";
+import { UsuarioService } from '@/src/services/api/UsuarioService';
+
+>>>>>>> Stashed changes
 import styles from "./NF.module.css";
 
 const ATUACAO_OPTIONS = [
@@ -102,6 +110,147 @@ export default function CadastroFuncionarios() {
     }
   };
 
+<<<<<<< Updated upstream
+=======
+  // ==========================================
+  // CADASTRAR FUNCIONÁRIO
+  // ==========================================
+
+  async function SalvarUsuario(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    if (isLoading) return;
+
+    const form = event.currentTarget;
+
+    try {
+      setIsLoading(true);
+
+      const formData = new FormData(form);
+
+      const cargoId = Number(formData.get("cargo"));
+      const atuacaoId = Number(formData.get("atuacao"));
+
+      const dataAdmissao = String(
+        formData.get("dataAdmissao") ?? ""
+      );
+
+      const aptoAEnsinar = String(
+        formData.get("aptoAEnsinar") ?? ""
+      );
+
+      // Validar cargo
+      if (!Number.isInteger(cargoId) || cargoId <= 0) {
+        alert("Selecione um cargo válido.");
+        return;
+      }
+
+      // Validar atuação
+      if (!Number.isInteger(atuacaoId) || atuacaoId <= 0) {
+        alert("Selecione uma atuação válida.");
+        return;
+      }
+
+      // Validar data
+      if (!dataAdmissao) {
+        alert("Informe a data de admissão.");
+        return;
+      }
+
+      // Validar aptidão
+      if (!["sim", "nao"].includes(aptoAEnsinar)) {
+        alert(
+          "Informe se o funcionário está apto a ensinar."
+        );
+        return;
+      }
+
+      const nomeUsuario = String(
+        formData.get("nome") ?? ""
+      ).trim();
+
+      const emailPessoal = String(
+        formData.get("emailPessoal") ?? ""
+      ).trim();
+
+      const nomeGit = String(
+        formData.get("githubUser") ?? ""
+      ).trim();
+
+      const emailsGit = String(
+        formData.get("githubEmail") ?? ""
+      ).trim();
+
+      if (
+        !nomeUsuario ||
+        !emailPessoal ||
+        !nomeGit ||
+        !emailsGit
+      ) {
+        alert("Preencha todos os campos obrigatórios.");
+        return;
+      }
+
+      // Montar objeto para a API
+      const dados: CriarFuncionario = {
+        nomeUsuario,
+        emailPessoal,
+        nomeGit,
+        emailsGit,
+        dataAdmissao: `${dataAdmissao}T00:00:00`,
+        cargoId,
+        atuacaoId,
+        aptoAEnsinar,
+        imagem: selectedFile
+          ? await arquivoParaBase64(selectedFile)
+          : null,
+      };
+
+      console.log("Dados enviados para API:", dados);
+
+      // POST /api/Usuario
+      const response = await fetch("/api/Usuario", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dados),
+      });
+
+      if (!response.ok) {
+        throw new Error("Falha ao cadastrar funcionário.");
+      }
+
+      alert("Funcionário cadastrado com sucesso!");
+
+      // Limpar formulário
+      form.reset();
+
+      setSelectedFile(null);
+      setIsPreviewOpen(false);
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    } catch (error) {
+      console.error(
+        "Erro ao cadastrar funcionário:",
+        error
+      );
+
+      alert(
+        "Não foi possível cadastrar o funcionário. Verifique os dados e tente novamente."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  // ==========================================
+  // RENDERIZAÇÃO
+  // ==========================================
+
+>>>>>>> Stashed changes
   return (
     <>
       <header className={`header-form ${styles.formWrapperHeader}`}>
