@@ -377,9 +377,91 @@ export function useNovoProjetoTerceiraEtapa() {
       const draftAtualizado = carregarDraftNovoProjeto();
 
       console.log("IDs dos usuários selecionados:", selectedMemberIds);
-      await projetoService.cadastrarProjeto(draftAtualizado);
+      const respostaCadastro: any =
+        await projetoService.cadastrarProjeto(draftAtualizado);
 
-      router.push("/ListaProjetos");
+      const dataObj = respostaCadastro?.data ?? respostaCadastro ?? {};
+      let projetoIdCriado =
+        dataObj?.projetoId ?? dataObj?.ProjetoId ?? dataObj?.id ?? dataObj?.Id;
+
+      let projetoSonarIdCriado =
+        dataObj?.projetoSonarId ??
+        dataObj?.ProjetoSonarId ??
+        dataObj?.sonar?.projetoSonarId ??
+        dataObj?.sonar?.ProjetoSonarId ??
+        dataObj?.projetoSonar?.projetoSonarId ??
+        dataObj?.projetoSonar?.ProjetoSonarId;
+
+      let chaveSonarCriada =
+        dataObj?.chaveSonar ??
+        dataObj?.ChaveSonar ??
+        dataObj?.projectKey ??
+        dataObj?.sonar?.chaveSonar ??
+        dataObj?.sonar?.ChaveSonar;
+
+      let urlSonarCriada =
+        dataObj?.urlSonarQube ??
+        dataObj?.UrlSonarQube ??
+        dataObj?.sonar?.urlSonarQube ??
+        dataObj?.sonar?.UrlSonarQube;
+
+      // Se o POST não devolveu os IDs direto, tenta localizar o projeto criado na listagem
+      if (!projetoIdCriado) {
+        try {
+          const listaProjetos = await projetoService.ListarProjetos();
+          const nomeAlvo = normalizeText(draftAtualizado?.etapa1?.nome);
+          const repoAlvo = normalizeText(
+            draftAtualizado?.etapa1?.linkRepositorio
+          );
+
+          const encontrado = [...(listaProjetos ?? [])]
+            .reverse()
+            .find((p: any) => {
+              const pNome = normalizeText(p?.nome ?? p?.Nome);
+              const pRepo = normalizeText(
+                p?.linkRepositorio ?? p?.LinkRepositorio
+              );
+              return (
+                (nomeAlvo && pNome === nomeAlvo) ||
+                (repoAlvo && pRepo === repoAlvo)
+              );
+            }) as any;
+
+          if (encontrado) {
+            projetoIdCriado =
+              encontrado?.projetoId ?? encontrado?.ProjetoId ?? encontrado?.id;
+            projetoSonarIdCriado =
+              projetoSonarIdCriado ??
+              encontrado?.projetoSonarId ??
+              encontrado?.ProjetoSonarId ??
+              encontrado?.sonar?.projetoSonarId;
+            chaveSonarCriada =
+              chaveSonarCriada ??
+              encontrado?.chaveSonar ??
+              encontrado?.ChaveSonar;
+            urlSonarCriada =
+              urlSonarCriada ??
+              encontrado?.urlSonarQube ??
+              encontrado?.UrlSonarQube;
+          }
+        } catch {
+          // Segue para a tela do Sonar mesmo se a listagem falhar
+        }
+      }
+
+      setProjetoCriadoSonar({
+        projetoId: projetoIdCriado ? String(projetoIdCriado) : undefined,
+        projetoSonarId: projetoSonarIdCriado
+          ? String(projetoSonarIdCriado)
+          : undefined,
+        projectKey: chaveSonarCriada
+          ? String(chaveSonarCriada)
+          : draftAtualizado?.etapa1?.nome || undefined,
+        sonarHostUrl: urlSonarCriada ? String(urlSonarCriada) : undefined,
+      });
+
+      // Abre a tela opcional de configuração do SonarQube após o POST da 3ª etapa
+      setMostrarTelaSonar(true);
     } catch (error: any) {
       console.error("Erro ao cadastrar projeto:", error);
       setSubmitError(
@@ -390,6 +472,20 @@ export function useNovoProjetoTerceiraEtapa() {
       setIsSubmitting(false);
     }
   };
+
+  const handleFinalizarFluxoPosCadastro = () => {
+    setMostrarTelaSonar(false);
+    router.push("/ListaProjetos");
+  };
+
+  // Tela opcional de configuração do SonarQube após o POST da 3ª etapa
+  const [mostrarTelaSonar, setMostrarTelaSonar] = useState(false);
+  const [projetoCriadoSonar, setProjetoCriadoSonar] = useState<{
+    projetoId?: string;
+    projetoSonarId?: string;
+    projectKey?: string;
+    sonarHostUrl?: string;
+  } | null>(null);
 
   return {
     usuarios,
@@ -414,5 +510,9 @@ export function useNovoProjetoTerceiraEtapa() {
     submitError,
     handleVoltarParaEtapa2,
     handleCadastrar,
+    mostrarTelaSonar,
+    setMostrarTelaSonar,
+    projetoCriadoSonar,
+    handleFinalizarFluxoPosCadastro,
   };
 }
