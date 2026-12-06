@@ -1,4 +1,4 @@
-import { Usuario } from "../../@types/usuario";
+import { Usuario, CriarFuncionario } from "../../@types/usuario";
 import { api } from "./api";
 
 export interface FiltroListarUsuarios {
@@ -14,6 +14,10 @@ export const UsuarioService = {
         });
 
         return response.data;
+    },
+
+    async CadastrarUsuario(dados: CriarFuncionario): Promise<void> {
+        await api.post<void>("Usuario", dados);
     },
 
     async ObterUsuarioPorId(id: string): Promise<Usuario> {

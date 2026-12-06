@@ -1,20 +1,20 @@
 export interface Usuario {
-  usuarioId: string;
-  nomeUsuario: string;
-  emailPessoal: string;
-  emailsGit: string[];
-  dataAdmissao: string;
-  tipoUsuario: string;
-  cargo: string;
-  atuacao: string;
-  imagem: string;
-  ativo: boolean;
-  tipoUsuarioId: string;
-  cargoId: number;
-  atuacaoId: number;
-  projetosIds: string[];
-  ticketsIds: number[];
-  tecnologiasIds: number[];
+    usuarioId: string;
+    nomeUsuario: string;
+    emailPessoal: string;
+    emailsGit: string[];
+    dataAdmissao: string;
+    tipoUsuario: string;
+    cargo: string;
+    atuacao: string;
+    imagem: string;
+    ativo: boolean;
+    tipoUsuarioId: string;
+    cargoId: number;
+    atuacaoId: number;
+    projetosIds: string[];
+    ticketsIds: number[];
+    tecnologiasIds: number[];
 }
 
 export interface ListarUsuarios {
@@ -27,9 +27,6 @@ export interface ListarUsuarios {
     imagem: string,
 }
 
-
-
-
 export interface CriarFuncionario {
     nomeUsuario: string;
     emailPessoal: string;
@@ -41,5 +38,3 @@ export interface CriarFuncionario {
     imagem?: string | null;
     aptoAEnsinar?: string | null;
 }
-
-
