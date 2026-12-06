@@ -9,7 +9,7 @@ export const projetoService = {
         return response.data;
     },
 
-    async cadastrarProjeto(dados: DraftNovoProjeto): Promise<void> {
+    async cadastrarProjeto(dados: DraftNovoProjeto): Promise<any> {
         try {
             const formData = new FormData();
 
@@ -29,7 +29,8 @@ export const projetoService = {
             });
 
             console.table(Array.from(formData.entries()));
-            await api.post("Projeto", formData);
+            const response = await api.post("Projeto", formData);
+            return response.data;
 
         } catch (error: any) {
             console.error("ERRO DETALHADO DA API:", error.response?.data);
@@ -40,4 +41,4 @@ export const projetoService = {
             );
         }
     },
-}
+};

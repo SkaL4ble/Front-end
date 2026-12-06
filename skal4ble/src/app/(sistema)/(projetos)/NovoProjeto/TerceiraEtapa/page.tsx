@@ -6,6 +6,7 @@ import {
   useNovoProjetoTerceiraEtapa,
   normalizeText,
 } from "@/src/hooks/useNovoProjetoTerceiraEtapa";
+import ConfigurarSonarQube from "@/src/app/(sistema)/(projetos)/ConfigurarSonarQube/page";
 
 export default function TerceiraEtapa() {
   const {
@@ -31,7 +32,23 @@ export default function TerceiraEtapa() {
     submitError,
     handleVoltarParaEtapa2,
     handleCadastrar,
+    mostrarTelaSonar,
+    projetoCriadoSonar,
+    handleFinalizarFluxoPosCadastro,
   } = useNovoProjetoTerceiraEtapa();
+
+  if (mostrarTelaSonar) {
+    return (
+      <ConfigurarSonarQube
+        projetoId={projetoCriadoSonar?.projetoId}
+        projetoSonarId={projetoCriadoSonar?.projetoSonarId}
+        projectKey={projetoCriadoSonar?.projectKey}
+        sonarHostUrl={projetoCriadoSonar?.sonarHostUrl}
+        onPular={handleFinalizarFluxoPosCadastro}
+        onConcluir={handleFinalizarFluxoPosCadastro}
+      />
+    );
+  }
 
   return (
     <>

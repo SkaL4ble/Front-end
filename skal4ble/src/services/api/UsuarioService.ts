@@ -15,4 +15,17 @@ export const UsuarioService = {
 
         return response.data;
     },
+
+    async ObterUsuarioPorId(id: string): Promise<Usuario> {
+        const usuarios = await this.ListarUsuarios();
+        const encontrado = usuarios.find(
+            (u) => String((u as Usuario & { id?: string | number }).id) === String(id)
+        );
+
+        if (!encontrado) {
+            throw new Error("Funcionário não encontrado.");
+        }
+
+        return encontrado;
+    },
 };

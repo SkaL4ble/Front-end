@@ -1,6 +1,8 @@
 export interface Projeto 
 {
   projetoId: string,
+  projetoSonarId?: string,
+  chaveSonar?: string,
   nome: string,
   descricao: string,
   linkRepositorio: string,

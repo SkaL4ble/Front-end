@@ -1,16 +1,20 @@
 'use client';
 
-import React from 'react';
-import dynamic from 'next/dynamic';
-
-const MicroSlats = dynamic(() => import('../../ReactBits/MicroSlats'), { ssr: false });
+import React, { useEffect, useState } from 'react';
+import MicroSlats from '../../ReactBits/MicroSlats';
 
 export default function MicroSlatsBackground({ children }: { children: React.ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     <div className="relative min-h-dvh w-full bg-[#000000] text-white overflow-x-clip isolate">
       {/* Camada do Canvas */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <MicroSlats className="w-full h-full" />
+        {mounted && <MicroSlats className="w-full h-full" />}
       </div>
 
       {/* Conteúdo sobreposto */}
