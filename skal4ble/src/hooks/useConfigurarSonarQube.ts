@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useCallback, useEffect } from "react";
 import { api } from "@/src/services/api/api";
+import { projetoService } from "@/src/services/api/projetoService";
 
 export type SonarWorkflowTipo = "Maven" | "JS/TS & Web" | ".NET";
 export type SonarRunnerOS = "Linux" | "Windows" | "macOS";
@@ -36,8 +37,8 @@ export interface ResultadoConfiguracaoSonar {
 }
 
 interface UseConfigurarSonarQubeParams {
-  /** ID do registro em ProjetoSonar (Guid). Se não vier, pode ser resolvido via projetoId se seu fluxo passar. */
   projetoSonarId?: string;
+  projetoId?: number | string;
   projectKey?: string;
   sonarHostUrl?: string;
   workflowInicial?: SonarWorkflowTipo;
@@ -58,6 +59,14 @@ const WORKFLOW_PERMITIDOS: SonarWorkflowTipo[] = [
   ".NET",
 ];
 
+function normalizarComparacao(valor?: string | null): string {
+  return (valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
 function normalizarWorkflow(nome?: string): SonarWorkflowTipo | null {
   if (!nome) return null;
   const limpo = nome.trim().toLowerCase();
@@ -65,14 +74,55 @@ function normalizarWorkflow(nome?: string): SonarWorkflowTipo | null {
   if (limpo.includes("js") || limpo.includes("ts") || limpo.includes("web")) {
     return "JS/TS & Web";
   }
-  if (limpo.includes("net") || limpo.includes("dotnet") || limpo.includes(".net")) {
+  if (
+    limpo.includes("net") ||
+    limpo.includes("dotnet") ||
+    limpo.includes(".net")
+  ) {
     return ".NET";
   }
   return null;
 }
 
+function extrairSonarInfoDeObjeto(obj: any): {
+  sonarId?: string;
+  chaveSonar?: string;
+  urlSonar?: string;
+} {
+  if (!obj || typeof obj !== "object") return {};
+
+  const sonarId =
+    obj?.projetoSonarId ??
+    obj?.ProjetoSonarId ??
+    obj?.sonar?.projetoSonarId ??
+    obj?.sonar?.ProjetoSonarId ??
+    obj?.projetoSonar?.projetoSonarId ??
+    obj?.projetoSonar?.ProjetoSonarId;
+
+  const chaveSonar =
+    obj?.chaveSonar ??
+    obj?.ChaveSonar ??
+    obj?.projectKey ??
+    obj?.sonar?.chaveSonar ??
+    obj?.sonar?.ChaveSonar ??
+    obj?.projetoSonar?.chaveSonar;
+
+  const urlSonar =
+    obj?.urlSonarQube ??
+    obj?.UrlSonarQube ??
+    obj?.sonar?.urlSonarQube ??
+    obj?.sonar?.UrlSonarQube;
+
+  return {
+    sonarId: sonarId ? String(sonarId) : undefined,
+    chaveSonar: chaveSonar ? String(chaveSonar) : undefined,
+    urlSonar: urlSonar ? String(urlSonar) : undefined,
+  };
+}
+
 export function useConfigurarSonarQube({
-  projetoSonarId,
+  projetoSonarId: projetoSonarIdInicial,
+  projetoId,
   projectKey: projectKeyInicial = "SkaL4ble",
   sonarHostUrl: sonarHostInicial = "http://localhost:9000",
   workflowInicial = "Maven",
@@ -80,6 +130,9 @@ export function useConfigurarSonarQube({
   onConcluir,
   onPular,
 }: UseConfigurarSonarQubeParams = {}) {
+  const [resolvedSonarId, setResolvedSonarId] = useState<string | undefined>(
+    projetoSonarIdInicial
+  );
   const [projectKey, setProjectKey] = useState(projectKeyInicial);
   const [sonarHostUrl, setSonarHostUrl] = useState(sonarHostInicial);
   const [workflowTipo, setWorkflowTipo] =
@@ -103,7 +156,76 @@ export function useConfigurarSonarQube({
 
   const [copiadoKey, setCopiadoKey] = useState<string | null>(null);
 
-  // Carrega workflows permitidos e configuração inicial do projeto SonarQube (se houver projetoSonarId)
+  useEffect(() => {
+    if (projetoSonarIdInicial) {
+      setResolvedSonarId(projetoSonarIdInicial);
+    }
+  }, [projetoSonarIdInicial]);
+
+  // Tenta resolver projetoSonarId (e dados vinculados) a partir do projetoId ou da listagem de projetos
+  const resolverProjetoSonarId = useCallback(async (): Promise<
+    string | undefined
+  > => {
+    if (resolvedSonarId) {
+      return resolvedSonarId;
+    }
+
+    // 1. Se tivermos projetoId, tenta buscar diretamente em Projeto/{id}
+    if (projetoId) {
+      try {
+        const { data } = await api.get(
+          `Projeto/${encodeURIComponent(String(projetoId))}`
+        );
+        const info = extrairSonarInfoDeObjeto(data?.data ?? data);
+        if (info.chaveSonar) setProjectKey(info.chaveSonar);
+        if (info.urlSonar) setSonarHostUrl(info.urlSonar);
+        if (info.sonarId) {
+          setResolvedSonarId(info.sonarId);
+          return info.sonarId;
+        }
+      } catch {
+        // Segue para fallback na listagem de projetos
+      }
+    }
+
+    // 2. Fallback pela listagem de projetos (mesmo padrão usado na consulta de projetos)
+    try {
+      const listaProjetos = await projetoService.ListarProjetos();
+      if (Array.isArray(listaProjetos) && listaProjetos.length > 0) {
+        const alvoId = projetoId ? String(projetoId) : "";
+        const alvoChave = normalizarComparacao(projectKey);
+
+        const encontrado = [...listaProjetos].reverse().find((p: any) => {
+          const pId = String(p?.projetoId ?? p?.ProjetoId ?? p?.id ?? "");
+          if (alvoId && pId === alvoId) return true;
+
+          const pNome = normalizarComparacao(p?.nome ?? p?.Nome);
+          const pChave = normalizarComparacao(
+            p?.chaveSonar ?? p?.ChaveSonar ?? p?.projectKey
+          );
+          return Boolean(
+            alvoChave && (pChave === alvoChave || pNome === alvoChave)
+          );
+        });
+
+        if (encontrado) {
+          const info = extrairSonarInfoDeObjeto(encontrado);
+          if (info.chaveSonar) setProjectKey(info.chaveSonar);
+          if (info.urlSonar) setSonarHostUrl(info.urlSonar);
+          if (info.sonarId) {
+            setResolvedSonarId(info.sonarId);
+            return info.sonarId;
+          }
+        }
+      }
+    } catch {
+      // Não lança aqui; o chamador decide a mensagem de diagnóstico
+    }
+
+    return undefined;
+  }, [resolvedSonarId, projetoId, projectKey]);
+
+  // Carrega workflows permitidos e configuração inicial do projeto SonarQube quando houver ID
   useEffect(() => {
     let ativo = true;
 
@@ -122,9 +244,11 @@ export function useConfigurarSonarQube({
           setWorkflowsDisponiveis(filtrados.length > 0 ? filtrados : listaWf);
         }
 
-        if (projetoSonarId) {
+        const sonarIdAtual = ativo ? await resolverProjetoSonarId() : undefined;
+
+        if (ativo && sonarIdAtual) {
           const resConfig = await api.get(
-            `SonarQube/projetos/${encodeURIComponent(projetoSonarId)}/configuracao`
+            `SonarQube/projetos/${encodeURIComponent(sonarIdAtual)}/configuracao`
           );
           const cfg = resConfig.data as ConfiguracaoSonarApi;
 
@@ -150,7 +274,7 @@ export function useConfigurarSonarQube({
     return () => {
       ativo = false;
     };
-  }, [projetoSonarId]);
+  }, [resolverProjetoSonarId]);
 
   const sonarPropertiesContent = useMemo(
     () => `sonar.projectKey=${projectKey}`,
@@ -288,23 +412,24 @@ jobs:
     }
   }, []);
 
-  // Busca o token do projeto criado no SonarQube via GET api/SonarQube/projetos/{id}/token
+  // Resolve o projetoSonarId antes de chamar GET api/SonarQube/projetos/{id}/token
   const handleGerarToken = useCallback(async () => {
     setErroToken(null);
-
-    if (!projetoSonarId) {
-      setErroToken(
-        "Nenhum projetoSonarId foi retornado no cadastro do projeto. Verifique se o projeto SonarQube foi criado junto com o projeto no backend."
-      );
-      return;
-    }
-
     setGerandoToken(true);
     setTokenConfirmado(false);
 
     try {
+      const sonarIdFinal = await resolverProjetoSonarId();
+
+      if (!sonarIdFinal) {
+        setErroToken(
+          "Não foi possível localizar o projetoSonarId vinculado ao projeto no SkaL4ble. Verifique se o projetoSonarId é retornado pelo backend ou clique em 'Pular por agora'."
+        );
+        return;
+      }
+
       const { data } = await api.get(
-        `SonarQube/projetos/${encodeURIComponent(projetoSonarId)}/token`
+        `SonarQube/projetos/${encodeURIComponent(sonarIdFinal)}/token`
       );
 
       const tokenRecebido =
@@ -334,7 +459,7 @@ jobs:
     } finally {
       setGerandoToken(false);
     }
-  }, [projetoSonarId]);
+  }, [resolverProjetoSonarId]);
 
   const handleConfirmarToken = useCallback(() => {
     setTokenConfirmado(true);
@@ -361,7 +486,14 @@ jobs:
       tokenGerado: Boolean(tokenGerado || tokenConfirmado),
       pulado: true,
     });
-  }, [onPular, onConcluir, workflowTipo, osSelecionado, tokenGerado, tokenConfirmado]);
+  }, [
+    onPular,
+    onConcluir,
+    workflowTipo,
+    osSelecionado,
+    tokenGerado,
+    tokenConfirmado,
+  ]);
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
@@ -377,6 +509,7 @@ jobs:
   );
 
   return {
+    projetoSonarId: resolvedSonarId,
     projectKey,
     sonarHostUrl,
     caminhoArquivoYaml,

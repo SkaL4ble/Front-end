@@ -67,6 +67,7 @@ export default function ConfigurarSonarQube({
     handleSubmit,
   } = useConfigurarSonarQube({
     projetoSonarId,
+    projetoId,
     projectKey,
     sonarHostUrl,
     onVoltar,
