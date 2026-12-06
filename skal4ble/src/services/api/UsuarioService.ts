@@ -21,15 +21,20 @@ export const UsuarioService = {
     },
 
     async ObterUsuarioPorId(id: string): Promise<Usuario> {
-        const usuarios = await this.ListarUsuarios();
-        const encontrado = usuarios.find(
-            (u) => String((u as Usuario & { id?: string | number }).id) === String(id)
-        );
+        try {
+            const response = await api.get<Usuario>(
+                `Usuario/${encodeURIComponent(id)}`
+            );
 
-        if (!encontrado) {
-            throw new Error("Funcionário não encontrado.");
+            return response.data;
+        } catch (error: any) {
+            const mensagem = error?.response?.data;
+
+            throw new Error(
+                typeof mensagem === "string" && mensagem
+                    ? mensagem
+                    : "Funcionário não encontrado."
+            );
         }
-
-        return encontrado;
     },
 };

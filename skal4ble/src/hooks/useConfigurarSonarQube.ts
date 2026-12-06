@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useCallback, useEffect } from "react";
+import { useMemo, useState, useCallback, useEffect, useRef } from "react";
 import { api } from "@/src/services/api/api";
 import { projetoService } from "@/src/services/api/projetoService";
 
@@ -156,6 +156,13 @@ export function useConfigurarSonarQube({
 
   const [copiadoKey, setCopiadoKey] = useState<string | null>(null);
 
+  // Refs com o valor mais recente: mantêm o callback de resolução estável,
+  // evitando que o efeito abaixo seja reexecutado a cada setState.
+  const resolvedSonarIdRef = useRef(resolvedSonarId);
+  const projectKeyRef = useRef(projectKey);
+  resolvedSonarIdRef.current = resolvedSonarId;
+  projectKeyRef.current = projectKey;
+
   useEffect(() => {
     if (projetoSonarIdInicial) {
       setResolvedSonarId(projetoSonarIdInicial);
@@ -166,8 +173,8 @@ export function useConfigurarSonarQube({
   const resolverProjetoSonarId = useCallback(async (): Promise<
     string | undefined
   > => {
-    if (resolvedSonarId) {
-      return resolvedSonarId;
+    if (resolvedSonarIdRef.current) {
+      return resolvedSonarIdRef.current;
     }
 
     // 1. Se tivermos projetoId, tenta buscar diretamente em Projeto/{id}
@@ -193,7 +200,7 @@ export function useConfigurarSonarQube({
       const listaProjetos = await projetoService.ListarProjetos();
       if (Array.isArray(listaProjetos) && listaProjetos.length > 0) {
         const alvoId = projetoId ? String(projetoId) : "";
-        const alvoChave = normalizarComparacao(projectKey);
+        const alvoChave = normalizarComparacao(projectKeyRef.current);
 
         const encontrado = [...listaProjetos].reverse().find((p: any) => {
           const pId = String(p?.projetoId ?? p?.ProjetoId ?? p?.id ?? "");
@@ -223,7 +230,7 @@ export function useConfigurarSonarQube({
     }
 
     return undefined;
-  }, [resolvedSonarId, projetoId, projectKey]);
+  }, [projetoId]);
 
   // Carrega workflows permitidos e configuração inicial do projeto SonarQube quando houver ID
   useEffect(() => {
@@ -274,7 +281,7 @@ export function useConfigurarSonarQube({
     return () => {
       ativo = false;
     };
-  }, [resolverProjetoSonarId]);
+  }, [resolverProjetoSonarId, projetoSonarIdInicial, projectKeyInicial]);
 
   const sonarPropertiesContent = useMemo(
     () => `sonar.projectKey=${projectKey}`,
