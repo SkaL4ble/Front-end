@@ -24,7 +24,7 @@ import { Metricas } from "@/src/@types/metricas";
 
 import { useParams } from "next/navigation";
 
-import { UsuarioService } from "@/src/services/api/usuarioService";
+import { UsuarioService } from "@/src/services/api/UsuarioService";
 import { MetricasService } from "@/src/services/api/metricasService";
 import { cargoService } from "@/src/services/api/cargoService";
 import { AtuacaoService } from "@/src/services/api/atuacaoService";

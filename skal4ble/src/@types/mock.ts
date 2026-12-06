@@ -1,5 +1,5 @@
 import { Projeto, StatusProjeto, TipoProjeto } from "@/src/@types/projeto";
-import { Usuario} from "@/src/@types/usuario";
+import { Usuario, ListarUsuarios } from "@/src/@types/usuario";
 
 export const mockStatusProjeto: StatusProjeto[] = [
   { statusProjetoId: 1, nomeStatusProjeto: "Em Andamento" },
@@ -27,6 +27,8 @@ export const mockProjetos: Projeto[] = [
     prazo: "20/11/2026",
     quantidadeColaboradores: 7,
     dataCriacao: "10/11/2026",
+    documentacoes: [],
+    usuarios: [],
   },
   {
     projetoId: "2",
@@ -42,6 +44,8 @@ export const mockProjetos: Projeto[] = [
     prazo: "05/12/2026",
     quantidadeColaboradores: 3,
     dataCriacao: "25/10/2026",
+    documentacoes: [],
+    usuarios: [],
   },
   {
     projetoId: "3",
@@ -57,6 +61,8 @@ export const mockProjetos: Projeto[] = [
     prazo: "28/08/2026",
     quantidadeColaboradores: 6,
     dataCriacao: "02/08/2026",
+    documentacoes: [],
+    usuarios: [],
   },
   {
     projetoId: "4",
@@ -72,6 +78,8 @@ export const mockProjetos: Projeto[] = [
     prazo: "05/09/2026",
     quantidadeColaboradores: 2,
     dataCriacao: "10/08/2026",
+    documentacoes: [],
+    usuarios: [],
   },
   {
     projetoId: "5",
@@ -87,6 +95,8 @@ export const mockProjetos: Projeto[] = [
     prazo: "10/01/2027",
     quantidadeColaboradores: 0,
     dataCriacao: "01/11/2026",
+    documentacoes: [],
+    usuarios: [],
   },
   {
     projetoId: "6",
@@ -102,6 +112,8 @@ export const mockProjetos: Projeto[] = [
     prazo: "10/10/2026",
     quantidadeColaboradores: 5,
     dataCriacao: "21/08/2026",
+    documentacoes: [],
+    usuarios: [],
   },
 ];
 
@@ -110,46 +122,84 @@ export const mockUsuarios: Usuario[] = [
     usuarioId: "1",
     nomeUsuario: "Kayo",
     emailPessoal: "kayo.dev",
+    emailsGit: [],
+    dataAdmissao: "2024-01-01",
     tipoUsuario: "Colaborador",
     cargo: "DEV Pleno",
     atuacao: "Full-Stack",
     imagem: "/avatars/kayo.png",
+    ativo: true,
+    tipoUsuarioId: "1",
+    cargoId: 1,
+    atuacaoId: 1,
+    projetosIds: [],
+    ticketsIds: [],
+    tecnologiasIds: [],
   },
   {
     usuarioId: "2",
     nomeUsuario: "Mariana Silva",
     emailPessoal: "mariana.silva",
+    emailsGit: [],
+    dataAdmissao: "2023-05-10",
     tipoUsuario: "Colaborador",
     cargo: "DEV Sênior",
     atuacao: "Back-End",
     imagem: "/avatars/kayo.png",
+    ativo: true,
+    tipoUsuarioId: "1",
+    cargoId: 2,
+    atuacaoId: 2,
+    projetosIds: [],
+    ticketsIds: [],
+    tecnologiasIds: [],
   },
   {
     usuarioId: "3",
     nomeUsuario: "Lucas Andrade",
     emailPessoal: "lucas.andrade",
+    emailsGit: [],
+    dataAdmissao: "2024-08-19",
     tipoUsuario: "Colaborador",
     cargo: "DEV Júnior",
     atuacao: "Front-End",
     imagem: "/avatars/kayo.png",
+    ativo: true,
+    tipoUsuarioId: "1",
+    cargoId: 3,
+    atuacaoId: 3,
+    projetosIds: [],
+    ticketsIds: [],
+    tecnologiasIds: [],
   },
   {
     usuarioId: "4",
     nomeUsuario: "Beatriz Costa",
     emailPessoal: "beatriz.costa",
+    emailsGit: [],
+    dataAdmissao: "2022-02-01",
     tipoUsuario: "Tech Lead",
     cargo: "Tech Lead",
     atuacao: "Full-Stack",
     imagem: "/avatars/kayo.png",
+    ativo: true,
+    tipoUsuarioId: "2",
+    cargoId: 4,
+    atuacaoId: 1,
+    projetosIds: [],
+    ticketsIds: [],
+    tecnologiasIds: [],
   },
 ];
 
-export const mockFuncionarios: ListarFuncionarios[] = mockUsuarios.map(
-  ({ usuarioId, nomeUsuario, emailPessoal, cargo, atuacao }) => ({
+export const mockFuncionarios: ListarUsuarios[] = mockUsuarios.map(
+  ({ usuarioId, nomeUsuario, emailPessoal, tipoUsuario, cargo, atuacao, imagem }) => ({
     usuarioId,
     nomeUsuario,
     emailPessoal,
+    tipoUsuario,
     cargo,
     atuacao,
+    imagem,
   })
 );

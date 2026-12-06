@@ -14,7 +14,14 @@ export interface Projeto
   nomeTipo: string,
   prazo: string,
   quantidadeColaboradores: number,
-  dataCriacao: string
+  dataCriacao: string,
+  documentacoes: DocumentacaoProjeto[],
+  usuarios: { usuarioId: string, nomeUsuario: string }[]
+}
+
+export interface DocumentacaoProjeto {
+  documentacaoId: string;
+  documentacao: string; 
 }
 
 export interface CriarProjeto {

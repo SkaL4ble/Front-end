@@ -25,6 +25,8 @@ import {
 import { Projeto } from "@/src/@types/projeto";
 import { projetoService } from "@/src/services/api/projetoService";
 import styles from "./DetalhesProjeto.module.css";
+import { IssuesNumero, IssueSonar } from "@/src/@types/sonarqube";
+import { sonarQubeFrontService } from "@/src/services/api/sonarQubeService";
 
 interface FerramentaProjeto {
   id: string;
@@ -32,20 +34,6 @@ interface FerramentaProjeto {
   cor: string;
   percentual: number;
   valorGrafico: number;
-}
-
-interface DocumentacaoItem {
-  id: string;
-  titulo: string;
-  url: string;
-}
-
-interface SonarIssuePlaceholder {
-  id: string;
-  severidade: string;
-  tipo: string;
-  mensagem: string;
-  arquivo: string;
 }
 
 function GithubIcon({
@@ -97,34 +85,22 @@ const FERRAMENTAS_FALLBACK: FerramentaProjeto[] = [
   },
 ];
 
-const DOCUMENTACOES_FALLBACK: DocumentacaoItem[] = [];
-
-// TODO: Substituir por dados vindos da integração com o SonarQube
-const SONARQUBE_ISSUES_PLACEHOLDER: SonarIssuePlaceholder[] = [
-  {
-    id: "SQ-PLACEHOLDER-1",
-    severidade: "Major",
-    tipo: "Code Smell",
-    mensagem:
-      "Placeholder de issue do SonarQube — integração será conectada futuramente.",
-    arquivo: "src/exemplo/servico.ts",
-  },
-  {
-    id: "SQ-PLACEHOLDER-2",
-    severidade: "Minor",
-    tipo: "Maintainability",
-    mensagem:
-      "Exemplo de item aguardando sincronização com o servidor SonarQube.",
-    arquivo: "src/exemplo/modulo.py",
-  },
-];
+// Só transforma em <a> se for http(s); evita links "javascript:" vindos do banco
+function ehUrlHttp(valor: string) {
+  return /^https?:\/\//i.test(valor.trim());
+}
 
 export default function DetalhesProjetoPage() {
   const params = useParams<{ id?: string }>();
-  const searchParams = useSearchParams();
-  const projectId = searchParams.get("id") ?? params?.id ?? "";
+  const projectId = params?.id;
 
   const [projeto, setProjeto] = useState<Projeto | null>(null);
+
+  const [issues, setIssues] = useState<IssueSonar[]>([]);
+  const [loadingIssues, setLoadingIssues] = useState(false);
+  const [errorIssues, setErrorIssues] = useState<string | null>(null);
+  const [issuesNumero, setIssuesNumero] = useState<IssuesNumero | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [modalDocAberto, setModalDocAberto] = useState(false);
@@ -144,8 +120,7 @@ export default function DetalhesProjetoPage() {
       const lista = await projetoService.ListarProjetos();
       const encontrado =
         (Array.isArray(lista) ? lista : []).find(
-          (item) =>
-            String(item.projetoId).toLowerCase() === String(projectId).toLowerCase()
+          (item) => String(item.projetoId) === String(projectId)
         ) ?? null;
 
       if (!encontrado) {
@@ -168,6 +143,36 @@ export default function DetalhesProjetoPage() {
   useEffect(() => {
     carregarProjeto();
   }, [carregarProjeto]);
+
+  const carregarIssues = useCallback(async () => {
+    if (!projectId) return;
+
+    try {
+      setLoadingIssues(true);
+      setErrorIssues(null);
+
+      const lista = await sonarQubeFrontService.listarIssuesProjeto(projectId);
+      const quantidadeIssues = await sonarQubeFrontService.listarNumeroIssuesProjeto(projectId);
+      
+      setIssuesNumero(quantidadeIssues);
+      setIssues(Array.isArray(lista) ? lista : []);
+    } catch (err: any) {
+      setErrorIssues(
+        err?.response?.data?.message ||
+        err?.message ||
+        "Não foi possível carregar as issues do SonarQube."
+      );
+      setIssues([]);
+    } finally {
+      setLoadingIssues(false);
+    }
+  }, [projectId]);
+
+  useEffect(() => {
+    if (modalIssuesAberto && projectId) {
+      carregarIssues();
+    }
+  }, [modalIssuesAberto, projectId, carregarIssues]);
 
   useEffect(() => {
     if (!modalDocAberto && !modalIssuesAberto) return;
@@ -250,7 +255,7 @@ export default function DetalhesProjetoPage() {
 
       <div className={`projetos-controls ${styles.controlsRow}`}>
         <Link
-          href={`/projetos/${encodeURIComponent(projeto.projetoId)}/todo-list`}
+          href={`/projetos/${projeto.projetoId}/todo-list`}
           className={styles.todoBtn}
         >
           <ListChecks size={22} strokeWidth={2.2} />
@@ -400,7 +405,6 @@ export default function DetalhesProjetoPage() {
                 />
                 <h2 id="modal-doc-titulo">Descrição e Documentação</h2>
               </div>
-
               <button
                 type="button"
                 aria-label="Fechar modal"
@@ -421,7 +425,8 @@ export default function DetalhesProjetoPage() {
                     className={styles.infoIcon}
                   />
                   <p className={styles.descricaoTexto}>
-                    {projeto.descricao || "Nenhuma descrição informada para este projeto."}
+                    {projeto.descricao ||
+                      "Nenhuma descrição informada para este projeto."}
                   </p>
                 </div>
               </div>
@@ -429,28 +434,36 @@ export default function DetalhesProjetoPage() {
               <div className={styles.infoBlock}>
                 <span className={styles.itemLabel}>Links de Documentação</span>
                 <div className={styles.docsLista}>
-                  {DOCUMENTACOES_FALLBACK.length === 0 ? (
+                  {(projeto.documentacoes ?? []).length === 0 ? (
                     <span className={styles.sonarSubinfo}>
                       Nenhuma documentação cadastrada para este projeto.
                     </span>
                   ) : (
-                    DOCUMENTACOES_FALLBACK.map((doc) => (
-                      <div key={doc.id} className={styles.docRow}>
+                    projeto.documentacoes.map((doc, index) => (
+                      <div key={doc.documentacaoId} className={styles.docRow}>
                         <ExternalLink
                           size={20}
                           strokeWidth={2.2}
                           className={styles.infoIcon}
                         />
                         <div className={styles.docMeta}>
-                          <span className={styles.docTitulo}>{doc.titulo}</span>
-                          <a
-                            href={doc.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.repoLink}
-                          >
-                            {doc.url}
-                          </a>
+                          <span className={styles.docTitulo}>
+                            Documentação {index + 1}
+                          </span>
+                          {ehUrlHttp(doc.documentacao) ? (
+                            <a
+                              href={doc.documentacao}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={styles.repoLink}
+                            >
+                              {doc.documentacao}
+                            </a>
+                          ) : (
+                            <span className={styles.sonarSubinfo}>
+                              {doc.documentacao}
+                            </span>
+                          )}
                         </div>
                       </div>
                     ))
@@ -511,43 +524,96 @@ export default function DetalhesProjetoPage() {
                   strokeWidth={2.2}
                   className={styles.infoIcon}
                 />
+
                 <span>
-                  Integração com o SonarQube pendente — exibindo estrutura placeholder para o projeto {projeto.nome}.
+                  Integração com o SonarQube pendente — exibindo estrutura
+                  placeholder para o projeto {projeto.nome}.
                 </span>
               </div>
 
-              <div className={styles.sonarResumoGrid}>
-                <div className={styles.sonarResumoCard}>
-                  <span className={styles.itemLabel}>Bugs</span>
-                  <span className={styles.sonarResumoValor}>--</span>
-                </div>
+              {/* Consumo do SonarQube */}
 
-                <div className={styles.sonarResumoCard}>
-                  <span className={styles.itemLabel}>Vulnerabilidades</span>
-                  <span className={styles.sonarResumoValor}>--</span>
+              {loadingIssues ? (
+                <div className="py-4" role="status" aria-live="polite">
+                  <p className="api-status-text api-status-loading api-status-dots">
+                    Carregando issues do SonarQube
+                  </p>
                 </div>
-
-                <div className={styles.sonarResumoCard}>
-                  <span className={styles.itemLabel}>Code Smells</span>
-                  <span className={styles.sonarResumoValor}>--</span>
+              ) : errorIssues ? (
+                <div className={styles.sonarPlaceholderBanner}>
+                  <ShieldAlert
+                    size={22}
+                    strokeWidth={2.2}
+                    className={styles.infoIcon}
+                  />
+                  <span>{errorIssues}</span>
                 </div>
-              </div>
-
-              <div className={styles.docsLista}>
-                {SONARQUBE_ISSUES_PLACEHOLDER.map((issue) => (
-                  <div key={issue.id} className={styles.sonarIssueCard}>
-                    <div className={styles.sonarIssueTop}>
-                      <span className={styles.docTitulo}>{issue.mensagem}</span>
-                      <span className={styles.sonarBadge}>
-                        {issue.severidade} • {issue.tipo}
-                      </span>
+              ) : issues.length === 0 ? (
+                <div className={styles.sonarPlaceholderBanner}>
+                  <ShieldAlert
+                    size={22}
+                    strokeWidth={2.2}
+                    className={styles.infoIcon}
+                  />
+                  <span>
+                    Nenhuma issue encontrada para o projeto {projeto.nome}.
+                  </span>
+                </div>
+              ) : (
+                <>
+                  <div className={styles.sonarResumoGrid}>
+                    <div className={styles.sonarResumoCard}>
+                      <span className={styles.itemLabel}>Bugs</span>
+                      <span className={styles.sonarResumoValor}>{issuesNumero?.bugs || "--"}</span>
                     </div>
-                    <span className={styles.sonarSubinfo}>
-                      Arquivo: {issue.arquivo}
-                    </span>
+
+                    <div className={styles.sonarResumoCard}>
+                      <span className={styles.itemLabel}>Vulnerabilidades</span>
+                      <span className={styles.sonarResumoValor}>{issuesNumero?.vulnerabilidades || "--"}</span>
+                    </div>
+
+                    <div className={styles.sonarResumoCard}>
+                      <span className={styles.itemLabel}>Code Smells</span>
+                      <span className={styles.sonarResumoValor}>{issuesNumero?.codeSmells || "--"}</span>
+                    </div>
                   </div>
-                ))}
-              </div>
+
+                  <div className={styles.docsLista}>
+                    {issues.map((issue) => (
+                      <div key={issue.chave} className={styles.sonarIssueCard}>
+                        <div className={styles.sonarIssueTop}>
+                          <span className={styles.docTitulo}>
+                            {issue.mensagem}
+                          </span>
+
+                          <span className={styles.sonarBadge}>
+                            {issue.severidade} • {issue.tipo}
+                          </span>
+                        </div>
+
+                        <span className={styles.sonarSubinfo}>
+                          {issue.componente
+                            ? `Arquivo: ${issue.componente}${issue.linha ? `:${issue.linha}` : ""
+                            }`
+                            : "Arquivo não informado"}
+                        </span>
+
+                        {issue.regra && (
+                          <span className={styles.sonarSubinfo}>
+                            Regra: {issue.regra}
+                          </span>
+                        )}
+
+                        {issue.status && (
+                          <span className={styles.sonarSubinfo}>
+                            Status: {issue.status}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
 
             <div className={styles.modalFooter}>

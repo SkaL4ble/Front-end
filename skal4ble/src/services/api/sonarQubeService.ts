@@ -1,12 +1,11 @@
 import { api } from "./api";
-import { IssueSonar } from "@/src/@types/sonarqube";
+import { IssuesNumero, IssueSonar } from "@/src/@types/sonarqube";
 
 export const sonarQubeFrontService = {
-  // Ajuste a rota conforme o controller da sua API .NET (ex.: "SonarQube/issues/projeto/{chave}")
-  async listarIssuesProjeto(chaveProjetoSonar: string): Promise<IssueSonar[]> {
+   async listarIssuesProjeto(projetoId: string): Promise<IssueSonar[]> {
     try {
       const response = await api.get<IssueSonar[]>(
-        `SonarQube/projetos/${encodeURIComponent(chaveProjetoSonar)}/issues`
+        `SonarQube/projetos/${projetoId}/issues`
       );
       return response.data;
     } catch (error: any) {
@@ -20,13 +19,11 @@ export const sonarQubeFrontService = {
 
   // Ajuste a rota conforme o controller da sua API .NET
   async listarIssuesFuncionario(
-    chaveProjetoSonar: string,
-    emailFuncionario: string
+    usuarioId: string,
   ): Promise<IssueSonar[]> {
     try {
       const response = await api.get<IssueSonar[]>(
-        `SonarQube/projetos/${encodeURIComponent(chaveProjetoSonar)}/issues/funcionario`,
-        { params: { email: emailFuncionario } }
+        `SonarQube/usuarios/${usuarioId}/issues`
       );
       return response.data;
     } catch (error: any) {
@@ -37,4 +34,21 @@ export const sonarQubeFrontService = {
       );
     }
   },
+
+  async listarNumeroIssuesProjeto(
+    projetoId: string
+  ): Promise<IssuesNumero> {
+    try {
+      const response = await api.get<IssuesNumero>(
+        `SonarQube/projetos/${projetoId}/quantidade`
+      );
+      return response.data;
+    } catch (error: any) {
+      throw new Error(
+        error?.response?.data?.message ||
+          error?.response?.data ||
+          "Erro ao buscar número de issues do projeto no SonarQube."
+      );
+    }
+  }
 };

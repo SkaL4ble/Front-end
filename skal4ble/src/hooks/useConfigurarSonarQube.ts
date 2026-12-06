@@ -442,6 +442,8 @@ jobs:
       const tokenRecebido =
         data?.token ??
         data?.Token ??
+        data?.value ??
+        data?.Value ??
         (typeof data === "string" ? data : null);
 
       if (!tokenRecebido) {

@@ -3,5 +3,5 @@
 import { redirect, RedirectType } from 'next/navigation';
 
 export default function Login() {
-  redirect('/Login', RedirectType.replace);
+  redirect('/login', RedirectType.replace);
 }

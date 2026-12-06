@@ -15,7 +15,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
 
   useEffect(() => {
     if (!loading && !token) {
-      router.replace("/Login");
+      router.replace("/login");
     }
   }, [loading, token, router]);
 
