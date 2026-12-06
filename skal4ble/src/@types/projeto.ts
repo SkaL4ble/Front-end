@@ -1,3 +1,5 @@
+import { Tecnologia } from "./tecnologia";
+
 export interface Projeto 
 {
   projetoId: string,
@@ -15,6 +17,9 @@ export interface Projeto
   prazo: string,
   quantidadeColaboradores: number,
   dataCriacao: string,
+  tecnologias: Tecnologia[],
+  usuariosIds: string[],
+  usuariosId?: string[],
   documentacoes: DocumentacaoProjeto[],
   usuarios: { usuarioId: string, nomeUsuario: string }[]
 }

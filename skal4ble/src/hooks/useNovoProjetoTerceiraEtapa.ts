@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Usuario } from "@/src/@types/usuario";
 import { cargo } from "@/src/@types/cargo";
 import { atuacao } from "@/src/@types/atuacao";
@@ -8,6 +8,7 @@ import { cargoService } from "@/src/services/api/cargoService";
 import { atuacaoService } from "@/src/services/api/atuacaoService";
 import {
   carregarDraftNovoProjeto,
+  limparDraftNovoProjeto,
   salvarDraftNovoProjeto,
 } from "@/src/@types/novo-projeto-draft";
 import { projetoService } from "@/src/services/api/projetoService";
@@ -95,6 +96,10 @@ export type FilterKey = keyof typeof INITIAL_FILTERS;
 
 export function useNovoProjetoTerceiraEtapa() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const projetoId = searchParams.get("id");
+  const modoEdicao = Boolean(projetoId);
+
   const filtersRef = useRef<HTMLDivElement>(null);
 
   // Funcionários e opções de filtro
@@ -365,9 +370,16 @@ export function useNovoProjetoTerceiraEtapa() {
 
   const handleVoltarParaEtapa2 = () => {
     persistirEtapa3(selectedMemberIds);
+
+    if (modoEdicao && projetoId) {
+      router.push(
+        `/NovoProjeto/SegundaEtapa?id=${encodeURIComponent(projetoId)}`
+      );
+      return;
+    }
+
     router.push("/NovoProjeto/SegundaEtapa");
   };
-
   const handleCadastrar = async () => {
     setSubmitError(null);
     setIsSubmitting(true);
@@ -375,6 +387,21 @@ export function useNovoProjetoTerceiraEtapa() {
     try {
       persistirEtapa3(selectedMemberIds);
       const draftAtualizado = carregarDraftNovoProjeto();
+
+      if (modoEdicao && projetoId) {
+        await projetoService.atualizarProjeto(
+          projetoId,
+          draftAtualizado
+        );
+
+        limparDraftNovoProjeto();
+
+        router.push(
+          `/DetalhesProjeto/${encodeURIComponent(projetoId)}`
+        );
+
+        return;
+      }
 
       console.log("IDs dos usuários selecionados:", selectedMemberIds);
       const respostaCadastro: any =
@@ -474,7 +501,7 @@ export function useNovoProjetoTerceiraEtapa() {
       console.error("Erro ao cadastrar projeto:", error);
       setSubmitError(
         error.message ||
-          "Não foi possível concluir o cadastro. Verifique os dados ou tente novamente."
+        "Não foi possível concluir o cadastro. Verifique os dados ou tente novamente."
       );
     } finally {
       setIsSubmitting(false);
@@ -522,5 +549,7 @@ export function useNovoProjetoTerceiraEtapa() {
     setMostrarTelaSonar,
     projetoCriadoSonar,
     handleFinalizarFluxoPosCadastro,
+    modoEdicao,
+    projetoId,
   };
 }

@@ -17,6 +17,7 @@ import { UsuarioService } from '@/src/services/api/UsuarioService';
 import { cargoService } from "@/src/services/api/cargoService";
 import { atuacaoService } from "@/src/services/api/atuacaoService";
 
+
 // Extensão dos dados utilizados na listagem
 type UsuarioItem = Usuario & {
     id?: string;

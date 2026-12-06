@@ -17,6 +17,7 @@ import {
   Bug,
   ShieldAlert,
   X,
+  Pencil,
 } from "lucide-react";
 import {
   CustomPieChart,
@@ -270,7 +271,17 @@ export default function DetalhesProjetoPage() {
           <Bug size={22} strokeWidth={2.2} />
           <span>Exibir Issues</span>
         </button>
+
+        <Link
+        href={`/NovoProjeto?id=${encodeURIComponent(projeto.projetoId)}`}
+        className={styles.editBtn}
+      >
+        <Pencil size={22} />
+        <p>Editar projeto</p>
+      </Link>
+      
       </div>
+      
 
       <div className={styles.detalhesGrid}>
         <div className={styles.colunaEsquerda}>

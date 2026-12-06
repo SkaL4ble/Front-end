@@ -58,6 +58,7 @@ export default function CadastroProjetos() {
     opcoesTipos,
     opcoesStatus,
     carregandoDados,
+    salvando,
     multiselectRef,
     isTechOpen,
     setIsTechOpen,
@@ -69,12 +70,13 @@ export default function CadastroProjetos() {
     limparTechs,
     handleSubmit,
     handleVoltar,
+    modoEdicao,
   } = usePrimeiraEtapa();
 
   return (
     <>
       <header className={`header-form ${styles.formWrapperHeader}`}>
-        <h1>Novo Projeto</h1>
+        <h1>{modoEdicao ? "Atualizar Projeto" : "Novo Projeto"}</h1>
       </header>
 
       <form
@@ -147,8 +149,8 @@ export default function CadastroProjetos() {
                 <input
                   type="text"
                   name="tecnologias"
-                  value={selectedTechs.join(", ")}
-                  onChange={() => {}}
+                  value={selectedTechs.map((t) => t.nomeTecnologia).join(", ")}
+                  onChange={() => { }}
                   required
                   tabIndex={-1}
                   aria-hidden="true"
@@ -167,9 +169,8 @@ export default function CadastroProjetos() {
                       setIsTechOpen((prev) => !prev);
                     }
                   }}
-                  className={`input-card multiselect-trigger ${
-                    isTechOpen ? "is-open" : ""
-                  }`}
+                  className={`input-card multiselect-trigger ${isTechOpen ? "is-open" : ""
+                    }`}
                 >
                   <div className="multiselect-values">
                     <Code2
@@ -187,18 +188,14 @@ export default function CadastroProjetos() {
                     ) : (
                       <div className="multiselect-tags">
                         {selectedTechObjects.map((tech) => (
-                          <span
-                            key={tech.tecnologiaId}
-                            className="multiselect-tag"
-                          >
+                          <span key={tech.tecnologiaId} className="multiselect-tag">
                             {tech.nomeTecnologia}
                             <button
                               type="button"
-                              aria-label={`Remover ${tech.nomeTecnologia}`}
-                              onClick={(e) => removeTech(tech.tecnologiaId, e)}
+                              onClick={(e) => removeTech(tech, e)}   // era tech.tecnologiaId
                               className="multiselect-tag-remove"
                             >
-                              <X size={13} strokeWidth={2.6} />
+                              <X size={12} />
                             </button>
                           </span>
                         ))}
@@ -263,27 +260,21 @@ export default function CadastroProjetos() {
                           Nenhuma tecnologia encontrada
                         </p>
                       ) : (
+                        // lista de opções
                         filteredTechs.map((tech) => {
-                          const isSelected = selectedTechs.includes(
-                            tech.tecnologiaId
+                          const isSelected = selectedTechs.some(
+                            (t) => t.tecnologiaId === tech.tecnologiaId
                           );
+
                           return (
                             <button
-                              key={tech.tecnologiaId}
                               type="button"
-                              role="option"
-                              aria-selected={isSelected}
-                              onClick={() => toggleTech(tech.tecnologiaId)}
-                              className={`multiselect-option ${
-                                isSelected ? "selected" : ""
-                              }`}
+                              key={tech.tecnologiaId}
+                              onClick={() => toggleTech(tech)}        // era tech.tecnologiaId
+                              className={`multiselect-option ${isSelected ? "selected" : ""}`}
                             >
-                              <span className="multiselect-checkbox">
-                                {isSelected && (
-                                  <Check size={12} strokeWidth={3} />
-                                )}
-                              </span>
-                              <span>{tech.nomeTecnologia}</span>
+                              {isSelected && <Check size={14} />}
+                              {tech.nomeTecnologia}
                             </button>
                           );
                         })
@@ -380,10 +371,18 @@ export default function CadastroProjetos() {
             onClick={handleVoltar}
             className="big-button-voltar"
           >
-            Voltar
+            {modoEdicao ? "Cancelar" : "Voltar"}
           </button>
-          <button type="submit" className="big-button">
-            Avançar
+          <button
+            type="submit"
+            className="big-button"
+            disabled={salvando || carregandoDados}
+          >
+            {salvando
+              ? "Salvando..."
+              : modoEdicao
+                ? "Salvar alterações"
+                : "Avançar"}
           </button>
         </div>
       </form>

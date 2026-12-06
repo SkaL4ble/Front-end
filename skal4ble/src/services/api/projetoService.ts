@@ -1,44 +1,71 @@
-import { CriarProjeto, Projeto } from "@/src/@types/projeto";
-import { api } from "./api";
+import { Projeto } from "@/src/@types/projeto";
 import { DraftNovoProjeto } from "@/src/@types/novo-projeto-draft";
+import { api } from "./api";
+
+function montarFormData(dados: DraftNovoProjeto): FormData {
+  const formData = new FormData();
+
+  formData.append("Nome", dados.etapa1.nome);
+  formData.append("Descricao", dados.etapa2.descricao ?? "");
+  formData.append("Prazo", dados.etapa1.prazo ?? "");
+  formData.append("LinkRepositorio", dados.etapa1.linkRepositorio ?? "");
+  formData.append("StatusId", String(dados.etapa1.status));
+  formData.append("TipoId", String(dados.etapa1.tipo));
+
+  dados.etapa1.tecnologias?.forEach((tecnologia) => {
+    formData.append("TecnologiasIds", String(tecnologia.tecnologiaId));
+  });
+
+  dados.etapa2?.documentacoes?.forEach((documentacao) => {
+    formData.append("Documentacoes", documentacao.documentacao);
+  });
+
+  dados.etapa3?.selectedMemberIds?.forEach((usuarioId) => {
+    formData.append("UsuariosId", usuarioId);
+  });
+
+  return formData;
+}
 
 export const projetoService = {
-    async ListarProjetos(): Promise<Projeto[]> {
-        const response = await api.get<Projeto[]>("Projeto");
+  async ListarProjetos(): Promise<Projeto[]> {
+    const response = await api.get<Projeto[]>("Projeto");
+    return response.data;
+  },
 
-        return response.data;
-    },
+  async buscarPorId(id: string): Promise<Projeto> {
+    const response = await api.get<Projeto>(
+      `Projeto/${encodeURIComponent(id)}`
+    );
 
-    async cadastrarProjeto(dados: DraftNovoProjeto): Promise<any> {
-        try {
-            const formData = new FormData();
+    return response.data;
+  },
 
-            formData.append("Nome", dados.etapa1.nome);
-            formData.append("Descricao", dados.etapa2.descricao ?? "");
-            formData.append("Prazo", dados.etapa1.prazo ?? "");
-            formData.append("LinkRepositorio", dados.etapa1.linkRepositorio);
-            formData.append("StatusId", dados.etapa1.status.toString());
-            formData.append("TipoId", dados.etapa1.tipo.toString());
+  async cadastrarProjeto(dados: DraftNovoProjeto): Promise<any> {
+    try {
+      const response = await api.post("Projeto", montarFormData(dados));
+      return response.data;
+    } catch (error: any) {
+      console.error("ERRO DETALHADO DA API:", error.response?.data);
+      throw new Error(
+        error.response?.data?.message ||
+          JSON.stringify(error.response?.data?.errors) ||
+          "Erro ao cadastrar projeto."
+      );
+    }
+  },
 
-            dados.etapa1.tecnologias?.forEach((techId) => {
-                formData.append("TecnologiasIds", String(techId));
-            });
+  async atualizarProjeto(
+    id: string,
+    dados: DraftNovoProjeto
+  ): Promise<Projeto> {
+    const response = await api.put<Projeto>(
+      `Projeto/${id}`,
+      montarFormData(dados)
+    );
 
-            dados.etapa3?.selectedMemberIds?.forEach((usuarioId) => {
-                formData.append("UsuariosId", usuarioId);
-            });
+    console.log("Response data:", response.data); // Log the response data for debugging
 
-            console.table(Array.from(formData.entries()));
-            const response = await api.post("Projeto", formData);
-            return response.data;
-
-        } catch (error: any) {
-            console.error("ERRO DETALHADO DA API:", error.response?.data);
-            throw new Error(
-                error.response?.data?.message ||
-                JSON.stringify(error.response?.data?.errors) ||
-                "Erro ao cadastrar projeto."
-            );
-        }
-    },
+    return response.data;
+  },
 };

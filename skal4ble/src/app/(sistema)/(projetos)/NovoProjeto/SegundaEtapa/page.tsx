@@ -140,7 +140,7 @@ export default function Etapa2EscopoDetalhes({
               ) : (
                 documentacoes.map((doc) => (
                   <div
-                    key={doc.id}
+                    key={doc.documentacaoId}
                     className="input-card"
                     style={{
                       display: "flex",
@@ -158,7 +158,7 @@ export default function Etapa2EscopoDetalhes({
                         flex: 1,
                       }}
                     >
-                      {doc.url}
+                      {doc.documentacao}
                     </span>
 
                     <div
@@ -169,20 +169,20 @@ export default function Etapa2EscopoDetalhes({
                       }}
                     >
                       <a
-                        href={doc.url}
+                        href={doc.documentacao}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="multiselect-tag-remove"
-                        aria-label={`Abrir ${doc.url}`}
+                        aria-label={`Abrir ${doc.documentacao}`}
                       >
                         <ExternalLink size={16} strokeWidth={2.2} />
                       </a>
 
                       <button
                         type="button"
-                        onClick={() => handleRemoverLink(doc.id)}
+                        onClick={() => handleRemoverLink(doc.documentacaoId)}
                         className="multiselect-tag-remove"
-                        aria-label={`Remover ${doc.url}`}
+                        aria-label={`Remover ${doc.documentacao}`}
                       >
                         <Trash2 size={16} strokeWidth={2.2} />
                       </button>
