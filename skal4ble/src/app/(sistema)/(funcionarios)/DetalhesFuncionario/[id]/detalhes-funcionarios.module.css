@@ -650,11 +650,15 @@
     grid-template-columns: 1fr;
   }
 
+  .periodoMetricas {
+  color: var(--roxo-escuro1);
+}
+} 
   .sectionCardFull,
   .desempenhoContainer {
     height: auto;
   }
-}
+
 
 @media (max-width: 640px) {
   .gridCampos,

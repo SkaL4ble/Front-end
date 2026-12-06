@@ -68,4 +68,18 @@ export const projetoService = {
 
     return response.data;
   },
+
+  async obterProjetoPorId(projetoId: string): Promise<Projeto> {
+    try {
+      const response = await api.get<Projeto>(`Projeto/${projetoId}`);
+      return response.data;
+    } catch (error: any) {
+      console.error("ERRO DETALHADO DA API:", error.response?.data);
+      throw new Error(
+        error.response?.data?.message ||
+          JSON.stringify(error.response?.data?.errors) ||
+          "Erro ao obter projeto."
+      );
+    }
+  },
 };

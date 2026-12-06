@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -117,24 +116,18 @@ export default function DetalhesProjetoPage() {
     try {
       setLoading(true);
       setError(null);
-
-      const lista = await projetoService.ListarProjetos();
-      const encontrado =
-        (Array.isArray(lista) ? lista : []).find(
-          (item) => String(item.projetoId) === String(projectId)
-        ) ?? null;
-
-      if (!encontrado) {
+      const dadosProjeto = await projetoService.obterProjetoPorId(projectId);
+      if (dadosProjeto === null) {
         setError("Projeto não encontrado.");
         setProjeto(null);
       } else {
-        setProjeto(encontrado);
+        setProjeto(dadosProjeto);
       }
     } catch (err: any) {
       setError(
         err?.response?.data?.message ||
-        err?.message ||
-        "Não foi possível carregar os detalhes do projeto."
+          err?.message ||
+          "Não foi possível carregar os detalhes do projeto."
       );
     } finally {
       setLoading(false);
@@ -384,7 +377,9 @@ export default function DetalhesProjetoPage() {
         </div>
 
         <section className={`container-25op ${styles.ferramentasContainer}`}>
-          <div className={`${styles.sectionHeader} ${styles.sectionHeaderCentered}`}>
+          <div
+            className={`${styles.sectionHeader} ${styles.sectionHeaderCentered}`}
+          >
             <Code2 size={24} strokeWidth={2.2} className={styles.sectionIcon} />
             <h2>Ferramentas no Projeto</h2>
           </div>
@@ -481,16 +476,16 @@ export default function DetalhesProjetoPage() {
                   )}
                 </div>
               </div>
-            </div>
 
-            <div className={styles.modalFooter}>
-              <button
-                type="button"
-                onClick={() => setModalDocAberto(false)}
-                className={styles.modalOkBtn}
-              >
-                Fechar
-              </button>
+              <div className={styles.modalFooter}>
+                <button
+                  type="button"
+                  onClick={() => setModalDocAberto(false)}
+                  className={styles.modalOkBtn}
+                >
+                  Fechar
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -517,7 +512,6 @@ export default function DetalhesProjetoPage() {
                 />
                 <h2 id="modal-issues-titulo">Issues (SonarQube)</h2>
               </div>
-
               <button
                 type="button"
                 aria-label="Fechar modal de issues"
