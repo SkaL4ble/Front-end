@@ -406,7 +406,7 @@ export function useNovoProjetoTerceiraEtapa() {
         dataObj?.sonar?.UrlSonarQube;
 
       // Se o POST não devolveu os IDs direto, tenta localizar o projeto criado na listagem
-      if (!projetoIdCriado) {
+      if (!projetoIdCriado || !projetoSonarIdCriado) {
         try {
           const listaProjetos = await projetoService.ListarProjetos();
           const nomeAlvo = normalizeText(draftAtualizado?.etapa1?.nome);
@@ -417,6 +417,14 @@ export function useNovoProjetoTerceiraEtapa() {
           const encontrado = [...(listaProjetos ?? [])]
             .reverse()
             .find((p: any) => {
+              const pId = String(p?.projetoId ?? p?.ProjetoId ?? "");
+              if (
+                projetoIdCriado &&
+                pId === String(projetoIdCriado)
+              ) {
+                return true;
+              }
+
               const pNome = normalizeText(p?.nome ?? p?.Nome);
               const pRepo = normalizeText(
                 p?.linkRepositorio ?? p?.LinkRepositorio
