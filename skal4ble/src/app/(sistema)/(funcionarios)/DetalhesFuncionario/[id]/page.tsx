@@ -18,9 +18,13 @@ import {
 } from "lucide-react";
 
 import estilos from "./detalhes-funcionarios.module.css";
+import { InitialsAvatar } from "@/src/components/ui/avatar/InitialsAvatar";
 
 import { Usuario } from "@/src/@types/usuario";
 import { Metricas } from "@/src/@types/metricas";
+import { cargo } from "@/src/@types/cargo";
+import { atuacao } from "@/src/@types/atuacao";
+import { usuarioEhTechLead } from "@/src/utils/auth";
 
 import { useParams } from "next/navigation";
 
@@ -87,6 +91,23 @@ function formatarPeriodoMetricas(
   if (isNaN(i.getTime()) || isNaN(f.getTime())) return "";
 
   return `${i.toLocaleDateString("pt-BR")} a ${f.toLocaleDateString("pt-BR")}`;
+}
+
+function paraInputDate(valor?: string | null): string {
+  if (!valor) return "";
+
+  if (/^\d{4}-\d{2}-\d{2}/.test(valor)) return valor.slice(0, 10);
+
+  const [dia, mes, ano] = valor.split("/");
+  return dia && mes && ano ? `${ano}-${mes}-${dia}` : "";
+}
+
+interface FormEdicao {
+  nome: string;
+  email: string;
+  cargoId: string;
+  atuacaoId: string;
+  dataAdmissao: string;
 }
 
 function usuarioParaInfo(
@@ -173,8 +194,28 @@ export default function DetalhesFuncionariosPage() {
   const [editando, setEditando] = useState(false);
   const [modalIssuesAberto, setModalIssuesAberto] = useState(false);
 
+  const [ehTechLead, setEhTechLead] = useState(false);
+  const [cargos, setCargos] = useState<cargo[]>([]);
+  const [atuacoes, setAtuacoes] = useState<atuacao[]>([]);
+  const [formEdicao, setFormEdicao] = useState<FormEdicao>({
+    nome: "",
+    email: "",
+    cargoId: "",
+    atuacaoId: "",
+    dataAdmissao: "",
+  });
+  const [salvandoEdicao, setSalvandoEdicao] = useState(false);
+  const [feedbackEdicao, setFeedbackEdicao] = useState<{
+    tipo: "sucesso" | "erro";
+    texto: string;
+  } | null>(null);
+
   const periodoRef = useRef<HTMLDivElement | null>(null);
   const editarRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setEhTechLead(usuarioEhTechLead());
+  }, []);
 
   useEffect(() => {
     if (!id) {
@@ -296,14 +337,121 @@ export default function DetalhesFuncionariosPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [modalIssuesAberto]);
 
-  const handleAtivarEdicao = () => {
+  const handleAtivarEdicao = async () => {
+    if (!usuario) return;
+
+    setFeedbackEdicao(null);
+    setFormEdicao({
+      nome: usuario.nomeUsuario ?? "",
+      email: usuario.emailPessoal ?? "",
+      cargoId: usuario.cargoId ? String(usuario.cargoId) : "",
+      atuacaoId: usuario.atuacaoId ? String(usuario.atuacaoId) : "",
+      dataAdmissao: paraInputDate(usuario.dataAdmissao),
+    });
     setEditando(true);
     setIsEditarOpen(false);
+
+    if (cargos.length === 0 || atuacoes.length === 0) {
+      try {
+        const [listaCargos, listaAtuacoes] = await Promise.all([
+          cargoService.ListarCargo(),
+          AtuacaoService.ListarAtuacao(),
+        ]);
+
+        setCargos(listaCargos);
+        setAtuacoes(listaAtuacoes);
+      } catch {
+        setFeedbackEdicao({
+          tipo: "erro",
+          texto: "Não foi possível carregar os cargos e as atuações.",
+        });
+      }
+    }
   };
 
-  const handleSalvarEdicao = () => {
-    setEditando(false);
-    setIsEditarOpen(false);
+  const handleSalvarEdicao = async () => {
+    if (!usuario || salvandoEdicao) return;
+
+    const nome = formEdicao.nome.trim();
+    const email = formEdicao.email.trim();
+    const cargoId = Number(formEdicao.cargoId);
+    const atuacaoId = Number(formEdicao.atuacaoId);
+
+    if (!nome || !email) {
+      setFeedbackEdicao({
+        tipo: "erro",
+        texto: "Preencha o nome e o e-mail pessoal.",
+      });
+      return;
+    }
+
+    if (!cargoId || !atuacaoId) {
+      setFeedbackEdicao({
+        tipo: "erro",
+        texto: "Selecione o cargo e a atuação.",
+      });
+      return;
+    }
+
+    setSalvandoEdicao(true);
+    setFeedbackEdicao(null);
+
+    const dataAdmissao = formEdicao.dataAdmissao
+      ? `${formEdicao.dataAdmissao}T00:00:00`
+      : null;
+
+    try {
+      await UsuarioService.AtualizarUsuario(String(id), {
+        nomeUsuario: nome,
+        emailPessoal: email,
+        dataAdmissao,
+        cargoId,
+        atuacaoId,
+      });
+
+      const atualizado: Usuario = {
+        ...usuario,
+        nomeUsuario: nome,
+        emailPessoal: email,
+        cargoId,
+        atuacaoId,
+        dataAdmissao: dataAdmissao ?? "",
+      };
+
+      const cargoNome =
+        cargos.find((item) => item.cargoId === cargoId)?.nomeCargo ??
+        usuario.cargo;
+
+      const atuacaoNome =
+        atuacoes.find((item) => item.atuacaoId === atuacaoId)?.nomeAtuacao ??
+        usuario.atuacao;
+
+      const { perfil, infoGeral: dadosGerais } = usuarioParaInfo(
+        atualizado,
+        cargoNome,
+        atuacaoNome
+      );
+
+      setUsuario(atualizado);
+      setPerfilInfo(perfil);
+      setInfoGeral(dadosGerais);
+      setEditando(false);
+      setIsEditarOpen(false);
+      setFeedbackEdicao({
+        tipo: "sucesso",
+        texto: "Dados do funcionário atualizados com sucesso.",
+      });
+    } catch (error: unknown) {
+      setFeedbackEdicao({
+        tipo: "erro",
+        texto:
+          error instanceof Error
+            ? error.message
+            : "Não foi possível atualizar o funcionário.",
+      });
+    } finally {
+      setSalvandoEdicao(false);
+    }
   };
 
   const handleCancelarEdicao = () => {
@@ -318,6 +466,7 @@ export default function DetalhesFuncionariosPage() {
     }
     setEditando(false);
     setIsEditarOpen(false);
+    setFeedbackEdicao(null);
   };
 
   const metricasDesempenho: MetricaDesempenho[] = metricas
@@ -463,67 +612,74 @@ export default function DetalhesFuncionariosPage() {
       </header>
 
       <div className={`projetos-controls ${estilos.barraAcoesTopo}`}>
-        <div
-          ref={editarRef}
-          className={`${estilos.filterWrapper} filter-wrapper`}
-        >
-          <button
-            type="button"
-            className={`${estilos.filterToggleBtn} filter-toggle-btn`}
-            onClick={() => setIsEditarOpen((prev) => !prev)}
-            aria-expanded={isEditarOpen}
-            aria-controls="menu-editar-funcionario"
+        {ehTechLead && (
+          <div
+            ref={editarRef}
+            className={`${estilos.filterWrapper} filter-wrapper`}
           >
-            <Pencil size={18} strokeWidth={2.2} aria-hidden="true" />
-
-            <span>Editar</span>
-
-            {activeEditarCount > 0 && (
-              <span className={`${estilos.filterBadge} filter-badge`}>
-                Editando
-              </span>
-            )}
-
-            <img
-              src="/icon/IDown.svg"
-              alt=""
-              className={`${estilos.buttonIcon} ${estilos.filterChevron} button-icon filter-chevron ${
-                isEditarOpen ? `${estilos.open} open` : ""
-              }`}
-            />
-          </button>
-
-          {isEditarOpen && (
-            <div
-              id="menu-editar-funcionario"
-              className={estilos.dropdownMenu}
+            <button
+              type="button"
+              className={`${estilos.filterToggleBtn} filter-toggle-btn`}
+              onClick={() => setIsEditarOpen((prev) => !prev)}
+              aria-expanded={isEditarOpen}
+              aria-controls="menu-editar-funcionario"
             >
-              <button
-                type="button"
-                className={estilos.dropdownItem}
-                onClick={handleAtivarEdicao}
-              >
-                <span>Habilitar edição dos campos</span>
-              </button>
+              <Pencil size={18} strokeWidth={2.2} aria-hidden="true" />
 
-              <button
-                type="button"
-                className={estilos.dropdownItem}
-                onClick={handleSalvarEdicao}
-              >
-                <span>Salvar alterações</span>
-              </button>
+              <span>Editar</span>
 
-              <button
-                type="button"
-                className={estilos.dropdownItem}
-                onClick={handleCancelarEdicao}
+              {activeEditarCount > 0 && (
+                <span className={`${estilos.filterBadge} filter-badge`}>
+                  Editando
+                </span>
+              )}
+
+              <img
+                src="/icon/IDown.svg"
+                alt=""
+                className={`${estilos.buttonIcon} ${estilos.filterChevron} button-icon filter-chevron ${
+                  isEditarOpen ? `${estilos.open} open` : ""
+                }`}
+              />
+            </button>
+
+            {isEditarOpen && (
+              <div
+                id="menu-editar-funcionario"
+                className={`${estilos.dropdownMenu} ${estilos.dropdownMenuEsquerda}`}
               >
-                <span>Restaurar valores originais</span>
-              </button>
-            </div>
-          )}
-        </div>
+                <button
+                  type="button"
+                  className={estilos.dropdownItem}
+                  onClick={handleAtivarEdicao}
+                  disabled={editando || salvandoEdicao}
+                >
+                  <span>Habilitar edição dos campos</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={estilos.dropdownItem}
+                  onClick={handleSalvarEdicao}
+                  disabled={!editando || salvandoEdicao}
+                >
+                  <span>
+                    {salvandoEdicao ? "Salvando..." : "Salvar alterações"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className={estilos.dropdownItem}
+                  onClick={handleCancelarEdicao}
+                  disabled={!editando || salvandoEdicao}
+                >
+                  <span>Restaurar valores originais</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <button
           type="button"
@@ -544,6 +700,19 @@ export default function DetalhesFuncionariosPage() {
         </button>
       </div>
 
+      {feedbackEdicao && (
+        <p
+          role="alert"
+          className={`${estilos.feedbackEdicao} ${
+            feedbackEdicao.tipo === "sucesso"
+              ? estilos.feedbackSucesso
+              : estilos.feedbackErro
+          }`}
+        >
+          {feedbackEdicao.texto}
+        </p>
+      )}
+
       {/* GRADE PRINCIPAL: ~65% Perfil e Informações Gerais | ~35% Gráfico de Desempenho */}
       <div className={estilos.gradePrincipal}>
         <div className={estilos.colunaEsquerda}>
@@ -558,64 +727,235 @@ export default function DetalhesFuncionariosPage() {
             </div>
 
             <div className={estilos.topoPerfil}>
-              <div className={estilos.containerFoto}>
-                <img
-                  src={usuario.imagem || "/icon/IShouldFuncionario.SVG"}
-                  alt="Foto do Funcionário"
-                  className={estilos.fotoFuncionario}
+              <div className={estilos.fotoWrapper}>
+                <InitialsAvatar
+                  nome={
+                    editando
+                      ? formEdicao.nome || usuario.nomeUsuario
+                      : usuario.nomeUsuario
+                  }
+                  seed={usuario.usuarioId || usuario.nomeUsuario}
+                  tamanho={96}
                 />
               </div>
 
               <div className={estilos.blocoNome}>
                 <span className={estilos.itemLabel}>Nome</span>
                 <div className={estilos.infoItem}>
-                  <span className={estilos.valorCampo}>
-                    {perfilInfo.nome || "N/A"}
-                  </span>
+                  {editando ? (
+                    <input
+                      type="text"
+                      value={formEdicao.nome}
+                      onChange={(event) =>
+                        setFormEdicao((prev) => ({
+                          ...prev,
+                          nome: event.target.value,
+                        }))
+                      }
+                      className={estilos.inputEdicao}
+                      aria-label="Nome do funcionário"
+                    />
+                  ) : (
+                    <span className={estilos.valorCampo}>
+                      {perfilInfo.nome || "N/A"}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
 
             <div className={estilos.gridCampos}>
-              {camposPerfil.map((item) => {
-                const Icone = item.icone;
-
-                return (
-                  <div key={item.id} className={estilos.infoBlock}>
-                    <span className={estilos.itemLabel}>{item.rotulo}</span>
+              {editando ? (
+                <>
+                  <div className={estilos.infoBlock}>
+                    <span className={estilos.itemLabel}>Email do GitHub</span>
                     <div className={estilos.infoItem}>
-                      <Icone
+                      <Mail
                         className={estilos.infoIcon}
                         size={20}
                         strokeWidth={2.2}
                       />
                       <span className={estilos.valorCampo}>
-                        {item.valor || ""}
+                        {perfilInfo.emailGithub || ""}
                       </span>
                     </div>
                   </div>
-                );
-              })}
 
-              {camposGerais.map((item) => {
-                const Icone = item.icone;
-
-                return (
-                  <div key={item.id} className={estilos.infoBlock}>
-                    <span className={estilos.itemLabel}>{item.rotulo}</span>
+                  <div className={estilos.infoBlock}>
+                    <span className={estilos.itemLabel}>Nome do GitHub</span>
                     <div className={estilos.infoItem}>
-                      <Icone
+                      <Code2
                         className={estilos.infoIcon}
                         size={20}
                         strokeWidth={2.2}
                       />
                       <span className={estilos.valorCampo}>
-                        {item.valor || ""}
+                        {perfilInfo.nomeGithub || ""}
                       </span>
                     </div>
                   </div>
-                );
-              })}
+
+                  <div className={estilos.infoBlock}>
+                    <span className={estilos.itemLabel}>Email</span>
+                    <div className={estilos.infoItem}>
+                      <Mail
+                        className={estilos.infoIcon}
+                        size={20}
+                        strokeWidth={2.2}
+                      />
+                      <input
+                        type="email"
+                        value={formEdicao.email}
+                        onChange={(event) =>
+                          setFormEdicao((prev) => ({
+                            ...prev,
+                            email: event.target.value,
+                          }))
+                        }
+                        className={estilos.inputEdicao}
+                        aria-label="E-mail pessoal do funcionário"
+                      />
+                    </div>
+                  </div>
+
+                  <div className={estilos.infoBlock}>
+                    <span className={estilos.itemLabel}>Cargo</span>
+                    <div className={estilos.infoItem}>
+                      <Briefcase
+                        className={estilos.infoIcon}
+                        size={20}
+                        strokeWidth={2.2}
+                      />
+                      <select
+                        value={formEdicao.cargoId}
+                        onChange={(event) =>
+                          setFormEdicao((prev) => ({
+                            ...prev,
+                            cargoId: event.target.value,
+                          }))
+                        }
+                        className={estilos.inputEdicao}
+                        aria-label="Cargo do funcionário"
+                      >
+                        <option value="">Selecione</option>
+                        {cargos.map((item) => (
+                          <option key={item.cargoId} value={item.cargoId}>
+                            {item.nomeCargo}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className={estilos.infoBlock}>
+                    <span className={estilos.itemLabel}>Especialidade</span>
+                    <div className={estilos.infoItem}>
+                      <Layers
+                        className={estilos.infoIcon}
+                        size={20}
+                        strokeWidth={2.2}
+                      />
+                      <select
+                        value={formEdicao.atuacaoId}
+                        onChange={(event) =>
+                          setFormEdicao((prev) => ({
+                            ...prev,
+                            atuacaoId: event.target.value,
+                          }))
+                        }
+                        className={estilos.inputEdicao}
+                        aria-label="Atuação do funcionário"
+                      >
+                        <option value="">Selecione</option>
+                        {atuacoes.map((item) => (
+                          <option key={item.atuacaoId} value={item.atuacaoId}>
+                            {item.nomeAtuacao}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className={estilos.infoBlock}>
+                    <span className={estilos.itemLabel}>Data de Admissão</span>
+                    <div className={estilos.infoItem}>
+                      <Calendar
+                        className={estilos.infoIcon}
+                        size={20}
+                        strokeWidth={2.2}
+                      />
+                      <input
+                        type="date"
+                        value={formEdicao.dataAdmissao}
+                        onChange={(event) =>
+                          setFormEdicao((prev) => ({
+                            ...prev,
+                            dataAdmissao: event.target.value,
+                          }))
+                        }
+                        className={estilos.inputEdicao}
+                        aria-label="Data de admissão do funcionário"
+                      />
+                    </div>
+                  </div>
+
+                  <div className={estilos.infoBlock}>
+                    <span className={estilos.itemLabel}>Aptidão</span>
+                    <div className={estilos.infoItem}>
+                      <Code2
+                        className={estilos.infoIcon}
+                        size={20}
+                        strokeWidth={2.2}
+                      />
+                      <span className={estilos.valorCampo}>
+                        {infoGeral.aptidao || ""}
+                      </span>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {camposPerfil.map((item) => {
+                    const Icone = item.icone;
+
+                    return (
+                      <div key={item.id} className={estilos.infoBlock}>
+                        <span className={estilos.itemLabel}>{item.rotulo}</span>
+                        <div className={estilos.infoItem}>
+                          <Icone
+                            className={estilos.infoIcon}
+                            size={20}
+                            strokeWidth={2.2}
+                          />
+                          <span className={estilos.valorCampo}>
+                            {item.valor || ""}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {camposGerais.map((item) => {
+                    const Icone = item.icone;
+
+                    return (
+                      <div key={item.id} className={estilos.infoBlock}>
+                        <span className={estilos.itemLabel}>{item.rotulo}</span>
+                        <div className={estilos.infoItem}>
+                          <Icone
+                            className={estilos.infoIcon}
+                            size={20}
+                            strokeWidth={2.2}
+                          />
+                          <span className={estilos.valorCampo}>
+                            {item.valor || ""}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </>
+              )}
             </div>
           </section>
         </div>

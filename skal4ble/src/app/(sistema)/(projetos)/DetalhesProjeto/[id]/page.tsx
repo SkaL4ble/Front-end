@@ -27,6 +27,7 @@ import { projetoService } from "@/src/services/api/projetoService";
 import styles from "./DetalhesProjeto.module.css";
 import { IssuesNumero, IssueSonar } from "@/src/@types/sonarqube";
 import { sonarQubeFrontService } from "@/src/services/api/sonarQubeService";
+import { usuarioEhTechLead } from "@/src/utils/auth";
 
 interface FerramentaProjeto {
   id: string;
@@ -105,6 +106,11 @@ export default function DetalhesProjetoPage() {
   const [error, setError] = useState<string | null>(null);
   const [modalDocAberto, setModalDocAberto] = useState(false);
   const [modalIssuesAberto, setModalIssuesAberto] = useState(false);
+  const [ehTechLead, setEhTechLead] = useState(false);
+
+  useEffect(() => {
+    setEhTechLead(usuarioEhTechLead());
+  }, []);
 
   const carregarProjeto = useCallback(async () => {
     if (!projectId) {
@@ -265,13 +271,15 @@ export default function DetalhesProjetoPage() {
           <span>Exibir Issues</span>
         </button>
 
-        <Link
-        href={`/NovoProjeto?id=${encodeURIComponent(projeto.projetoId)}`}
-        className={styles.editBtn}
-      >
-        <Pencil size={22} />
-        <p>Editar projeto</p>
-      </Link>
+        {ehTechLead && (
+          <Link
+            href={`/NovoProjeto?id=${encodeURIComponent(projeto.projetoId)}`}
+            className={styles.editBtn}
+          >
+            <Pencil size={22} />
+            <span>Editar projeto</span>
+          </Link>
+        )}
       
       </div>
       

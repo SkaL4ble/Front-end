@@ -139,7 +139,6 @@ export const mockUsuarios: Usuario[] = [
     tipoUsuario: "Colaborador",
     cargo: "DEV Pleno",
     atuacao: "Full-Stack",
-    imagem: "/avatars/kayo.png",
     ativo: true,
     tipoUsuarioId: "1",
     cargoId: 1,
@@ -157,7 +156,6 @@ export const mockUsuarios: Usuario[] = [
     tipoUsuario: "Colaborador",
     cargo: "DEV Sênior",
     atuacao: "Back-End",
-    imagem: "/avatars/kayo.png",
     ativo: true,
     tipoUsuarioId: "1",
     cargoId: 2,
@@ -175,7 +173,6 @@ export const mockUsuarios: Usuario[] = [
     tipoUsuario: "Colaborador",
     cargo: "DEV Júnior",
     atuacao: "Front-End",
-    imagem: "/avatars/kayo.png",
     ativo: true,
     tipoUsuarioId: "1",
     cargoId: 3,
@@ -193,7 +190,6 @@ export const mockUsuarios: Usuario[] = [
     tipoUsuario: "Tech Lead",
     cargo: "Tech Lead",
     atuacao: "Full-Stack",
-    imagem: "/avatars/kayo.png",
     ativo: true,
     tipoUsuarioId: "2",
     cargoId: 4,
@@ -205,13 +201,12 @@ export const mockUsuarios: Usuario[] = [
 ];
 
 export const mockFuncionarios: ListarUsuarios[] = mockUsuarios.map(
-  ({ usuarioId, nomeUsuario, emailPessoal, tipoUsuario, cargo, atuacao, imagem }) => ({
+  ({ usuarioId, nomeUsuario, emailPessoal, tipoUsuario, cargo, atuacao }) => ({
     usuarioId,
     nomeUsuario,
     emailPessoal,
     tipoUsuario,
     cargo,
     atuacao,
-    imagem,
   })
 );

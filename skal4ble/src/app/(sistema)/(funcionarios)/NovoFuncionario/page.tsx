@@ -1,21 +1,18 @@
 
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CriarFuncionario } from "@/src/@types/usuario";
 import { cargo } from "@/src/@types/cargo";
 import { atuacao } from "@/src/@types/atuacao";
+import { InitialsAvatar } from "@/src/components/ui/avatar/InitialsAvatar";
 
 import {
   User,
   Mail,
   Briefcase,
   GraduationCap,
-  Camera,
-  Upload,
-  Eye,
-  X,
   ChevronDown,
 } from "lucide-react";
 
@@ -55,65 +52,14 @@ function GithubIcon({
 }
 
 // ==========================================
-// CONVERTER IMAGEM PARA BASE64
-// ==========================================
-
-function arquivoParaBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result.split(",")[1]);
-      } else {
-        reject(new Error("Erro ao converter imagem."));
-      }
-    };
-
-    reader.onerror = () => {
-      reject(reader.error || new Error("Erro ao ler a imagem."));
-    };
-
-    reader.readAsDataURL(file);
-  });
-}
-
-// ==========================================
-// VALIDAR IMAGEM
-// ==========================================
-
-function validarImagem(file: File): string | null {
-  const formatosAceitos = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-  ];
-
-  if (!formatosAceitos.includes(file.type)) {
-    return "Selecione uma imagem JPG, PNG ou WEBP.";
-  }
-
-  if (file.size > 2 * 1024 * 1024) {
-    return "A imagem deve ter no máximo 2 MB.";
-  }
-
-  return null;
-}
-
-// ==========================================
 // COMPONENTE PRINCIPAL
 // ==========================================
 
 export default function CadastroFuncionarios() {
   const router = useRouter();
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [nomePreview, setNomePreview] = useState("");
 
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const [cargos, setCargos] = useState<cargo[]>([]);
@@ -155,78 +101,6 @@ export default function CadastroFuncionarios() {
       ativo = false;
     };
   }, []);
-
-  // ==========================================
-  // PREVIEW DA IMAGEM
-  // ==========================================
-
-  useEffect(() => {
-    if (!selectedFile) {
-      setPreviewUrl(null);
-      return;
-    }
-
-    const objectUrl = URL.createObjectURL(selectedFile);
-
-    setPreviewUrl(objectUrl);
-
-    return () => {
-      URL.revokeObjectURL(objectUrl);
-    };
-  }, [selectedFile]);
-
-  // ==========================================
-  // SELECIONAR IMAGEM
-  // ==========================================
-
-  const selecionarImagem = (file: File | null) => {
-    if (!file) return;
-
-    const erro = validarImagem(file);
-
-    if (erro) {
-      alert(erro);
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-
-      return;
-    }
-
-    setSelectedFile(file);
-  };
-
-  const handleFileChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    selecionarImagem(event.target.files?.[0] ?? null);
-  };
-
-  // ==========================================
-  // ARRASTAR E SOLTAR IMAGEM
-  // ==========================================
-
-  const handleDrop = (
-    event: React.DragEvent<HTMLDivElement>
-  ) => {
-    event.preventDefault();
-    setIsDragging(false);
-
-    const file = event.dataTransfer.files?.[0] ?? null;
-
-    if (!file) return;
-
-    selecionarImagem(file);
-
-    if (fileInputRef.current && !validarImagem(file)) {
-      const dataTransfer = new DataTransfer();
-
-      dataTransfer.items.add(file);
-
-      fileInputRef.current.files = dataTransfer.files;
-    }
-  };
 
   // ==========================================
   // CADASTRAR FUNCIONÁRIO
@@ -319,9 +193,6 @@ export default function CadastroFuncionarios() {
         cargoId,
         atuacaoId,
         aptoAEnsinar,
-        imagem: selectedFile
-          ? await arquivoParaBase64(selectedFile)
-          : null,
       };
 
       console.log("Dados enviados para API:", dados);
@@ -334,12 +205,7 @@ export default function CadastroFuncionarios() {
       // Limpar formulário
       form.reset();
 
-      setSelectedFile(null);
-      setIsPreviewOpen(false);
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+      setNomePreview("");
     } catch (error) {
       console.error(
         "Erro ao cadastrar funcionário:",
@@ -405,6 +271,10 @@ export default function CadastroFuncionarios() {
                   name="nome"
                   placeholder="Nome completo"
                   className="input-card has-icon"
+                  value={nomePreview}
+                  onChange={(event) =>
+                    setNomePreview(event.target.value)
+                  }
                   required
                 />
               </div>
@@ -671,83 +541,36 @@ export default function CadastroFuncionarios() {
           </section>
         </div>
 
-        {/* SEÇÃO 3: FOTO DO FUNCIONÁRIO */}
+        {/* SEÇÃO 3: AVATAR DO FUNCIONÁRIO */}
 
         <section className="form-section-card">
           <div className="form-section-header">
-            <Camera
+            <User
               size={18}
               strokeWidth={2.3}
               className="form-section-icon"
             />
 
-            <h3>Foto do Funcionário</h3>
+            <h3>Avatar do Funcionário</h3>
           </div>
 
-          <div
-            className={`file-dropzone ${
-              isDragging ? "dragging" : ""
-            } ${selectedFile ? "has-file" : ""}`}
-            onClick={() => fileInputRef.current?.click()}
-            onDragOver={(event) => {
-              event.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              name="foto"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handleFileChange}
-              className="file-dropzone-input"
-              onClick={(event) => event.stopPropagation()}
+          <div className={styles.avatarPreview}>
+            <InitialsAvatar
+              nome={nomePreview}
+              seed={nomePreview || "novo-funcionario"}
+              tamanho={96}
             />
 
-            <div className="file-dropzone-content">
-              <div className="file-dropzone-badge">
-                <Upload
-                  size={21}
-                  strokeWidth={2.2}
-                />
-              </div>
+            <div className={styles.avatarPreviewInfo}>
+              <span className={styles.avatarPreviewNome}>
+                {nomePreview.trim() || "Nome do funcionário"}
+              </span>
 
-              <div className="file-dropzone-text">
-                <span className="file-dropzone-title">
-                  {selectedFile
-                    ? selectedFile.name
-                    : "Clique ou arraste uma foto aqui"}
-                </span>
-
-                <span className="file-dropzone-subtitle">
-                  {selectedFile
-                    ? `${(
-                        selectedFile.size / 1024
-                      ).toFixed(0)} KB — clique para substituir`
-                    : "Formatos aceitos: JPG, PNG ou WEBP (máx. 2 MB)"}
-                </span>
-              </div>
+              <span className={styles.avatarPreviewHint}>
+                O avatar é gerado automaticamente com as iniciais do
+                nome informado.
+              </span>
             </div>
-
-            {selectedFile && previewUrl && (
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setIsPreviewOpen(true);
-                }}
-                className="file-preview-btn"
-              >
-                <Eye
-                  size={16}
-                  strokeWidth={2.2}
-                />
-
-                Visualizar
-              </button>
-            )}
           </div>
         </section>
 
@@ -774,54 +597,6 @@ export default function CadastroFuncionarios() {
           </button>
         </div>
       </form>
-
-      {/* MODAL DE PREVIEW DA FOTO */}
-
-      {isPreviewOpen && selectedFile && previewUrl && (
-        <div
-          className="image-preview-overlay"
-          onClick={() => setIsPreviewOpen(false)}
-        >
-          <div
-            className="image-preview-modal"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="image-preview-header">
-              <h3>Preview da Foto</h3>
-
-              <button
-                type="button"
-                aria-label="Fechar preview"
-                onClick={() => setIsPreviewOpen(false)}
-                className="image-preview-close"
-              >
-                <X
-                  size={18}
-                  strokeWidth={2.4}
-                />
-              </button>
-            </div>
-
-            <div className="image-preview-frame">
-              <img
-                src={previewUrl}
-                alt={`Preview de ${selectedFile.name}`}
-                className="image-preview-img"
-              />
-            </div>
-
-            <div className="image-preview-meta">
-              <span className="image-preview-filename">
-                {selectedFile.name}
-              </span>
-
-              <span>
-                {(selectedFile.size / 1024).toFixed(0)} KB
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

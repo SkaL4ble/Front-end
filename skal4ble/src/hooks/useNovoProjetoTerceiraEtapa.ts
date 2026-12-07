@@ -60,32 +60,6 @@ function obterAtuacao(atuacao: unknown): { id: string; nome: string } {
   return { id: "", nome: "Não definido" };
 }
 
-function obterImagem(imagem: unknown): string {
-  if (!imagem || typeof imagem !== "string") {
-    return "/avatars/kayo.png";
-  }
-
-  const valor = imagem.trim();
-  if (!valor) return "/avatars/kayo.png";
-
-  if (valor.startsWith("data:image/")) return valor;
-
-  if (
-    valor.startsWith("http://") ||
-    valor.startsWith("https://") ||
-    valor.startsWith("/")
-  ) {
-    return valor;
-  }
-
-  if (valor.startsWith("iVBORw0KGgo")) return `data:image/png;base64,${valor}`;
-  if (valor.startsWith("/9j/")) return `data:image/jpeg;base64,${valor}`;
-  if (valor.startsWith("R0lGOD")) return `data:image/gif;base64,${valor}`;
-  if (valor.startsWith("UklGR")) return `data:image/webp;base64,${valor}`;
-
-  return "/avatars/kayo.png";
-}
-
 const INITIAL_FILTERS = {
   affinity: "", // guarda atuacaoId
   role: "",     // guarda cargoId
@@ -188,7 +162,6 @@ export function useNovoProjetoTerceiraEtapa() {
           const aptoEnsinar = normalizeBoolean(
             item.aptoEnsinar ?? item.aptoAEnsinar
           );
-          const imagem = obterImagem(item.fotoPerfil ?? item.imagem);
 
           // Garante a captura exata do ID do usuário vindo da API
           const idReal = String(item.usuarioId ?? item.id ?? item.UsuarioId ?? "");
@@ -205,9 +178,6 @@ export function useNovoProjetoTerceiraEtapa() {
             atuacaoId: String(item.atuacaoId ?? atuacaoInfo.id ?? ""),
             github: item.nomeGithub ?? "",
             nomeGithub: item.nomeGithub ?? "",
-            imagem,
-            fotoPerfil: imagem,
-            avatarUrl: imagem,
             canTeach: aptoEnsinar,
             train: aptoEnsinar ? "Sim" : "Não",
           };

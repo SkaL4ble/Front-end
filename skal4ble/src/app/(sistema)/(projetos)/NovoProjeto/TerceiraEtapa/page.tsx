@@ -35,6 +35,7 @@ export default function TerceiraEtapa() {
     mostrarTelaSonar,
     projetoCriadoSonar,
     handleFinalizarFluxoPosCadastro,
+    modoEdicao,
   } = useNovoProjetoTerceiraEtapa();
 
   if (mostrarTelaSonar) {
@@ -54,7 +55,11 @@ export default function TerceiraEtapa() {
     <>
       {/* Cabeçalho */}
       <header className="header-form">
-        <h1>Cadastro de Projeto — Equipe e Finalização</h1>
+        <h1>
+          {modoEdicao
+            ? "Atualização de Projeto — Equipe e Finalização"
+            : "Cadastro de Projeto — Equipe e Finalização"}
+        </h1>
       </header>
 
       {/* Pesquisa e filtros */}
@@ -291,7 +296,13 @@ export default function TerceiraEtapa() {
           disabled={isSubmitting}
           className="big-button"
         >
-          {isSubmitting ? "Cadastrando..." : "Cadastrar"}
+          {isSubmitting
+            ? modoEdicao
+              ? "Salvando..."
+              : "Cadastrando..."
+            : modoEdicao
+              ? "Salvar alterações"
+              : "Cadastrar"}
         </button>
       </div>
     </>

@@ -26,3 +26,30 @@
   font-weight: 700;
   margin: 0;
 }
+
+.avatarPreview {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.5rem 0.25rem;
+}
+
+.avatarPreviewInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.avatarPreviewNome {
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--preto);
+}
+
+.avatarPreviewHint {
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.9rem;
+  color: rgba(17, 14, 0, 0.7);
+}

@@ -7,7 +7,6 @@ export interface Usuario {
     tipoUsuario: string;
     cargo: string;
     atuacao: string;
-    imagem: string;
     ativo: boolean;
     tipoUsuarioId: string;
     cargoId: number;
@@ -24,7 +23,6 @@ export interface ListarUsuarios {
     tipoUsuario?: string,
     cargo: string,
     atuacao: string,
-    imagem: string,
 }
 
 export interface CriarFuncionario {
@@ -35,6 +33,13 @@ export interface CriarFuncionario {
     dataAdmissao?: string | null;
     cargoId: number;
     atuacaoId: number;
-    imagem?: string | null;
     aptoAEnsinar?: string | null;
+}
+
+export interface AtualizarFuncionario {
+    nomeUsuario: string;
+    emailPessoal: string;
+    dataAdmissao?: string | null;
+    cargoId: number;
+    atuacaoId: number;
 }

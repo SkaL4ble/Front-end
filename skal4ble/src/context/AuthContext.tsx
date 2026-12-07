@@ -77,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         secureLocalStorage.removeItem(NEXT_PUBLIC_TOKEN_KEY);
         setToken(null);
         setUsuario(null);
-        router.replace("/Login"); // ajuste para a sua rota de login
+        router.replace("/login");
     }
 
     return (

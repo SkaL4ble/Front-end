@@ -13,6 +13,7 @@
   flex-direction: row;
   align-items: center;
   gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .campoSelect {
@@ -44,6 +45,235 @@
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
+}
+
+.dropdownProjetos {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.45rem);
+  z-index: 30;
+  min-width: 230px;
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.45rem;
+  border-radius: var(--borda-menor);
+  background-color: var(--roxo-claro3);
+  border: 1px solid var(--roxo-escuro1);
+  box-shadow: var(--sombra);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+}
+
+.projetoOpcao {
+  width: 100%;
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--borda-menor);
+  border: none;
+  background: transparent;
+  color: var(--preto);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.projetoOpcao:hover {
+  background-color: rgba(188, 177, 248, 0.45);
+}
+
+.projetoOpcaoAtiva {
+  background-color: var(--roxo-escuro1);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.projetoOpcaoAtiva:hover {
+  background-color: var(--roxo-escuro1);
+}
+
+.projetoVazio {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--preto);
+  opacity: 0.75;
+}
+
+/* Barra de edição/exclusão direta dentro da to-do */
+.painelEdicao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--borda-menor);
+  background-color: var(--roxo-claro3);
+  border: 1px solid var(--roxo-escuro1);
+  box-shadow: var(--sombra);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+}
+
+.painelTitulo {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--roxo-escuro1);
+  white-space: nowrap;
+}
+
+.camposEdicao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+}
+
+.inputEdicao {
+  min-width: 190px;
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--borda-menor);
+  border: 1px solid var(--roxo-escuro1);
+  background-color: #ffffff;
+  color: var(--preto);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.9rem;
+}
+
+.textareaEdicao {
+  flex-basis: 100%;
+  min-height: 2.6rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--borda-menor);
+  border: 1px solid var(--roxo-escuro1);
+  background-color: #ffffff;
+  color: var(--preto);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
+.selectEdicao {
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--borda-menor);
+  border: 1px solid var(--roxo-escuro1);
+  background-color: #ffffff;
+  color: var(--preto);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.acoesEdicao {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btnDelete {
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--borda-menor);
+  border: 1px solid #b91c1c;
+  background-color: rgba(220, 38, 38, 0.14);
+  color: #991b1b;
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btnDelete:hover {
+  background-color: rgba(220, 38, 38, 0.25);
+}
+
+.btnDeleteConfirmar {
+  background-color: #dc2626;
+  border-color: #991b1b;
+  color: #ffffff;
+}
+
+.cardWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cardPrazoBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.22rem 0.5rem;
+  border-radius: var(--borda-menor);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.prazoAtrasado {
+  background-color: rgba(220, 38, 38, 0.18);
+  color: #991b1b;
+  border: 1px solid rgba(185, 28, 28, 0.4);
+}
+
+.prazoHoje {
+  background-color: rgba(217, 119, 6, 0.22);
+  color: #92400e;
+  border: 1px solid rgba(180, 83, 9, 0.4);
+}
+
+.prazoEmBreve {
+  background-color: rgba(124, 58, 237, 0.16);
+  color: var(--roxo-escuro1);
+  border: 1px solid rgba(90, 65, 160, 0.35);
+}
+
+.prazoNoPrazo {
+  background-color: rgba(22, 163, 74, 0.15);
+  color: #166534;
+  border: 1px solid rgba(21, 128, 61, 0.3);
+}
+
+.cardAcoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.btnMiniAcao {
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--borda-menor);
+  border: 1px solid var(--roxo-escuro1);
+  background-color: rgba(188, 177, 248, 0.3);
+  color: var(--preto);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btnMiniAcao:hover {
+  background-color: var(--roxo-escuro1);
+  color: #ffffff;
+}
+
+.btnMiniDelete {
+  border-color: #b91c1c;
+  background-color: rgba(220, 38, 38, 0.12);
+  color: #991b1b;
+}
+
+.btnMiniDelete:hover {
+  background-color: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
 }
 
 .board {
@@ -102,4 +332,16 @@
   justify-content: center;
   width: 100%;
   margin-top: auto;        /* botão sempre no fim da coluna */
+}
+
+.avisoTela {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.9rem;
+  background-color: var(--amarelo2);
+  color: var(--preto);
+  border: 1.5px solid var(--roxo-claro1);
+  border-radius: var(--borda-menor);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
 }

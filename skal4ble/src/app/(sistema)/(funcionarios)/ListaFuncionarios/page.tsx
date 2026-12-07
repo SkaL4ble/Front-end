@@ -17,7 +17,6 @@ import { UsuarioService } from '@/src/services/api/UsuarioService';
 import { cargoService } from "@/src/services/api/cargoService";
 import { atuacaoService } from "@/src/services/api/atuacaoService";
 
-
 // Extensão dos dados utilizados na listagem
 type UsuarioItem = Usuario & {
     id?: string;
@@ -25,7 +24,6 @@ type UsuarioItem = Usuario & {
     github?: string;
     role?: string;
     affinity?: string;
-    avatarUrl?: string;
     canTeach?: boolean;
 };
 
@@ -138,11 +136,6 @@ export default function ListagemFuncionarios() {
                             role: nomeCargo,
 
                             affinity: nomeAtuacao,
-
-                            avatarUrl:
-                                item.fotoPerfil ??
-                                item.imagem ??
-                                "/avatars/kayo.png",
 
                             canTeach: aptoEnsinar,
                         };

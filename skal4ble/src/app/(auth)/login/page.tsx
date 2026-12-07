@@ -21,7 +21,7 @@ function IconeGitHub({ tamanho = 20 }: { tamanho?: number }) {
   );
 }
 
-export default function LoginPage() {
+export default function loginPage() {
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [carregandoGitHub, setCarregandoGitHub] = useState(false);
   const [email, setEmail] = useState('');
@@ -84,10 +84,10 @@ export default function LoginPage() {
                 <Mail className={estilos.iconeEsquerda} size={18} />
                 <input
                   type="email"
-                  placeholder="email@email.com"
-                  className={`input-pill ${estilos.inputComIcone}`}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  placeholder="email@email.com"
+                  className={`input-pill ${estilos.inputComIcone}`}
                   required
                 />
               </div>

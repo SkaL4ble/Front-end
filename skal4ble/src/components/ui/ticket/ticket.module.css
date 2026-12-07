@@ -169,7 +169,22 @@
   padding-left: 0;
 }
 
-/* Rodapé: Foto do Funcionário + Voltar */
+/* Pedido de transferência pendente */
+.linhaTransferencia {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--borda-menor);
+  background-color: rgba(242, 56, 31, 0.12);
+  color: var(--vermelho);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Rodapé: Foto do Funcionário + Ações */
 .rodape {
   display: flex;
   align-items: center;
@@ -199,19 +214,6 @@
   color: var(--roxo-escuro1);
   overflow: hidden;
   flex-shrink: 0;
-}
-
-.fotoAvatar {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.avatarIniciais {
-  font-family: var(--font-chakra-petch), system-ui, sans-serif;
-  font-size: 0.9rem;
-  font-weight: 700;
-  line-height: 1;
 }
 
 .nomeFuncionario {
@@ -245,4 +247,36 @@
 
 .ticket .botaoSecundario:hover {
   background-color: var(--roxo-claro2);
+}
+
+.ticket .botaoAprovar,
+.ticket .botaoRecusar {
+  padding: 0.3rem 0.55rem;
+  border-radius: var(--borda-menor);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ticket .botaoAprovar {
+  border: 1px solid #15803d;
+  background-color: rgba(22, 163, 74, 0.14);
+  color: #166534;
+}
+
+.ticket .botaoAprovar:hover {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+.ticket .botaoRecusar {
+  border: 1px solid #b91c1c;
+  background-color: rgba(220, 38, 38, 0.12);
+  color: #991b1b;
+}
+
+.ticket .botaoRecusar:hover {
+  background-color: #dc2626;
+  color: #ffffff;
 }

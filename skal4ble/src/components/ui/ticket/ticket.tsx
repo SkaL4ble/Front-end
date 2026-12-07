@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
-import { ArrowLeft, Calendar, Flag, Tag, User } from 'lucide-react';
+import React from 'react';
+import { ArrowLeft, ArrowRightLeft, Calendar, Flag, Tag, User } from 'lucide-react';
 import estilos from './ticket.module.css';
+import { InitialsAvatar } from '@/src/components/ui/avatar/InitialsAvatar';
 
 export type StatusTicket = 'Pendentes' | 'Em Andamento' | 'Concluídos' | 'Transferência';
 export type PrioridadeTicket = 'Alta' | 'Média' | 'Baixa';
@@ -16,24 +17,17 @@ export interface TicketProps {
   categoria?: string;
   prazo?: string;
   responsavel?: string;
-  fotoResponsavel?: string;
+  transferenciaParaNome?: string;
+  transferenciaMotivo?: string;
   aoIniciarArrasto?: (e: React.DragEvent<HTMLElement>) => void;
   aoVoltar?: () => void;
   aoMudarPrioridade?: () => void;
+  podeTransferir?: boolean;
+  aoTransferir?: () => void;
+  podeDecidirTransferencia?: boolean;
+  aoAprovarTransferencia?: () => void;
+  aoRecusarTransferencia?: () => void;
 }
-
-/* ===================== */
-/*   Helpers: iniciais   */
-/* ===================== */
-
-// "Mariana Silva" -> "MS"
-const obterIniciais = (nome: string) => {
-  const partes = nome.trim().split(/\s+/).filter(Boolean);
-  if (partes.length === 0) return '?';
-  const primeira = partes[0][0];
-  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : '';
-  return (primeira + ultima).toUpperCase();
-};
 
 /* ================== */
 /*   Helpers: prazo   */
@@ -123,15 +117,17 @@ export default function Ticket({
   categoria,
   prazo,
   responsavel,
-  fotoResponsavel,
+  transferenciaParaNome,
+  transferenciaMotivo,
   aoIniciarArrasto,
   aoVoltar,
   aoMudarPrioridade,
+  podeTransferir,
+  aoTransferir,
+  podeDecidirTransferencia,
+  aoAprovarTransferencia,
+  aoRecusarTransferencia,
 }: TicketProps) {
-  // Se a imagem não carregar (URL quebrada), cai para as iniciais
-  const [fotoQuebrada, setFotoQuebrada] = useState(false);
-  const mostrarFoto = Boolean(fotoResponsavel) && !fotoQuebrada;
-
   const classeBordaStatus =
     status === 'Pendentes'
       ? estilos.bordaPendente
@@ -192,18 +188,21 @@ export default function Ticket({
         </div>
       )}
 
+      {status === 'Transferência' && (transferenciaParaNome || transferenciaMotivo) && (
+        <div className={estilos.linhaTransferencia} title={transferenciaMotivo ?? undefined}>
+          <ArrowRightLeft size={14} />
+          <span>
+            {transferenciaParaNome ? `Para ${transferenciaParaNome}` : 'Transferência pendente'}
+            {transferenciaMotivo ? ` · ${transferenciaMotivo}` : ''}
+          </span>
+        </div>
+      )}
+
       <div className={estilos.rodape}>
         <div className={estilos.infoFuncionario}>
           <div className={estilos.avatarContainer}>
-            {mostrarFoto ? (
-              <img
-                src={fotoResponsavel}
-                alt={responsavel || 'Funcionário'}
-                className={estilos.fotoAvatar}
-                onError={() => setFotoQuebrada(true)}
-              />
-            ) : responsavel ? (
-              <span className={estilos.avatarIniciais}>{obterIniciais(responsavel)}</span>
+            {responsavel ? (
+              <InitialsAvatar nome={responsavel} seed={responsavel} tamanho={36} />
             ) : (
               <User size={22} />
             )}
@@ -213,9 +212,41 @@ export default function Ticket({
           </span>
         </div>
 
-        {/* Voltar etapa: iniciar, concluir e transferir agora são feitos por drag and drop */}
-        {status !== 'Pendentes' && aoVoltar && (
-          <div className={estilos.acoes}>
+        <div className={estilos.acoes}>
+          {podeDecidirTransferencia && aoAprovarTransferencia && aoRecusarTransferencia && (
+            <>
+              <button
+                type="button"
+                className={estilos.botaoAprovar}
+                onClick={aoAprovarTransferencia}
+                title="Aceitar transferência"
+              >
+                Aceitar
+              </button>
+              <button
+                type="button"
+                className={estilos.botaoRecusar}
+                onClick={aoRecusarTransferencia}
+                title="Recusar transferência"
+              >
+                Recusar
+              </button>
+            </>
+          )}
+
+          {podeTransferir && aoTransferir && (
+            <button
+              type="button"
+              className={estilos.botaoSecundario}
+              onClick={aoTransferir}
+              title="Pedir transferência"
+            >
+              <ArrowRightLeft size={20} />
+            </button>
+          )}
+
+          {/* Voltar etapa: iniciar e concluir são feitos por drag and drop */}
+          {status !== 'Pendentes' && aoVoltar && (
             <button
               type="button"
               className={estilos.botaoSecundario}
@@ -224,8 +255,8 @@ export default function Ticket({
             >
               <ArrowLeft size={22} />
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </article>
   );

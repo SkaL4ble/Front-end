@@ -75,10 +75,13 @@ export const projetoService = {
       return response.data;
     } catch (error: any) {
       console.error("ERRO DETALHADO DA API:", error.response?.data);
+
+      const mensagem = error?.response?.data;
+
       throw new Error(
-        error.response?.data?.message ||
-          JSON.stringify(error.response?.data?.errors) ||
-          "Erro ao obter projeto."
+        typeof mensagem === "string" && mensagem
+          ? mensagem
+          : "Erro ao obter projeto."
       );
     }
   },

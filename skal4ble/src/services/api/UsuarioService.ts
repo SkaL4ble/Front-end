@@ -1,4 +1,8 @@
-import { Usuario, CriarFuncionario } from "../../@types/usuario";
+import {
+    Usuario,
+    CriarFuncionario,
+    AtualizarFuncionario,
+} from "../../@types/usuario";
 import { api } from "./api";
 
 export interface FiltroListarUsuarios {
@@ -18,6 +22,23 @@ export const UsuarioService = {
 
     async CadastrarUsuario(dados: CriarFuncionario): Promise<void> {
         await api.post<void>("Usuario", dados);
+    },
+
+    async AtualizarUsuario(
+        id: string,
+        dados: AtualizarFuncionario
+    ): Promise<void> {
+        try {
+            await api.put<void>(`Usuario/${encodeURIComponent(id)}`, dados);
+        } catch (error: any) {
+            const mensagem = error?.response?.data;
+
+            throw new Error(
+                typeof mensagem === "string" && mensagem
+                    ? mensagem
+                    : "Não foi possível atualizar o funcionário."
+            );
+        }
     },
 
     async ObterUsuarioPorId(id: string): Promise<Usuario> {

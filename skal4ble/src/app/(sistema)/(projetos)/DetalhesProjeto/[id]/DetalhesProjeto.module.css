@@ -69,6 +69,32 @@
   background-color: var(--preto);
 }
 
+.editBtn {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 1.65rem;
+  background-color: var(--roxo-escuro1);
+  color: var(--branco);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--borda-menor);
+  box-shadow: var(--sombra);
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.editBtn:hover {
+  background-color: var(--roxo-escuro2);
+}
+
+.editBtn:active {
+  background-color: var(--preto);
+}
+
 /* ~65% Informações Gerais | ~35% Ferramentas no Projeto */
 .detalhesGrid {
   display: grid;

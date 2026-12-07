@@ -163,15 +163,17 @@ export function usePrimeiraEtapa() {
 
   const toggleTech = (tech: Tecnologia) => {
     setSelectedTechs((prev) =>
-      prev.includes(tech)
-        ? prev.filter((t) => t !== tech)
+      prev.some((t) => t.tecnologiaId === tech.tecnologiaId)
+        ? prev.filter((t) => t.tecnologiaId !== tech.tecnologiaId)
         : [...prev, tech]
     );
   };
 
   const removeTech = (tech: Tecnologia, event: React.MouseEvent) => {
     event.stopPropagation();
-    setSelectedTechs((prev) => prev.filter((t) => t !== tech));
+    setSelectedTechs((prev) =>
+      prev.filter((t) => t.tecnologiaId !== tech.tecnologiaId)
+    );
   };
 
   const limparTechs = () => {
@@ -183,7 +185,7 @@ export function usePrimeiraEtapa() {
   );
 
   const selectedTechObjects = listaTecnologias.filter((tech) =>
-    selectedTechs.includes(tech) ? tech : null
+    selectedTechs.some((t) => t.tecnologiaId === tech.tecnologiaId)
   );
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {

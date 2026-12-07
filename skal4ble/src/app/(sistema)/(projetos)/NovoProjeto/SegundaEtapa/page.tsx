@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useSearchParams } from "next/navigation";
 import {
   FileText,
   Link2,
@@ -20,6 +21,9 @@ export default function Etapa2EscopoDetalhes({
   onVoltar,
   onAvancar,
 }: Etapa2EscopoDetalhesProps) {
+  const searchParams = useSearchParams();
+  const modoEdicao = Boolean(searchParams.get("id"));
+
   const {
     descricao,
     documentacoes,
@@ -36,7 +40,11 @@ export default function Etapa2EscopoDetalhes({
   return (
     <>
       <header className={`header-form ${styles.formWrapperHeader}`}>
-        <h1>Novo Projeto - 2° Etapa</h1>
+        <h1>
+          {modoEdicao
+            ? "Atualizar Projeto - 2° Etapa"
+            : "Novo Projeto - 2° Etapa"}
+        </h1>
       </header>
 
       <form
