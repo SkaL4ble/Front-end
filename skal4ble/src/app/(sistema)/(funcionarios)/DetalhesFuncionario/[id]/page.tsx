@@ -121,7 +121,7 @@ function usuarioParaInfo(
   return {
     perfil: {
       nome: usuario.nomeUsuario ?? "",
-      emailGithub: usuario.emailsGit?.join(", ") ?? "",
+      emailGithub: usuario.emailGitPrincipal ?? "",
       nomeGithub: "",
       email: usuario.emailPessoal ?? "",
     },

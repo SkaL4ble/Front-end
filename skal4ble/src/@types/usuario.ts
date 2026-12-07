@@ -1,8 +1,9 @@
 export interface Usuario {
     usuarioId: string;
     nomeUsuario: string;
+    nomeGit: string;
     emailPessoal: string;
-    emailsGit: string[];
+    emailGitPrincipal: string;
     dataAdmissao: string;
     tipoUsuario: string;
     cargo: string;

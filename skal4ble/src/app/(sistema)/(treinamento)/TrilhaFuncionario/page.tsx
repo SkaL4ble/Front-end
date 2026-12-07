@@ -559,10 +559,9 @@ export default function TrilhaFuncionarioPage() {
                 className={styles.modalCloseBtn}
                 aria-label='Fechar modal'
               >
-                ×
+                x
               </button>
             </div>
-
             <div className={styles.modalBody}>
               <div className={styles.modalSection}>
                 <h3 className={styles.modalSubtitle}>Progresso por Tipo de Ticket</h3>

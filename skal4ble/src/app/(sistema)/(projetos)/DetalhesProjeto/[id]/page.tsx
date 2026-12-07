@@ -255,7 +255,7 @@ export default function DetalhesProjetoPage() {
 
       <div className={`projetos-controls ${styles.controlsRow}`}>
         <Link
-          href={`/projetos/${projeto.projetoId}/todo-list`}
+          href={`/to-do/projetoId=${encodeURIComponent(projeto.projetoId)}`}
           className={styles.todoBtn}
         >
           <ListChecks size={22} strokeWidth={2.2} />
