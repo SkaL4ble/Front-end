@@ -110,19 +110,6 @@ export function ListaP({
                       alt=""
                     />
                   </Link>
-
-                  {/* Documentação do projeto */}
-                  <Link
-                    href={`/projetos/documentacao/${project.projetoId}`}
-                    className={styles.actionIconBtn}
-                    title="Documentação do projeto"
-                    aria-label="Documentação do projeto"
-                  >
-                    <img
-                      src="/icon/IDocumentacao.svg"
-                      alt=""
-                    />
-                  </Link>
                 </div>
               </div>
             );

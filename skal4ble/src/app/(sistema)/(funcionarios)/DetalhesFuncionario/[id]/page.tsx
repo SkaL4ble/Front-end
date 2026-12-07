@@ -500,16 +500,6 @@ export default function DetalhesFuncionariosPage() {
     PERIODOS.find((p) => p.value === periodoSelecionado)?.label ??
     "Últimos 30 dias";
 
-  const resumoAptidao = {
-    destaque: infoGeral.especialidade
-      ? `Atuação em ${infoGeral.especialidade}`
-      : "Resumo de aptidão em consolidação",
-    pontosFortes: metricasDesempenho.map(
-      (m) => `${m.nome}: ${m.valor}%`
-    ),
-    observacao: "Indicadores consolidados no período selecionado",
-  };
-
   const camposPerfil = [
     {
       id: "email-github",
@@ -549,12 +539,6 @@ export default function DetalhesFuncionariosPage() {
       rotulo: "Tempo de Empresa",
       valor: infoGeral.tempoEmpresa,
       icone: Calendar,
-    },
-    {
-      id: "aptidao",
-      rotulo: "Aptidão",
-      valor: infoGeral.aptidao,
-      icone: Code2,
     },
   ];
 
@@ -684,7 +668,7 @@ export default function DetalhesFuncionariosPage() {
         <button
           type="button"
           className={estilos.botaoAcaoPrincipal}
-          onClick={() => {}}
+          onClick={() => { window.location.href = `/TrilhaFuncionario?usuarioId=${usuario.usuarioId}`; }}
         >
           <Route size={20} strokeWidth={2.2} aria-hidden="true" />
           <span>Trilha de Aptidão</span>
@@ -898,20 +882,6 @@ export default function DetalhesFuncionariosPage() {
                       />
                     </div>
                   </div>
-
-                  <div className={estilos.infoBlock}>
-                    <span className={estilos.itemLabel}>Aptidão</span>
-                    <div className={estilos.infoItem}>
-                      <Code2
-                        className={estilos.infoIcon}
-                        size={20}
-                        strokeWidth={2.2}
-                      />
-                      <span className={estilos.valorCampo}>
-                        {infoGeral.aptidao || ""}
-                      </span>
-                    </div>
-                  </div>
                 </>
               ) : (
                 <>
@@ -1110,32 +1080,6 @@ export default function DetalhesFuncionariosPage() {
               </>
             )}
           </div>
-
-          <section
-            className={`${estilos.card} ${estilos.cardResumoAptidao}`}
-          >
-            <h2 className={estilos.subtituloCard}>
-              Resumo de Aptidão
-            </h2>
-
-            <div
-              className={`${estilos.areaInterna} ${estilos.resumoAptidaoBox}`}
-            >
-              <p className={estilos.resumoDestaque}>
-                {resumoAptidao.destaque}
-              </p>
-
-              <ul className={estilos.listaAptidao}>
-                {resumoAptidao.pontosFortes.map((ponto) => (
-                  <li key={ponto}>{ponto}</li>
-                ))}
-              </ul>
-
-              <p className={estilos.resumoRodape}>
-                {resumoAptidao.observacao} ({periodoAtualLabel})
-              </p>
-            </div>
-          </section>
         </section>
       </div>
 

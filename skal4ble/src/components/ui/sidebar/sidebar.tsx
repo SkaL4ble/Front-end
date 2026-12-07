@@ -35,7 +35,6 @@ const navItems: NavItem[] = [
     ],
   },
   { label: "To-Do List", href: "/to-do", iconSrc: "/icon/IToDoList.svg" },
-  { label: "Treinamento", href: "/treinamento", iconSrc: "/icon/ITreino.svg" },
   { label: "Configurações", href: "/configuracoes", iconSrc: "/icon/IConfiguracoes.svg" },
 ];
 
