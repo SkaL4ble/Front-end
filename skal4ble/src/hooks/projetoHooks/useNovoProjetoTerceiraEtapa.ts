@@ -377,6 +377,10 @@ export function useNovoProjetoTerceiraEtapa() {
       const respostaCadastro: any =
         await projetoService.cadastrarProjeto(draftAtualizado);
 
+      // Cadastro concluído: limpa os dados para o próximo projeto novo.
+      // O rascunho local draftAtualizado continua disponível para o fluxo do SonarQube.
+      limparDraftNovoProjeto();
+
       const dataObj = respostaCadastro?.data ?? respostaCadastro ?? {};
       let projetoIdCriado =
         dataObj?.projetoId ?? dataObj?.ProjetoId ?? dataObj?.id ?? dataObj?.Id;

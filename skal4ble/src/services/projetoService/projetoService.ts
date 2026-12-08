@@ -1,6 +1,6 @@
 import { DraftNovoProjeto } from "@/src/@types/projetoTypes/novo-projeto-draft";
 import { api } from "../api/api";
-import { Projeto } from "@/src/@types/projetoTypes/projeto";
+import { Projeto, ProjetoListagem } from "@/src/@types/projetoTypes/projeto";
 
 function montarFormData(dados: DraftNovoProjeto): FormData {
   const formData = new FormData();
@@ -28,16 +28,8 @@ function montarFormData(dados: DraftNovoProjeto): FormData {
 }
 
 export const projetoService = {
-  async ListarProjetos(): Promise<Projeto[]> {
-    const response = await api.get<Projeto[]>("Projeto");
-    return response.data;
-  },
-
-  async buscarPorId(id: string): Promise<Projeto> {
-    const response = await api.get<Projeto>(
-      `Projeto/${encodeURIComponent(id)}`
-    );
-
+  async ListarProjetos(): Promise<ProjetoListagem[]> {
+    const response = await api.get<ProjetoListagem[]>("Projeto");
     return response.data;
   },
 
@@ -72,6 +64,7 @@ export const projetoService = {
   async obterProjetoPorId(projetoId: string): Promise<Projeto> {
     try {
       const response = await api.get<Projeto>(`Projeto/${projetoId}`);
+      console.log(response.data)
       return response.data;
     } catch (error: any) {
       console.error("ERRO DETALHADO DA API:", error.response?.data);

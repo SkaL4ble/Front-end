@@ -118,9 +118,9 @@ export function useCadastroFuncionarios() {
         const nomeUsuario = String(formData.get("nome") ?? "").trim();
         const emailPessoal = String(formData.get("emailPessoal") ?? "").trim();
         const nomeGit = String(formData.get("githubUser") ?? "").trim();
-        const emailsGit = String(formData.get("githubEmail") ?? "").trim();
+        const emailGit = String(formData.get("githubEmail") ?? "").trim();
 
-        if (!nomeUsuario || !emailPessoal || !nomeGit || !emailsGit) {
+        if (!nomeUsuario || !emailPessoal || !nomeGit || !emailGit) {
           alert("Preencha todos os campos obrigatórios.");
           return;
         }
@@ -129,11 +129,10 @@ export function useCadastroFuncionarios() {
           nomeUsuario,
           emailPessoal,
           nomeGit,
-          emailsGit,
+          emailGit,
           dataAdmissao: `${dataAdmissaoForm}T00:00:00`,
           cargoId,
-          atuacaoId,
-          aptoAEnsinar,
+          atuacaoId
         };
 
         await UsuarioService.CadastrarUsuario(dados);

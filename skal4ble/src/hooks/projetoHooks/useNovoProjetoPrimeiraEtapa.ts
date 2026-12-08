@@ -75,7 +75,7 @@ export function usePrimeiraEtapa() {
         setListaTecnologias(responseTecnologias);
 
         if (modoEdicao && projetoId) {
-          const projeto = await projetoService.buscarPorId(projetoId);
+          const projeto = await projetoService.obterProjetoPorId(projetoId);
 
           salvarDraftNovoProjeto({
             etapaAtual: 1,

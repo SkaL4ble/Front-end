@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import styles from './to-do.module.css';
+import styles from '../../app/(sistema)/to-do/[[...id]]/to-do.module.css';
 import type { PrioridadeTicket, StatusTicket } from '@/src/components/ui/ticket/ticket';
 import { ArrowLeftRight, CircleCheck, ClipboardList, LoaderCircle } from 'lucide-react';
 import { obterUsuarioIdLogado, usuarioEhTechLead } from '@/src/utils/auth';
@@ -12,7 +12,7 @@ import { ticketService } from '@/src/services/ticketsService/ticketService';
 import { projetoService } from '@/src/services/projetoService/projetoService';
 import { tipoTicketService } from '@/src/services/ticketsService/tipoTicketService';
 import { UsuarioService } from '@/src/services/usuarioService/UsuarioService';
-import { Projeto } from '@/src/@types/projetoTypes/projeto';
+import { Projeto, ProjetoListagem } from '@/src/@types/projetoTypes/projeto';
 
 export type SituacaoPrazo =
   | 'sem-prazo'
@@ -22,9 +22,10 @@ export type SituacaoPrazo =
   | 'no-prazo'
   | 'entregue-atrasado';
 
-export type FiltroVisual = 'ativos' | 'atrasados';
+export type FiltroVisual = '' | 'atrasados' | 'ativos';
 
 const OPCOES_FILTRO: { value: FiltroVisual; label: string }[] = [
+  {value: '', label: 'Todos'},
   { value: 'ativos', label: 'Ativos' },
   { value: 'atrasados', label: 'Atrasados' },
 ];
@@ -95,23 +96,23 @@ const MS_POR_DIA = 1000 * 60 * 60 * 24;
 
 const normalizarId = (valor?: string | null): string => (valor ?? '').trim().toLowerCase();
 
-const obterIdProjeto = (projeto: Projeto): string => {
+const obterIdProjeto = (projeto: ProjetoListagem): string => {
   const bruto = (projeto as any).projetoId ?? (projeto as any).id ?? '';
   return String(bruto);
 };
 
-const obterNomeProjeto = (projeto: Projeto): string => {
+const obterNomeProjeto = (projeto: ProjetoListagem): string => {
   return String((projeto as any).nomeProjeto ?? (projeto as any).nome ?? 'Projeto sem nome');
 };
 
 // O back serializa "usuariosId"; versões antigas usavam "usuariosIds"
-const obterUsuariosProjetoIds = (projeto: Projeto): unknown[] => {
+const obterUsuariosProjetoIds = (projeto: ProjetoListagem): unknown[] => {
   const brutos = (projeto as any).usuariosId ?? (projeto as any).usuariosIds;
   return Array.isArray(brutos) ? brutos : [];
 };
 
 // O usuário participa do projeto se for o autor ou estiver em usuariosId
-const usuarioPertenceAoProjeto = (projeto: Projeto, usuarioLogadoId?: string | null): boolean => {
+const usuarioPertenceAoProjeto = (projeto: ProjetoListagem, usuarioLogadoId?: string | null): boolean => {
   const idAlvo = normalizarId(usuarioLogadoId);
   if (!idAlvo) return true;
 
@@ -275,13 +276,13 @@ const classePrazo = (situacao: SituacaoPrazo): string => {
 
 export function useToDo() {
 
-  const [filtro, setFiltro] = useState<FiltroVisual>('ativos');
+  const [filtro, setFiltro] = useState<FiltroVisual>('');
   const [ticketArrastadoId, setTicketArrastadoId] = useState<string | null>(null);
   const [colunaEmFoco, setColunaEmFoco] = useState<StatusTicket | null>(null);
   const [tickets, setTickets] = useState<ItemTicket[]>([]);
   const [ticketsApi, setTicketsApi] = useState<Record<string, TicketResponse>>({});
 
-  const [projetos, setProjetos] = useState<Projeto[]>([]);
+  const [projetos, setProjetos] = useState<ProjetoListagem[]>([]);
   const [projetoAtualId, setProjetoAtualId] = useState<string | null>(null);
   const [carregandoTela, setCarregandoTela] = useState(true);
 
@@ -464,7 +465,7 @@ export function useToDo() {
       const usuarioLogadoId = obterUsuarioIdLogado();
       const ehTechLead = usuarioEhTechLead();
 
-      let listaProjetos: Projeto[] = [];
+      let listaProjetos: ProjetoListagem[] = [];
       let falhouProjetos = false;
 
       try {

@@ -30,11 +30,10 @@ export interface CriarFuncionario {
     nomeUsuario: string;
     emailPessoal: string;
     nomeGit: string;
-    emailsGit: string;
+    emailGit: string;
     dataAdmissao?: string | null;
     cargoId: number;
     atuacaoId: number;
-    aptoAEnsinar?: string | null;
 }
 
 export interface AtualizarFuncionario {
