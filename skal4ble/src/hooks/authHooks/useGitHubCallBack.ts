@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/src/context/AuthContext';
 
@@ -7,15 +8,23 @@ export function useGitHubCallback() {
   const { loginGitHub } = useAuth();
   const [erro, setErro] = useState<string | null>(null);
 
+  const requisicaoIniciada = useRef(false);
+
   useEffect(() => {
+    if (requisicaoIniciada.current) return;
+
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
     const oauthError = params.get('error');
 
     if (oauthError || !code) {
-      setErro('O login com GitHub foi cancelado ou não retornou um código válido.');
+      setErro(
+        'O login com GitHub foi cancelado ou não retornou um código válido.'
+      );
       return;
     }
+
+    requisicaoIniciada.current = true;
 
     loginGitHub(code)
       .then(() => router.replace('/ListaProjetos'))

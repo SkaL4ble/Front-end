@@ -197,6 +197,61 @@ export function useNovoProjetoTerceiraEtapa() {
     fetchMembers();
   }, []);
 
+  function extrairMensagemErroApi(error: any, fallback: string): string {
+    // Caso o service tenha lançado uma string diretamente
+    if (typeof error === "string" && error.trim()) {
+      return error;
+    }
+
+    const data = error?.response?.data ?? error?.data;
+
+    if (data) {
+      // 1. API retornou texto puro (ex: BadRequest("Projeto já existe"))
+      if (typeof data === "string" && data.trim()) {
+        return data;
+      }
+
+      // 2. API retornou array de erros
+      if (Array.isArray(data?.errors)) {
+        const mensagens = data.errors
+          .map((err: any) =>
+            typeof err === "string" ? err : err?.message ?? err?.mensagem ?? ""
+          )
+          .filter(Boolean);
+        if (mensagens.length > 0) return mensagens.join(" • ");
+      }
+
+      // 3. API retornou ValidationProblemDetails do ASP.NET ({ errors: { Campo: ["Erro"] } })
+      if (data?.errors && typeof data.errors === "object") {
+        const mensagens = Object.values(data.errors).flat().filter(Boolean);
+        if (mensagens.length > 0) return mensagens.join(" • ");
+      }
+
+      // 4. API retornou objeto JSON com campo de mensagem
+      const mensagemDireta =
+        data.message ??
+        data.mensagem ??
+        data.error ??
+        data.erro ??
+        data.detail ??
+        data.title;
+
+      if (typeof mensagemDireta === "string" && mensagemDireta.trim()) {
+        return mensagemDireta;
+      }
+    }
+
+    // 5. Fallback para error.message (ignorando o texto genérico de status do Axios)
+    if (
+      error?.message &&
+      !error.message.startsWith("Request failed with status code")
+    ) {
+      return error.message;
+    }
+
+    return fallback;
+  }
+
   // Busca cargos e atuações para os filtros
   useEffect(() => {
     async function fetchFilters() {
@@ -377,6 +432,10 @@ export function useNovoProjetoTerceiraEtapa() {
       const respostaCadastro: any =
         await projetoService.cadastrarProjeto(draftAtualizado);
 
+      // Cadastro concluído: limpa os dados para o próximo projeto novo.
+      // O rascunho local draftAtualizado continua disponível para o fluxo do SonarQube.
+      limparDraftNovoProjeto();
+
       const dataObj = respostaCadastro?.data ?? respostaCadastro ?? {};
       let projetoIdCriado =
         dataObj?.projetoId ?? dataObj?.ProjetoId ?? dataObj?.id ?? dataObj?.Id;
@@ -449,8 +508,16 @@ export function useNovoProjetoTerceiraEtapa() {
               encontrado?.urlSonarQube ??
               encontrado?.UrlSonarQube;
           }
-        } catch {
-          // Segue para a tela do Sonar mesmo se a listagem falhar
+        } catch (error: any) {
+          console.error("Erro ao cadastrar projeto:", error?.response?.data ?? error);
+          setSubmitError(
+            extrairMensagemErroApi(
+              error,
+              "Não foi possível concluir o cadastro. Verifique os dados ou tente novamente."
+            )
+          );
+        } finally {
+          setIsSubmitting(false);
         }
       }
 

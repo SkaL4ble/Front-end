@@ -3,7 +3,7 @@
 import { createPortal } from "react-dom";
 import {
   Activity, Briefcase, Bug, Calendar, Check, ChevronDown, Code2, HelpCircle,
-  Layers, Mail, Pencil, Route, ShieldAlert, User, X,
+  Info, Layers, Mail, Pencil, Route, ShieldAlert, User, X,
 } from "lucide-react";
 import estilos from "./detalhes-funcionarios.module.css";
 import { InitialsAvatar } from "@/src/components/ui/avatar/InitialsAvatar";
@@ -20,10 +20,14 @@ export default function DetalhesFuncionariosPage() {
     modalIssuesAberto, setModalIssuesAberto, issuesSonar, carregandoIssues,
     erroIssues, resumoIssues,
     isAjudaMetricasOpen, setIsAjudaMetricasOpen, isEditarOpen, setIsEditarOpen,
+    modalInfoAberto, setModalInfoAberto, isJsonInfoOpen, setIsJsonInfoOpen,
+    secoesInfoMetrica, jsonMetrica, avisoInfoPeriodo,
     isPeriodoOpen, setIsPeriodoOpen,
     ajudaMetricasRef, editarRef, periodoRef,
     periodoSelecionado, setPeriodoSelecionado, periodoTemDados,
+    metricas,
     carregandoMetricas, metricasDesempenho, periodoMetricas,
+    periodoAtualLabel,
     activeEditarCount,
     camposPerfil, camposGerais,
     handleAtivarEdicao, handleSalvarEdicao, handleCancelarEdicao,
@@ -482,6 +486,17 @@ export default function DetalhesFuncionariosPage() {
                 )}
               </div>
 
+              <button
+                type="button"
+                className={estilos.botaoInfoMetrica}
+                onClick={() => setModalInfoAberto(true)}
+                aria-haspopup="dialog"
+                aria-label="Ver todas as informações da métrica"
+                title="Ver todas as informações da métrica (Swagger)"
+              >
+                <Info size={18} strokeWidth={2.4} aria-hidden="true" />
+              </button>
+
               <div
                 ref={ajudaMetricasRef}
                 className={estilos.ajudaMetricasWrapper}
@@ -716,6 +731,200 @@ export default function DetalhesFuncionariosPage() {
                 <button
                   type="button"
                   onClick={() => setModalIssuesAberto(false)}
+                  className={estilos.modalOkBtn}
+                >
+                  Fechar
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {modalInfoAberto &&
+        createPortal(
+          <div
+            className={estilos.modalBackdrop}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-info-metrica-titulo"
+            onClick={() => setModalInfoAberto(false)}
+          >
+            <div
+              className={`${estilos.modalCard} ${estilos.modalCardInfo}`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className={estilos.modalHeader}>
+                <div className={estilos.modalTitleGroup}>
+                  <Info
+                    size={22}
+                    strokeWidth={2.2}
+                    className={estilos.sectionIcon}
+                  />
+
+                  <div className={estilos.modalTitulos}>
+                    <h2 id="modal-info-metrica-titulo">
+                      Informações completas da métrica
+                    </h2>
+
+                    <span className={estilos.modalSubtitulo}>
+                      {nomeExibicao} • {periodoAtualLabel}
+                      {periodoMetricas ? ` • ${periodoMetricas}` : ""}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  aria-label="Fechar modal de informações da métrica"
+                  onClick={() => setModalInfoAberto(false)}
+                  className={estilos.modalCloseBtn}
+                >
+                  <X size={20} strokeWidth={2.2} />
+                </button>
+              </div>
+
+              <div className={`${estilos.modalBody} ${estilos.modalBodyInfo}`}>
+                {!metricas ? (
+                  <div className={estilos.sonarPlaceholderBanner}>
+                    <ShieldAlert
+                      size={22}
+                      strokeWidth={2.2}
+                      className={estilos.infoIcon}
+                    />
+                    <span>
+                      Nenhuma métrica disponível para {nomeExibicao} neste
+                      período.
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    {avisoInfoPeriodo && (
+                      <div className={estilos.infoAviso}>
+                        <Info
+                          size={18}
+                          strokeWidth={2.2}
+                          className={estilos.infoIcon}
+                        />
+                        <span>{avisoInfoPeriodo}</span>
+                      </div>
+                    )}
+
+                    <div className={estilos.infoSecoes}>
+                      {secoesInfoMetrica.map((secao) => {
+                        const Icone = secao.icone;
+
+                        return (
+                          <section
+                            key={secao.id}
+                            className={`${estilos.infoSecao} ${secao.destaque
+                              ? estilos.infoSecaoDestaque
+                              : ""
+                              }`}
+                          >
+                            <header className={estilos.infoSecaoHeader}>
+                              <Icone
+                                size={19}
+                                strokeWidth={2.2}
+                                className={estilos.infoSecaoIcone}
+                              />
+
+                              <div className={estilos.infoSecaoTitulos}>
+                                <h3>{secao.titulo}</h3>
+                                <p>{secao.descricao}</p>
+                              </div>
+                            </header>
+
+                            <div className={estilos.infoCampos}>
+                              {secao.campos.map((campo) => (
+                                <div
+                                  key={campo.id}
+                                  className={`${estilos.infoCampo} ${campo.tipo === "nota"
+                                    ? estilos.infoCampoNota
+                                    : ""
+                                    }`}
+                                >
+                                  <div className={estilos.infoCampoTopo}>
+                                    <span className={estilos.infoCampoLabel}>
+                                      {campo.rotulo}
+                                    </span>
+
+                                    {campo.calculado && (
+                                      <span
+                                        className={estilos.infoTagCalculado}
+                                        title="Valor calculado no front-end a partir dos campos da API"
+                                      >
+                                        calculado
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <span
+                                    className={`${estilos.infoCampoValor} ${campo.tipo === "texto"
+                                      ? estilos.infoCampoValorMono
+                                      : ""
+                                      } ${campo.tipo === "vazio"
+                                        ? estilos.infoCampoValorVazio
+                                        : ""
+                                      }`}
+                                  >
+                                    {campo.valor}
+                                  </span>
+
+                                  {campo.tipo === "nota" &&
+                                    campo.nota != null && (
+                                      <span
+                                        className={estilos.infoNotaBarra}
+                                        aria-hidden="true"
+                                      >
+                                        <span
+                                          className={estilos.infoNotaPreenchimento}
+                                          style={{ width: `${campo.nota}%` }}
+                                        />
+                                      </span>
+                                    )}
+
+                                  {campo.campoSwagger && (
+                                    <code className={estilos.infoCampoChave}>
+                                      {campo.campoSwagger}
+                                    </code>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </section>
+                        );
+                      })}
+                    </div>
+
+                    {isJsonInfoOpen && (
+                      <pre className={estilos.infoJson}>{jsonMetrica}</pre>
+                    )}
+
+                    <p className={estilos.infoFonte}>
+                      Campos conforme o schema{" "}
+                      <code>ListarMetricaDto</code> documentado no Swagger da
+                      API.
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div className={`${estilos.modalFooter} ${estilos.modalFooterInfo}`}>
+                <button
+                  type="button"
+                  className={estilos.infoJsonToggle}
+                  onClick={() => setIsJsonInfoOpen((prev) => !prev)}
+                  aria-expanded={isJsonInfoOpen}
+                  disabled={!metricas}
+                >
+                  <Code2 size={16} strokeWidth={2.2} aria-hidden="true" />
+                  <span>{isJsonInfoOpen ? "Ocultar JSON" : "Ver JSON bruto"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setModalInfoAberto(false)}
                   className={estilos.modalOkBtn}
                 >
                   Fechar

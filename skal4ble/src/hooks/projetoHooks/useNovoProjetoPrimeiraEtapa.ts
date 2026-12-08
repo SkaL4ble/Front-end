@@ -22,6 +22,31 @@ function paraInputDate(valor?: string | null): string {
   return dia && mes && ano ? `${ano}-${mes}-${dia}` : "";
 }
 
+export function isValidGithubRepoUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return true; // Campo opcional; se vazio, permite avançar
+
+  try {
+    const parsed = new URL(trimmed);
+
+    const isGithubDomain =
+      (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+      (parsed.hostname === "github.com" || parsed.hostname === "www.github.com");
+
+    if (!isGithubDomain) return false;
+
+    const pathParts = parsed.pathname
+      .replace(/\.git$/i, "")
+      .split("/")
+      .filter(Boolean);
+
+    // Exige exatamente usuario/repositorio (ex: github.com/usuario/projeto)
+    return pathParts.length === 2;
+  } catch {
+    return false;
+  }
+}
+
 export function usePrimeiraEtapa() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -33,15 +58,14 @@ export function usePrimeiraEtapa() {
   const [isTechOpen, setIsTechOpen] = useState(false);
   const [techSearch, setTechSearch] = useState("");
 
-  const [listaTecnologias, setListaTecnologias] = useState<Tecnologia[]>(
-    []
-  );
+  const [listaTecnologias, setListaTecnologias] = useState<Tecnologia[]>([]);
   const [listaStatus, setListaStatus] = useState<StatusProjeto[]>([]);
   const [listaTipos, setListaTipos] = useState<TipoProjeto[]>([]);
 
   const [carregandoDados, setCarregandoDados] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [repoErro, setRepoErro] = useState<string | null>(null);
 
   const [nome, setNome] = useState("");
   const [tipo, setTipo] = useState("");
@@ -75,7 +99,7 @@ export function usePrimeiraEtapa() {
         setListaTecnologias(responseTecnologias);
 
         if (modoEdicao && projetoId) {
-          const projeto = await projetoService.buscarPorId(projetoId);
+          const projeto = await projetoService.obterProjetoPorId(projetoId);
 
           salvarDraftNovoProjeto({
             etapaAtual: 1,
@@ -92,7 +116,11 @@ export function usePrimeiraEtapa() {
               documentacoes: projeto.documentacoes ?? [],
             },
             etapa3: {
-              selectedMemberIds: (projeto.usuariosId ?? projeto.usuariosIds ?? []).map(String),
+              selectedMemberIds: (
+                projeto.usuariosId ??
+                projeto.usuariosIds ??
+                []
+              ).map(String),
             },
           });
 
@@ -188,8 +216,24 @@ export function usePrimeiraEtapa() {
     selectedTechs.some((t) => t.tecnologiaId === tech.tecnologiaId)
   );
 
+  const handleLinkRepositorioChange = (valor: string) => {
+    setLinkRepositorio(valor);
+    if (repoErro) {
+      setRepoErro(null);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (linkRepositorio.trim() && !isValidGithubRepoUrl(linkRepositorio)) {
+      setRepoErro(
+        "Informe um link válido de repositório do GitHub (ex: https://github.com/usuario/repositorio)."
+      );
+      return;
+    }
+
+    setRepoErro(null);
 
     const draftAtual = carregarDraftNovoProjeto();
 
@@ -203,7 +247,7 @@ export function usePrimeiraEtapa() {
         status: Number(status),
         tecnologias: selectedTechs,
         prazo,
-        linkRepositorio,
+        linkRepositorio: linkRepositorio.trim(),
       },
     });
 
@@ -226,7 +270,8 @@ export function usePrimeiraEtapa() {
     status,
     setStatus,
     linkRepositorio,
-    setLinkRepositorio,
+    setLinkRepositorio: handleLinkRepositorioChange,
+    repoErro,
     prazo,
     setPrazo,
     selectedTechs,

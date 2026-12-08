@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FilterField } from "@/src/components/ui/filter/FilterMenu";
 import { projetoService } from "@/src/services/projetoService/projetoService";
-import { Projeto } from "@/src/@types/projetoTypes/projeto";
+import { Projeto, ProjetoListagem } from "@/src/@types/projetoTypes/projeto";
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -98,7 +98,7 @@ export function useListagemProjetos() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(INITIAL_FILTERS);
-  const [projects, setProjects] = useState<Projeto[]>([]);
+  const [projects, setProjects] = useState<ProjetoListagem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [today, setToday] = useState<number | null>(null);

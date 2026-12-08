@@ -1,6 +1,20 @@
 import { Tecnologia } from "../tecnologiaTypes/tecnologia";
 
-export interface Projeto 
+export interface ProjetoListagem
+{
+  projetoId: string,
+  nome: string,
+  autorId: string,
+  nomeAutor: string,
+  status: string,
+  nomeTipo: string,
+  prazo: string,
+  quantidadeColaboradores: number,
+  dataCriacao: string,
+}
+
+
+export interface Projeto
 {
   projetoId: string,
   projetoSonarId?: string,

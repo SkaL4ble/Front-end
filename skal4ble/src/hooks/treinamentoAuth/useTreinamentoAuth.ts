@@ -14,7 +14,7 @@ import {
   obterUsuarioTrilha,
 } from '@/src/services/usuarioService/gameficacaoService';
 
-type ModoTrilha = 'geral' | 'backend' | 'frontend';
+type ModoTrilha = 'geral' | 'backend' | 'frontend' | 'bancoDeDados';
 
 interface RecompensaTrilha {
   titulo: string;
@@ -136,7 +136,8 @@ const DIVISOES: DivisaoElo[] = [
   },
 ];
 
-const TEMAS_REMOVIDOS = ['docker', 'banco de dados', 'database', 'sql'];
+// Removido 'banco de dados', 'database' e 'sql' para permitir o consumo dessa trilha
+const TEMAS_REMOVIDOS = ['docker'];
 
 function hashTexto(texto: string): number {
   let hash = 0;
@@ -208,6 +209,7 @@ const TRILHAS_FIXAS: { id: ModoTrilha; label: string }[] = [
   { id: 'geral', label: 'Trilha Geral' },
   { id: 'backend', label: 'Back-End' },
   { id: 'frontend', label: 'Front-End' },
+  { id: 'bancoDeDados', label: 'Banco de Dados' },
 ];
 
 function normalizarTexto(texto?: string | null): string {
@@ -231,6 +233,17 @@ function encontrarTipoCorrespondente(
     );
   }
 
+  if (chave === 'bancoDeDados') {
+    return (
+      tiposTicket.find((t) => {
+        const n = normalizarTexto(t.nomeTipoTicket);
+        return (
+          n === 'banco de dados' || n.includes('banco') || n.includes('dados')
+        );
+      }) ?? null
+    );
+  }
+
   return (
     tiposTicket.find((t) => {
       const n = normalizarTexto(t.nomeTipoTicket);
@@ -240,7 +253,6 @@ function encontrarTipoCorrespondente(
 }
 
 export function useTrilhaFuncionario() {
-
   const params = useParams();
   const searchParams = useSearchParams();
 
@@ -369,8 +381,11 @@ export function useTrilhaFuncionario() {
     }
 
     if (trilhaAtiva !== 'geral') {
+      const termoBusca =
+        trilhaAtiva === 'bancoDeDados' ? 'banco de dados' : trilhaAtiva;
+
       return recomendacoes.filter((rec) =>
-        normalizarTexto(rec.nomeTipoTicket).includes(trilhaAtiva)
+        normalizarTexto(rec.nomeTipoTicket).includes(termoBusca)
       );
     }
 
@@ -441,6 +456,34 @@ export function useTrilhaFuncionario() {
     [recomendacoesFiltradas]
   );
 
+  // Destaca a trilha recomendada principal com base na área de menor nível do funcionário
+  const trilhaRecomendadaDestaque = useMemo(() => {
+    const areasValidas = tiposTicketExibidos.filter((t) =>
+      ['backend', 'frontend', 'banco de dados'].includes(
+        normalizarTexto(t.nomeTipoTicket)
+      )
+    );
+
+    if (areasValidas.length === 0) return null;
+
+    const areaPrioritaria = [...areasValidas].sort((a, b) => {
+      if (a.nivelTipoTicket !== b.nivelTipoTicket) {
+        return a.nivelTipoTicket - b.nivelTipoTicket;
+      }
+      return a.afinidadeMedia - b.afinidadeMedia;
+    })[0];
+
+    const recDaArea = recomendacoesExibidas.find(
+      (rec) => rec.tipoTicketId === areaPrioritaria.tipoTicketId
+    );
+
+    return {
+      area: areaPrioritaria.nomeTipoTicket,
+      nivelAtual: areaPrioritaria.nivelTipoTicket,
+      trilhas: recDaArea?.trilhas ?? [],
+    };
+  }, [tiposTicketExibidos, recomendacoesExibidas]);
+
   const percentualBarra = useMemo(() => {
     const total = DIVISOES.length;
     if (total === 0 || indiceEloAtual < 0) return 0;
@@ -460,15 +503,29 @@ export function useTrilhaFuncionario() {
   const indiceSelecionado = DIVISOES.findIndex((d) => d.id === eloSelecionado.id);
   const eloSelecionadoAlcancado = indiceSelecionado <= indiceEloAtual;
 
-
   return {
-    DIVISOES, TRILHAS_FIXAS,
-    carregando, erro, gameficacao, nomeExibicao,
-    trilhaAtiva, setTrilhaAtiva, trilhaAtualInfo,
-    eloAtual, proximoElo, eloSelecionado, setEloSelecionadoId,
-    recompensaSelecionada, progressoNoEloAtual, percentualBarra,
-    indiceEloAtual, eloSelecionadoAlcancado,
-    modalAberto, setModalAberto,
-    tiposTicketExibidos, recomendacoesExibidas,
+    DIVISOES,
+    TRILHAS_FIXAS,
+    carregando,
+    erro,
+    gameficacao,
+    nomeExibicao,
+    trilhaAtiva,
+    setTrilhaAtiva,
+    trilhaAtualInfo,
+    eloAtual,
+    proximoElo,
+    eloSelecionado,
+    setEloSelecionadoId,
+    recompensaSelecionada,
+    progressoNoEloAtual,
+    percentualBarra,
+    indiceEloAtual,
+    eloSelecionadoAlcancado,
+    modalAberto,
+    setModalAberto,
+    tiposTicketExibidos,
+    recomendacoesExibidas,
+    trilhaRecomendadaDestaque,
   };
 }

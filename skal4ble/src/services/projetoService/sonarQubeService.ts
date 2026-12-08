@@ -1,7 +1,23 @@
 import { api } from "../api/api";
-import { IssuesNumero, IssueSonar } from "@/src/@types/projetoTypes/sonarqube";
+import { ConfiguracaoSonarApi, IssuesNumero, IssueSonar } from "@/src/@types/projetoTypes/sonarqube";
 
 export const sonarQubeFrontService = {
+  async obterConfiguracao(projetoId: string): Promise<ConfiguracaoSonarApi> {
+    try {
+      const response = await api.get<ConfiguracaoSonarApi | { data: ConfiguracaoSonarApi }>(
+        `SonarQube/projetos/${encodeURIComponent(projetoId)}/configuracao`
+      );
+      const resultado = response.data;
+      return "data" in resultado ? resultado.data : resultado;
+    } catch (error: any) {
+      throw new Error(
+        error?.response?.data?.message ||
+          error?.response?.data ||
+          "Erro ao buscar a configuração do SonarQube."
+      );
+    }
+  },
+
    async listarIssuesProjeto(projetoId: string): Promise<IssueSonar[]> {
     try {
       const response = await api.get<IssueSonar[]>(

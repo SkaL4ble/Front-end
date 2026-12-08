@@ -1,6 +1,6 @@
 import { DraftNovoProjeto } from "@/src/@types/projetoTypes/novo-projeto-draft";
 import { api } from "../api/api";
-import { Projeto } from "@/src/@types/projetoTypes/projeto";
+import { Projeto, ProjetoListagem } from "@/src/@types/projetoTypes/projeto";
 
 function montarFormData(dados: DraftNovoProjeto): FormData {
   const formData = new FormData();
@@ -12,8 +12,24 @@ function montarFormData(dados: DraftNovoProjeto): FormData {
   formData.append("StatusId", String(dados.etapa1.status));
   formData.append("TipoId", String(dados.etapa1.tipo));
 
-  dados.etapa1.tecnologias?.forEach((tecnologia) => {
-    formData.append("TecnologiasIds", String(tecnologia.tecnologiaId));
+  // Garante compatibilidade caso o rascunho salve em `tecnologias` ou `tecnologiasIds`
+  const etapa1Any = dados.etapa1 as any;
+  const listaTecnologias = Array.isArray(etapa1Any.tecnologias)
+    ? etapa1Any.tecnologias
+    : Array.isArray(etapa1Any.tecnologiasIds)
+      ? etapa1Any.tecnologiasIds
+      : [];
+
+  const idsValidos = listaTecnologias
+    .map((item: any) =>
+      typeof item === "object" && item !== null
+        ? Number(item.tecnologiaId ?? item.id)
+        : Number(item)
+    )
+    .filter((id: number) => !Number.isNaN(id) && id > 0);
+
+  idsValidos.forEach((id: number) => {
+    formData.append("TecnologiasIds", String(id));
   });
 
   dados.etapa2?.documentacoes?.forEach((documentacao) => {
@@ -24,20 +40,15 @@ function montarFormData(dados: DraftNovoProjeto): FormData {
     formData.append("UsuariosId", usuarioId);
   });
 
+  // Log para você conferir no console exatamente o que está sendo enviado
+  console.log("FormData enviado:", Object.fromEntries(formData.entries()), "TecnologiasIds:", formData.getAll("TecnologiasIds"));
+
   return formData;
 }
 
 export const projetoService = {
-  async ListarProjetos(): Promise<Projeto[]> {
-    const response = await api.get<Projeto[]>("Projeto");
-    return response.data;
-  },
-
-  async buscarPorId(id: string): Promise<Projeto> {
-    const response = await api.get<Projeto>(
-      `Projeto/${encodeURIComponent(id)}`
-    );
-
+  async ListarProjetos(): Promise<ProjetoListagem[]> {
+    const response = await api.get<ProjetoListagem[]>("Projeto");
     return response.data;
   },
 
@@ -47,11 +58,7 @@ export const projetoService = {
       return response.data;
     } catch (error: any) {
       console.error("ERRO DETALHADO DA API:", error.response?.data);
-      throw new Error(
-        error.response?.data?.message ||
-          JSON.stringify(error.response?.data?.errors) ||
-          "Erro ao cadastrar projeto."
-      );
+      throw error; // Repassa o erro completo do Axios para o hook ler o response.data
     }
   },
 
@@ -59,14 +66,16 @@ export const projetoService = {
     id: string,
     dados: DraftNovoProjeto
   ): Promise<Projeto> {
-    const response = await api.put<Projeto>(
-      `Projeto/${id}`,
-      montarFormData(dados)
-    );
-
-    console.log("Response data:", response.data); // Log the response data for debugging
-
-    return response.data;
+    try {
+      const response = await api.put<Projeto>(
+        `Projeto/${id}`,
+        montarFormData(dados)
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error("ERRO DETALHADO DA API:", error.response?.data);
+      throw error;
+    }
   },
 
   async obterProjetoPorId(projetoId: string): Promise<Projeto> {
@@ -75,14 +84,7 @@ export const projetoService = {
       return response.data;
     } catch (error: any) {
       console.error("ERRO DETALHADO DA API:", error.response?.data);
-
-      const mensagem = error?.response?.data;
-
-      throw new Error(
-        typeof mensagem === "string" && mensagem
-          ? mensagem
-          : "Erro ao obter projeto."
-      );
+      throw error;
     }
   },
 };

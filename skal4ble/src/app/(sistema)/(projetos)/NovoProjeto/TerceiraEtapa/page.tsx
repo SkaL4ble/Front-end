@@ -6,7 +6,7 @@ import {
   useNovoProjetoTerceiraEtapa,
   normalizeText,
 } from "@/src/hooks/projetoHooks/useNovoProjetoTerceiraEtapa";
-import ConfigurarSonarQube from "@/src/app/(sistema)/(projetos)/ConfigurarSonarQube/page";
+import ConfigurarSonarQube from "@/src/app/(sistema)/(projetos)/ConfigurarSonarQube/layout";
 import { ApiStatusState } from "@/src/components/ui/api-status/ApiStatusState";
 
 export default function TerceiraEtapa() {
@@ -43,9 +43,6 @@ export default function TerceiraEtapa() {
     return (
       <ConfigurarSonarQube
         projetoId={projetoCriadoSonar?.projetoId}
-        projetoSonarId={projetoCriadoSonar?.projetoSonarId}
-        projectKey={projetoCriadoSonar?.projectKey}
-        sonarHostUrl={projetoCriadoSonar?.sonarHostUrl}
         onPular={handleFinalizarFluxoPosCadastro}
         onConcluir={handleFinalizarFluxoPosCadastro}
       />

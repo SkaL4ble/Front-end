@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { Briefcase, Calendar, Code2, Layers, Mail } from "lucide-react";
 import { Usuario } from "@/src/@types/usuarioTypes/usuario";
-import { Metricas } from "@/src/@types/usuarioTypes/metricas";
 import { cargo } from "@/src/@types/usuarioTypes/cargo";
 import { atuacao } from "@/src/@types/usuarioTypes/atuacao";
 import { IssueSonar } from "@/src/@types/projetoTypes/sonarqube";
@@ -14,6 +13,8 @@ import { AtuacaoService } from "@/src/services/usuarioService/atuacaoService";
 import { UsuarioService } from "@/src/services/usuarioService/UsuarioService";
 import { cargoService } from "@/src/services/usuarioService/cargoService";
 import { sonarQubeFrontService } from "@/src/services/projetoService/sonarQubeService";
+import { Metricas } from "@/src/@types/usuarioTypes/metricas";
+import { montarSecoesInfoMetrica, serializarMetrica } from "@/src/@types/usuarioTypes/metricasInfo";
 
 const AJUDA_METRICAS = [
   {
@@ -245,7 +246,7 @@ function calcularMediaMetricas(
   return {
     ...ultimaMetrica,
     qualidadeSonar: calcularMedia(
-      metricasDoPeriodo.map((metrica) => metrica.notaQualidade)
+      metricasDoPeriodo.map((metrica) => metrica.qualidadeSonar)
     ),
     notaQuantidade: calcularMedia(
       metricasDoPeriodo.map((metrica) => metrica.notaQuantidade)
@@ -324,6 +325,8 @@ export function useDetalhesFuncionario() {
   });
 
   const [isAjudaMetricasOpen, setIsAjudaMetricasOpen] = useState(false);
+  const [modalInfoAberto, setModalInfoAberto] = useState(false);
+  const [isJsonInfoOpen, setIsJsonInfoOpen] = useState(false);
   const [isEditarOpen, setIsEditarOpen] = useState(false);
   const [editando, setEditando] = useState(false);
   const [modalIssuesAberto, setModalIssuesAberto] = useState(false);
@@ -352,7 +355,7 @@ export function useDetalhesFuncionario() {
   const periodoRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setEhTechLead(usuarioEhTechLead());
+    setEhTechLead(true);
   }, []);
 
   // Funcionário + métrica atual (padrão da tela)
@@ -543,6 +546,19 @@ export function useDetalhesFuncionario() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [modalIssuesAberto]);
+
+  useEffect(() => {
+    if (!modalInfoAberto) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setModalInfoAberto(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [modalInfoAberto]);
 
   useEffect(() => {
     if (!modalIssuesAberto || !id) return;
@@ -782,6 +798,19 @@ export function useDetalhesFuncionario() {
 
   const activeEditarCount = editando ? 1 : 0;
 
+  // Conteúdo do modal "Informações da métrica" (espelho do ListarMetricaDto)
+  const secoesInfoMetrica = useMemo(
+    () => montarSecoesInfoMetrica(metricas),
+    [metricas]
+  );
+
+  const jsonMetrica = useMemo(() => serializarMetrica(metricas), [metricas]);
+
+  const avisoInfoPeriodo =
+    periodoSelecionado === "atual"
+      ? null
+      : "Neste período histórico as três notas exibidas são médias dos registros da janela; os demais campos vêm do registro mais recente do período.";
+
   const camposPerfil = [
     {
       id: "email-github",
@@ -834,9 +863,12 @@ export function useDetalhesFuncionario() {
     modalIssuesAberto, setModalIssuesAberto, issuesSonar, carregandoIssues,
     erroIssues, resumoIssues,
     isAjudaMetricasOpen, setIsAjudaMetricasOpen, isEditarOpen, setIsEditarOpen,
+    modalInfoAberto, setModalInfoAberto, isJsonInfoOpen, setIsJsonInfoOpen,
+    secoesInfoMetrica, jsonMetrica, avisoInfoPeriodo,
     isPeriodoOpen, setIsPeriodoOpen,
     ajudaMetricasRef, editarRef, periodoRef,
     periodoSelecionado, setPeriodoSelecionado, periodoTemDados,
+    metricas,
     carregandoMetricas, metricasDesempenho, periodoMetricas,
     podeExibirFiltroPeriodo, periodoAtualLabel, activeEditarCount,
     camposPerfil, camposGerais,
