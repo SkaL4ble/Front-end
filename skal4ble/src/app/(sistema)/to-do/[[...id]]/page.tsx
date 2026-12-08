@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useParams } from 'next/navigation';
 import styles from './to-do.module.css';
 import Ticket, { PrioridadeTicket, StatusTicket } from '@/src/components/ui/ticket/ticket';
 import { ticketService } from '@/src/services/ticketService';
@@ -272,6 +273,21 @@ export default function ToDoPage() {
   const [menuProjetosAberto, setMenuProjetosAberto] = useState(false);
   const seletorProjetoRef = useRef<HTMLDivElement | null>(null);
 
+  // Deep link vindo de DetalhesProjeto: /to-do/projetoId=<id>
+  const params = useParams<{ id?: string[] }>();
+  const projetoIdDaUrl = useMemo(() => {
+    const segmento = params?.id?.[0] ?? '';
+    let decodificado = segmento;
+    try {
+      decodificado = decodeURIComponent(segmento);
+    } catch {
+      // segmento malformado: usa como veio
+    }
+    return decodificado.startsWith('projetoId=')
+      ? decodificado.slice('projetoId='.length)
+      : '';
+  }, [params?.id]);
+
   // Avisos visíveis na tela (a tela não apaga os tickets em silêncio)
   const [avisoTela, setAvisoTela] = useState<string | null>(null);
   const [erroTickets, setErroTickets] = useState<string | null>(null);
@@ -463,11 +479,16 @@ export default function ToDoPage() {
         return;
       }
 
-      // Há projetos permitidos: abre o primeiro
+      // Há projetos permitidos: abre o projeto da URL (se permitido) ou o primeiro
       if (projetosPermitidos.length > 0) {
-        const primeiroId = obterIdProjeto(projetosPermitidos[0]);
-        setProjetoAtualId(primeiroId);
-        await carregarTickets(primeiroId);
+        const projetoDaUrl = projetoIdDaUrl
+          ? projetosPermitidos.find(
+              (proj) => obterIdProjeto(proj) === projetoIdDaUrl
+            )
+          : undefined;
+        const idInicial = obterIdProjeto(projetoDaUrl ?? projetosPermitidos[0]);
+        setProjetoAtualId(idInicial);
+        await carregarTickets(idInicial);
         return;
       }
 
@@ -487,7 +508,7 @@ export default function ToDoPage() {
     return () => {
       ativo = false;
     };
-  }, [carregarTickets]);
+  }, [carregarTickets, projetoIdDaUrl]);
 
   // Carrega os tipos de ticket e os nomes dos funcionários usados nos seletores
   useEffect(() => {

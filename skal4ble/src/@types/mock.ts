@@ -133,8 +133,9 @@ export const mockUsuarios: Usuario[] = [
   {
     usuarioId: "1",
     nomeUsuario: "Kayo",
+    nomeGit: "",
     emailPessoal: "kayo.dev",
-    emailsGit: [],
+    emailGitPrincipal: "",
     dataAdmissao: "2024-01-01",
     tipoUsuario: "Colaborador",
     cargo: "DEV Pleno",
@@ -150,8 +151,9 @@ export const mockUsuarios: Usuario[] = [
   {
     usuarioId: "2",
     nomeUsuario: "Mariana Silva",
+    nomeGit: "",
     emailPessoal: "mariana.silva",
-    emailsGit: [],
+    emailGitPrincipal: "",
     dataAdmissao: "2023-05-10",
     tipoUsuario: "Colaborador",
     cargo: "DEV Sênior",
@@ -167,8 +169,9 @@ export const mockUsuarios: Usuario[] = [
   {
     usuarioId: "3",
     nomeUsuario: "Lucas Andrade",
+    nomeGit: "",
     emailPessoal: "lucas.andrade",
-    emailsGit: [],
+    emailGitPrincipal: "",
     dataAdmissao: "2024-08-19",
     tipoUsuario: "Colaborador",
     cargo: "DEV Júnior",
@@ -184,8 +187,9 @@ export const mockUsuarios: Usuario[] = [
   {
     usuarioId: "4",
     nomeUsuario: "Beatriz Costa",
+    nomeGit: "",
     emailPessoal: "beatriz.costa",
-    emailsGit: [],
+    emailGitPrincipal: "",
     dataAdmissao: "2022-02-01",
     tipoUsuario: "Tech Lead",
     cargo: "Tech Lead",
