@@ -5,7 +5,7 @@ import { ListaF } from "@/src/components/ui/(listas)/lista-funcionarios/lista";
 import {
   useNovoProjetoTerceiraEtapa,
   normalizeText,
-} from "@/src/hooks/useNovoProjetoTerceiraEtapa";
+} from "@/src/hooks/projetoHooks/useNovoProjetoTerceiraEtapa";
 import ConfigurarSonarQube from "@/src/app/(sistema)/(projetos)/ConfigurarSonarQube/page";
 import { ApiStatusState } from "@/src/components/ui/api-status/ApiStatusState";
 

@@ -14,7 +14,7 @@ import {
 import CustomSelect from "@/src/components/ui/select/CustomSelect";
 import { CustomDatePicker } from "@/src/components/ui/date/CustomDatePicker";
 import styles from "./NP.module.css";
-import { usePrimeiraEtapa } from "@/src/hooks/useNovoProjetoPrimeiraEtapa";
+import { usePrimeiraEtapa } from "@/src/hooks/projetoHooks/useNovoProjetoPrimeiraEtapa";
 
 function GithubIcon({
   size = 18,

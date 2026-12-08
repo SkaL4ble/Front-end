@@ -1,31 +1,12 @@
-
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { CriarFuncionario } from "@/src/@types/usuario";
-import { cargo } from "@/src/@types/cargo";
-import { atuacao } from "@/src/@types/atuacao";
+import React from "react";
+import { User, Mail, Briefcase, GraduationCap } from "lucide-react";
 import { InitialsAvatar } from "@/src/components/ui/avatar/InitialsAvatar";
-
-import {
-  User,
-  Mail,
-  Briefcase,
-  GraduationCap,
-} from "lucide-react";
-
-import { cargoService } from "@/src/services/cargoService";
-import { atuacaoService } from "@/src/services/atuacaoService";
-import { UsuarioService } from '@/src/services/UsuarioService';
 import { CustomDatePicker } from "@/src/components/ui/date/CustomDatePicker";
 import CustomSelect from "@/src/components/ui/select/CustomSelect";
-
 import styles from "./NF.module.css";
-
-// ==========================================
-// ÍCONE DO GITHUB
-// ==========================================
+import { useCadastroFuncionarios } from "@/src/hooks/funcionarioHooks/useCadastro";
 
 function GithubIcon({
   size = 18,
@@ -52,216 +33,25 @@ function GithubIcon({
   );
 }
 
-// ==========================================
-// COMPONENTE PRINCIPAL
-// ==========================================
-
 export default function CadastroFuncionarios() {
-  const router = useRouter();
-
-  const [nomePreview, setNomePreview] = useState("");
-
-  const [dataAdmissao, setDataAdmissao] = useState("");
-
-  const [atuacaoSelecionada, setAtuacaoSelecionada] = useState("");
-  const [cargoSelecionado, setCargoSelecionado] = useState("");
-  const [aptoSelecionado, setAptoSelecionado] = useState("");
-
-  const [isLoading, setIsLoading] = useState(false);
-
-  const [cargos, setCargos] = useState<cargo[]>([]);
-  const [atuacoes, setAtuacoes] = useState<atuacao[]>([]);
-
-  // ==========================================
-  // LISTAR CARGOS E ATUAÇÕES
-  // ==========================================
-
-  useEffect(() => {
-    let ativo = true;
-
-    async function carregarDados() {
-      try {
-        const [listaCargo, listaAtuacao] = await Promise.all([
-          cargoService.ListarCargo(),
-          atuacaoService.ListarAtuacao(),
-        ]);
-
-        if (!ativo) return;
-
-        setCargos(listaCargo);
-        setAtuacoes(listaAtuacao);
-      } catch (error) {
-        console.error(
-          "Erro ao carregar cargos e atuações:",
-          error
-        );
-
-        alert(
-          "Não foi possível carregar os cargos e as atuações."
-        );
-      }
-    }
-
-    carregarDados();
-
-    return () => {
-      ativo = false;
-    };
-  }, []);
-
-  const opcoesAtuacao = useMemo(
-    () =>
-      atuacoes.map((item) => ({
-        value: String(item.atuacaoId),
-        label: item.nomeAtuacao,
-      })),
-    [atuacoes]
-  );
-
-  const opcoesCargo = useMemo(
-    () =>
-      cargos.map((item) => ({
-        value: String(item.cargoId),
-        label: item.nomeCargo,
-      })),
-    [cargos]
-  );
-
-  const opcoesApto = useMemo(
-    () => [
-      { value: "sim", label: "Sim" },
-      { value: "nao", label: "Não" },
-    ],
-    []
-  );
-
-  // ==========================================
-  // CADASTRAR FUNCIONÁRIO
-  // ==========================================
-
-  async function SalvarUsuario(
-    event: React.FormEvent<HTMLFormElement>
-  ) {
-    event.preventDefault();
-
-    if (isLoading) return;
-
-    const form = event.currentTarget;
-
-    try {
-      setIsLoading(true);
-
-      const formData = new FormData(form);
-
-      const cargoId = Number(formData.get("cargo"));
-      const atuacaoId = Number(formData.get("atuacao"));
-
-      const dataAdmissao = String(
-        formData.get("dataAdmissao") ?? ""
-      );
-
-      const aptoAEnsinar = String(
-        formData.get("aptoAEnsinar") ?? ""
-      );
-
-      // Validar cargo
-      if (!Number.isInteger(cargoId) || cargoId <= 0) {
-        alert("Selecione um cargo válido.");
-        return;
-      }
-
-      // Validar atuação
-      if (!Number.isInteger(atuacaoId) || atuacaoId <= 0) {
-        alert("Selecione uma atuação válida.");
-        return;
-      }
-
-      // Validar data
-      if (!dataAdmissao) {
-        alert("Informe a data de admissão.");
-        return;
-      }
-
-      // Validar aptidão
-      if (!["sim", "nao"].includes(aptoAEnsinar)) {
-        alert(
-          "Informe se o funcionário está apto a ensinar."
-        );
-        return;
-      }
-
-      const nomeUsuario = String(
-        formData.get("nome") ?? ""
-      ).trim();
-
-      const emailPessoal = String(
-        formData.get("emailPessoal") ?? ""
-      ).trim();
-
-      const nomeGit = String(
-        formData.get("githubUser") ?? ""
-      ).trim();
-
-      const emailsGit = String(
-        formData.get("githubEmail") ?? ""
-      ).trim();
-
-      if (
-        !nomeUsuario ||
-        !emailPessoal ||
-        !nomeGit ||
-        !emailsGit
-      ) {
-        alert("Preencha todos os campos obrigatórios.");
-        return;
-      }
-
-      // Montar objeto para a API
-      const dados: CriarFuncionario = {
-        nomeUsuario,
-        emailPessoal,
-        nomeGit,
-        emailsGit,
-        dataAdmissao: `${dataAdmissao}T00:00:00`,
-        cargoId,
-        atuacaoId,
-        aptoAEnsinar,
-      };
-
-      console.log("Dados enviados para API:", dados);
-
-      // POST /api/Usuario
-      await UsuarioService.CadastrarUsuario(dados);
-
-      alert("Funcionário cadastrado com sucesso!");
-
-      // Limpar formulário
-      form.reset();
-
-      setDataAdmissao("");
-
-      setNomePreview("");
-
-      setAtuacaoSelecionada("");
-      setCargoSelecionado("");
-      setAptoSelecionado("");
-    } catch (error) {
-      console.error(
-        "Erro ao cadastrar funcionário:",
-        error
-      );
-
-      alert(
-        "Não foi possível cadastrar o funcionário. Verifique os dados e tente novamente."
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  // ==========================================
-  // RENDERIZAÇÃO
-  // ==========================================
+  const {
+    nomePreview,
+    setNomePreview,
+    dataAdmissao,
+    setDataAdmissao,
+    atuacaoSelecionada,
+    setAtuacaoSelecionada,
+    cargoSelecionado,
+    setCargoSelecionado,
+    aptoSelecionado,
+    setAptoSelecionado,
+    isLoading,
+    opcoesAtuacao,
+    opcoesCargo,
+    opcoesApto,
+    salvarUsuario,
+    voltar,
+  } = useCadastroFuncionarios();
 
   return (
     <>
@@ -270,30 +60,19 @@ export default function CadastroFuncionarios() {
       </header>
 
       <form
-        onSubmit={SalvarUsuario}
+        onSubmit={salvarUsuario}
         className={`form-card flex-1 panel-enter ${styles.formWrapper}`}
       >
         {/* SEÇÃO 1: DADOS PESSOAIS E GITHUB */}
-
         <section className="form-section-card">
           <div className="form-section-header">
-            <User
-              size={18}
-              strokeWidth={2.3}
-              className="form-section-icon"
-            />
-
+            <User size={18} strokeWidth={2.3} className="form-section-icon" />
             <h3>Dados</h3>
           </div>
 
           <div className="form-section-grid-2">
-            {/* Nome */}
-
             <div className="form-group">
-              <label
-                htmlFor="nome"
-                className="form-field-label"
-              >
+              <label htmlFor="nome" className="form-field-label">
                 Nome <span className="required-mark">*</span>
               </label>
 
@@ -311,23 +90,15 @@ export default function CadastroFuncionarios() {
                   placeholder="Nome completo"
                   className="input-card has-icon"
                   value={nomePreview}
-                  onChange={(event) =>
-                    setNomePreview(event.target.value)
-                  }
+                  onChange={(event) => setNomePreview(event.target.value)}
                   required
                 />
               </div>
             </div>
 
-            {/* E-mail pessoal */}
-
             <div className="form-group">
-              <label
-                htmlFor="emailPessoal"
-                className="form-field-label"
-              >
-                E-mail Pessoal{" "}
-                <span className="required-mark">*</span>
+              <label htmlFor="emailPessoal" className="form-field-label">
+                E-mail Pessoal <span className="required-mark">*</span>
               </label>
 
               <div className="input-with-icon">
@@ -348,22 +119,13 @@ export default function CadastroFuncionarios() {
               </div>
             </div>
 
-            {/* Nome GitHub */}
-
             <div className="form-group">
-              <label
-                htmlFor="githubUser"
-                className="form-field-label"
-              >
-                Nome do GitHub{" "}
-                <span className="required-mark">*</span>
+              <label htmlFor="githubUser" className="form-field-label">
+                Nome do GitHub <span className="required-mark">*</span>
               </label>
 
               <div className="input-with-icon">
-                <GithubIcon
-                  size={16}
-                  className="input-leading-icon"
-                />
+                <GithubIcon size={16} className="input-leading-icon" />
 
                 <input
                   id="githubUser"
@@ -376,15 +138,9 @@ export default function CadastroFuncionarios() {
               </div>
             </div>
 
-            {/* E-mail GitHub */}
-
             <div className="form-group">
-              <label
-                htmlFor="githubEmail"
-                className="form-field-label"
-              >
-                E-mail do GitHub{" "}
-                <span className="required-mark">*</span>
+              <label htmlFor="githubEmail" className="form-field-label">
+                E-mail do GitHub <span className="required-mark">*</span>
               </label>
 
               <div className="input-with-icon">
@@ -408,10 +164,7 @@ export default function CadastroFuncionarios() {
         </section>
 
         {/* SEÇÃO 2: INFORMAÇÕES PROFISSIONAIS E REGISTRO */}
-
         <div className="form-sections-row">
-          {/* Informações profissionais */}
-
           <section className="form-section-card">
             <div className="form-section-header">
               <Briefcase
@@ -419,20 +172,13 @@ export default function CadastroFuncionarios() {
                 strokeWidth={2.3}
                 className="form-section-icon"
               />
-
               <h3>Informações Profissionais</h3>
             </div>
 
             <div className="form-section-grid-2">
-              {/* Atuação */}
-
               <div className="form-group">
-                <label
-                  htmlFor="atuacao"
-                  className="form-field-label"
-                >
-                  Atuação{" "}
-                  <span className="required-mark">*</span>
+                <label htmlFor="atuacao" className="form-field-label">
+                  Atuação <span className="required-mark">*</span>
                 </label>
 
                 <CustomSelect
@@ -446,15 +192,9 @@ export default function CadastroFuncionarios() {
                 />
               </div>
 
-              {/* Cargo */}
-
               <div className="form-group">
-                <label
-                  htmlFor="cargo"
-                  className="form-field-label"
-                >
-                  Cargo{" "}
-                  <span className="required-mark">*</span>
+                <label htmlFor="cargo" className="form-field-label">
+                  Cargo <span className="required-mark">*</span>
                 </label>
 
                 <CustomSelect
@@ -470,8 +210,6 @@ export default function CadastroFuncionarios() {
             </div>
           </section>
 
-          {/* Ensino e registro */}
-
           <section className="form-section-card">
             <div className="form-section-header">
               <GraduationCap
@@ -479,20 +217,13 @@ export default function CadastroFuncionarios() {
                 strokeWidth={2.3}
                 className="form-section-icon"
               />
-
               <h3>Ensino e Registro</h3>
             </div>
 
             <div className="form-section-grid-2">
-              {/* Data de admissão */}
-
               <div className="form-group">
-                <label
-                  htmlFor="dataAdmissao"
-                  className="form-field-label"
-                >
-                  Data de Admissão{" "}
-                  <span className="required-mark">*</span>
+                <label htmlFor="dataAdmissao" className="form-field-label">
+                  Data de Admissão <span className="required-mark">*</span>
                 </label>
 
                 <CustomDatePicker
@@ -505,15 +236,9 @@ export default function CadastroFuncionarios() {
                 />
               </div>
 
-              {/* Apto a ensinar */}
-
               <div className="form-group">
-                <label
-                  htmlFor="aptoAEnsinar"
-                  className="form-field-label"
-                >
-                  Apto a Ensinar{" "}
-                  <span className="required-mark">*</span>
+                <label htmlFor="aptoAEnsinar" className="form-field-label">
+                  Apto a Ensinar <span className="required-mark">*</span>
                 </label>
 
                 <CustomSelect
@@ -531,15 +256,9 @@ export default function CadastroFuncionarios() {
         </div>
 
         {/* SEÇÃO 3: AVATAR DO FUNCIONÁRIO */}
-
         <section className="form-section-card">
           <div className="form-section-header">
-            <User
-              size={18}
-              strokeWidth={2.3}
-              className="form-section-icon"
-            />
-
+            <User size={18} strokeWidth={2.3} className="form-section-icon" />
             <h3>Avatar do Funcionário</h3>
           </div>
 
@@ -556,33 +275,26 @@ export default function CadastroFuncionarios() {
               </span>
 
               <span className={styles.avatarPreviewHint}>
-                O avatar é gerado automaticamente com as iniciais do
-                nome informado.
+                O avatar é gerado automaticamente com as iniciais do nome
+                informado.
               </span>
             </div>
           </div>
         </section>
 
         {/* RODAPÉ DE AÇÕES */}
-
         <div className="form-actions-start">
           <button
             type="button"
-            onClick={() => router.back()}
+            onClick={voltar}
             className="big-button-voltar"
             disabled={isLoading}
           >
             Voltar
           </button>
 
-          <button
-            type="submit"
-            className="big-button"
-            disabled={isLoading}
-          >
-            {isLoading
-              ? "Cadastrando..."
-              : "Cadastrar"}
+          <button type="submit" className="big-button" disabled={isLoading}>
+            {isLoading ? "Cadastrando..." : "Cadastrar"}
           </button>
         </div>
       </form>

@@ -1,43 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useGitHubCallback } from '@/src/hooks/authHooks/useGitHubCallBack';
 import Link from 'next/link';
-import { useAuth } from '@/src/context/AuthContext';
 
 export default function GitHubCallbackPage() {
-  const router = useRouter();
-  const { loginGitHub } = useAuth();
-  const [erro, setErro] = useState<string | null>(null);
-
-
-useEffect(() => {
-
-const code = new URLSearchParams(window.location.search).get("code");
-
-const oauthError = new URLSearchParams(window.location.search).get("error");
-
-if (oauthError || !code) {
-
-setErro("O login com GitHub foi cancelado ou não retornou um código válido.");
-return;
-}
-
-loginGitHub(code)
-
-.then(() => router.replace("/ListaProjetos"))
-
-.catch((error: unknown) => {
-
-setErro(error instanceof Error ? error.message : "Não foi possível entrar com o GitHub.");
-
-});
-
-}, [loginGitHub, router]);
-
-
-
-  const isError = Boolean(erro);
+  const { erro, isError } = useGitHubCallback();
 
   const accentColor = isError ? 'var(--roxo-escuro2)' : 'var(--roxo-escuro1)';
   const badgeBg = isError
@@ -61,7 +28,6 @@ setErro(error instanceof Error ? error.message : "Não foi possível entrar com 
           color: 'var(--preto)',
         }}
       >
-        {/* Marca d'água da logo adaptada para o fundo claro */}
         <img
           src="/svg/LogoPreta.svg"
           alt=""

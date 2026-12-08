@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import styles from "./lista.module.css";
-import { Usuario } from "@/src/@types/usuario";
+import { Usuario } from "@/src/@types/usuarioTypes/usuario";
 import { InitialsAvatar } from "@/src/components/ui/avatar/InitialsAvatar";
 
 type MemberItem = Usuario & {

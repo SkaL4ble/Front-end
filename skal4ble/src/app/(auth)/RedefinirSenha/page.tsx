@@ -1,57 +1,31 @@
 'use client';
 
-import React, { useState } from 'react';
-import type { FormEvent } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { KeyRound, Lock, Mail } from 'lucide-react';
-import { useSolicitacaoRedefinicao } from '@/src/hooks/redefinir-senha';
 import estilos from './redefinir.module.css';
+import { useRecuperarSenha } from '@/src/hooks/authHooks/useRecuperarSenha';
 
-type Etapa = 'solicitar' | 'redefinir';
 
 export default function RecuperarSenhaPage() {
-  const [etapa, setEtapa] = useState<Etapa>('solicitar');
-  const [email, setEmail] = useState('');
-  const [token, setToken] = useState('');
-  const [novaSenha, setNovaSenha] = useState('');
-  const [solicitacaoEnviada, setSolicitacaoEnviada] = useState(false);
-  const [senhaRedefinida, setSenhaRedefinida] = useState(false);
   const {
+    etapa,
+    email,
+    setEmail,
+    token,
+    setToken,
+    novaSenha,
+    setNovaSenha,
+    solicitacaoEnviada,
+    senhaRedefinida,
     enviando,
     mensagemSucesso,
     mensagemErro,
-    limparMensagens,
-    solicitar,
-    redefinir,
-  } = useSolicitacaoRedefinicao();
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    limparMensagens();
-
-    if (etapa === 'solicitar') {
-      const sucesso = await solicitar({ email: email.trim() });
-      setSolicitacaoEnviada(sucesso);
-      return;
-    }
-
-    const sucesso = await redefinir(email.trim(), {
-      token: token.trim(),
-      novaSenha,
-    });
-    setSenhaRedefinida(sucesso);
-  };
-
-  const avancarParaToken = () => {
-    limparMensagens();
-    setEtapa('redefinir');
-  };
-
-  const voltarParaEmail = () => {
-    limparMensagens();
-    setEtapa('solicitar');
-    setSolicitacaoEnviada(false);
-  };
+    tituloPagina,
+    handleSubmit,
+    avancarParaToken,
+    voltarParaEmail,
+  } = useRecuperarSenha();
 
   return (
     <main>
@@ -65,13 +39,7 @@ export default function RecuperarSenhaPage() {
 
       <section className={estilos.painelFormulario}>
         <div className={estilos.caixaLogin}>
-          <h1 className={estilos.tituloLogin}>
-            {senhaRedefinida
-              ? 'Senha Redefinida'
-              : etapa === 'solicitar'
-                ? 'Redefinir Senha'
-                : 'Nova Senha'}
-          </h1>
+          <h1 className={estilos.tituloLogin}>{tituloPagina}</h1>
 
           {senhaRedefinida ? (
             <div className={estilos.formulario}>

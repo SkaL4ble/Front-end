@@ -1,11 +1,11 @@
 "use client";
 
 import { jwtDecode } from "jwt-decode";
-import { AuthContextData, Login, UsuarioAuth, UsuarioPayload } from "../@types/autenticacao";
-import { autenticacaoService, NEXT_PUBLIC_TOKEN_KEY} from "../services/autenticacaoService";
+import { AuthContextData, Login, UsuarioAuth, UsuarioPayload } from "../@types/authTypes/autenticacao";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import secureLocalStorage from "react-secure-storage";
 import { useRouter } from "next/navigation";
+import { autenticacaoService, NEXT_PUBLIC_TOKEN_KEY } from "../services/authService/autenticacaoService";
 
 
 const AuthContext = createContext<AuthContextData | null>(null)

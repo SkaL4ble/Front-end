@@ -9,8 +9,8 @@ import {
   Trash2,
   ExternalLink,
 } from "lucide-react";
-import { useNovoProjetoSegundaEtapa } from "@/src/hooks/useNovoProjetoSegundaEtapa";
 import styles from "@/src/app/(sistema)/(projetos)/NovoProjeto/NP.module.css";
+import { useNovoProjetoSegundaEtapa } from "@/src/hooks/projetoHooks/useNovoProjetoSegundaEtapa";
 
 interface Etapa2EscopoDetalhesProps {
   onVoltar?: () => void;

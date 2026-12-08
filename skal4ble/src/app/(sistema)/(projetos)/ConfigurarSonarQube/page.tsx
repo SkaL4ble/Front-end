@@ -15,7 +15,7 @@ import {
   useConfigurarSonarQube,
   SonarWorkflowTipo,
   SonarRunnerOS,
-} from "@/src/hooks/useConfigurarSonarQube";
+} from "@/src/hooks/projetoHooks/useConfigurarSonarQube";
 import npStyles from "@/src/app/(sistema)/(projetos)/NovoProjeto/NP.module.css";
 import styles from "./ConfigurarSonarQube.module.css";
 

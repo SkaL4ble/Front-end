@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import estilos from './login.module.css';
-import { useAuth } from '@/src/context/AuthContext';
+import { useLogin } from '@/src/hooks/authHooks/useLogin';
 
 function IconeGitHub({ tamanho = 20 }: { tamanho?: number }) {
   return (
@@ -21,47 +20,20 @@ function IconeGitHub({ tamanho = 20 }: { tamanho?: number }) {
   );
 }
 
-export default function loginPage() {
-  const [mostrarSenha, setMostrarSenha] = useState(false);
-  const [carregandoGitHub, setCarregandoGitHub] = useState(false);
-  const [email, setEmail] = useState('');
-  const [senha, setSenha] = useState('');
-  const [erro, setErro] = useState('');
-
-  const { login, loading } = useAuth();
-  const router = useRouter();
-
-  const handleLoginGitHub = () => {
-    const clientId = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
-    if (!clientId) {
-      setErro('Login com GitHub não está configurado.');
-      return;
-    }
-
-    setErro('');
-    setCarregandoGitHub(true);
-
-    const redirectUri = `${window.location.origin}/github/Callback`;
-    const scope = 'read:user user:email';
-
-    window.location.href = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}`;
-  };
-
-  async function autenticar(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setErro('');
-
-    try {
-      await login({ email, senha });
-      router.replace('/ListaProjetos');
-    } catch (error) {
-      setErro(
-        error instanceof Error
-          ? error.message
-          : 'Não foi possível realizar o login.'
-      );
-    }
-  }
+export default function LoginPage() {
+  const {
+    mostrarSenha,
+    alternarMostrarSenha,
+    carregandoGitHub,
+    email,
+    setEmail,
+    senha,
+    setSenha,
+    erro,
+    loading,
+    handleLoginGitHub,
+    autenticar,
+  } = useLogin();
 
   return (
     <main>
@@ -107,7 +79,7 @@ export default function loginPage() {
                 />
                 <button
                   type="button"
-                  onClick={() => setMostrarSenha((prev) => !prev)}
+                  onClick={alternarMostrarSenha}
                   className={estilos.botaoOlho}
                   aria-label="Mostrar ou ocultar senha"
                 >
