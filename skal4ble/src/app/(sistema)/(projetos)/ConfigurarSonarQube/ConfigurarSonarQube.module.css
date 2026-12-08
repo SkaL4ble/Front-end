@@ -86,15 +86,23 @@
   font-weight: 700;
   line-height: 1;
   color: var(--roxo-escuro1);
-  background-color: var(--branco);
-  border: 1.5px solid rgba(57, 12, 136, 0.35);
+  background-color: transparent;
+  border: 2px solid rgba(57, 12, 136, 0.55);
+  border-bottom-width: 3px;
   border-radius: var(--borda-menor);
   box-shadow: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    border-bottom-width 0.1s ease, transform 0.1s ease;
 }
 
 .chipButtonOutline:hover {
-  background-color: var(--roxo-claro3);
+  background-color: rgba(188, 177, 248, 0.3);
   border-color: var(--roxo-escuro1);
+}
+
+.chipButtonOutline:active {
+  border-bottom-width: 2px;
+  transform: translateY(1px);
 }
 
 .chipButtonActive {
@@ -210,4 +218,16 @@
   font-size: 0.85rem;
   color: var(--preto);
   opacity: 0.78;
+}
+
+/* Notebooks baixos: bloco de código menor ocupa menos altura da página */
+@media (max-height: 820px) {
+  .codeBlock {
+    max-height: 240px;
+    padding: 0.8rem 0.9rem;
+  }
+
+  .sectionStack {
+    gap: 0.7rem;
+  }
 }

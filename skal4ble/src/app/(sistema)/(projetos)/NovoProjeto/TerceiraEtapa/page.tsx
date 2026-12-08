@@ -301,7 +301,7 @@ export default function TerceiraEtapa() {
               ? "Salvando..."
               : "Cadastrando..."
             : modoEdicao
-              ? "Salvar alterações"
+              ? "Salvar Alterações"
               : "Cadastrar"}
         </button>
       </div>

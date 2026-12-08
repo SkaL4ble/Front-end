@@ -67,10 +67,10 @@ export default function RecuperarSenhaPage() {
         <div className={estilos.caixaLogin}>
           <h1 className={estilos.tituloLogin}>
             {senhaRedefinida
-              ? 'Senha redefinida'
+              ? 'Senha Redefinida'
               : etapa === 'solicitar'
                 ? 'Redefinir Senha'
-                : 'Nova senha'}
+                : 'Nova Senha'}
           </h1>
 
           {senhaRedefinida ? (
@@ -78,8 +78,8 @@ export default function RecuperarSenhaPage() {
               <p className={estilos.mensagemSucesso} role="status">
                 {mensagemSucesso || 'Sua senha foi redefinida com sucesso.'}
               </p>
-              <Link href="/login" className={`big-button ${estilos.botaoEntrar}`}>
-                Voltar para o login
+              <Link href="/Login" className={`big-button ${estilos.botaoEntrar}`}>
+                Voltar para o Login
               </Link>
             </div>
           ) : (
@@ -123,7 +123,7 @@ export default function RecuperarSenhaPage() {
                   </div>
 
                   <div className="form-group">
-                    <h3>Nova senha:</h3>
+                    <h3>Nova Senha:</h3>
                     <div className={estilos.campoComIcone}>
                       <Lock className={estilos.iconeEsquerda} size={18} />
                       <input
@@ -159,7 +159,7 @@ export default function RecuperarSenhaPage() {
                       className={`big-button ${estilos.botaoEntrar}`}
                       onClick={avancarParaToken}
                     >
-                      Já tenho o token
+                      Já Tenho o Token
                     </button>
                   ) : (
                     <button
@@ -177,14 +177,14 @@ export default function RecuperarSenhaPage() {
                       className={`big-button ${estilos.botaoEntrar}`}
                       disabled={enviando}
                     >
-                      {enviando ? 'Redefinindo...' : 'Redefinir senha'}
+                      {enviando ? 'Redefinindo...' : 'Redefinir Senha'}
                     </button>
                     <button
                       type="button"
-                      className={estilos.botaoSecundario}
+                      className={`big-button-voltar ${estilos.botaoSecundario}`}
                       onClick={voltarParaEmail}
                     >
-                      Voltar e alterar e-mail
+                      Voltar e Alterar E-mail
                     </button>
                   </>
                 )}

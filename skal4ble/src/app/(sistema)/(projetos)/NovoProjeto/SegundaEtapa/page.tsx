@@ -131,7 +131,7 @@ export default function Etapa2EscopoDetalhes({
                 }}
               >
                 <Plus size={16} strokeWidth={2.4} />
-                Adicionar link
+                Adicionar Link
               </button>
             </div>
 

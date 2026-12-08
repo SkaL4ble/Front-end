@@ -137,7 +137,7 @@ export default function ConfigurarSonarQube({
                   className={styles.chipButton}
                 >
                   <KeyRound size={15} strokeWidth={2.2} />
-                  {gerandoToken ? "Gerando token..." : "Generate a token"}
+                  {gerandoToken ? "Gerando Token..." : "Generate a Token"}
                 </button>
               </div>
 
@@ -216,7 +216,7 @@ export default function ConfigurarSonarQube({
               {tokenConfirmado && !tokenGerado && (
                 <p className={styles.mutedNote}>
                   Token gerado e confirmado. Caso precise de outro, clique em{" "}
-                  <strong>Generate a token</strong> novamente.
+                  <strong>Generate a Token</strong> novamente.
                 </p>
               )}
             </div>
@@ -413,7 +413,7 @@ export default function ConfigurarSonarQube({
               onClick={handlePularClick}
               className="big-button-voltar"
             >
-              Pular por agora
+              Pular por Agora
             </button>
 
             <button type="submit" className="big-button">

@@ -89,6 +89,7 @@
 .tituloLogin {
   font-size: 3.75rem;
   text-align: center;
+  white-space: nowrap;
   margin: 0 0 2.25rem 0;
 }
 
@@ -175,29 +176,18 @@
   font-family: var(--font-sansation), system-ui, sans-serif;
   font-size: 0.9rem;
   line-height: 1.45;
+  color: var(--preto);
 }
 
 .textoAjuda strong {
+  color: var(--roxo-escuro1);
   overflow-wrap: anywhere;
 }
 
 .botaoSecundario {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.45rem 0.8rem;
-  color: var(--roxo-escuro1);
-  background-color: transparent;
-  border: 1px solid var(--roxo-escuro1);
-  border-radius: var(--borda-menor);
-  box-shadow: none;
-  font-family: var(--font-sansation), system-ui, sans-serif;
-  font-size: 0.9rem;
-}
-
-.botaoSecundario:hover {
-  color: var(--branco);
-  background-color: var(--roxo-escuro1);
+  width: 68%;
+  min-width: 13rem;
+  padding: 0.6rem 1.5rem;
 }
 
 .botaoEntrar:disabled {
@@ -214,5 +204,25 @@
   .tituloLogin {
     font-size: 2.75rem;
     margin-bottom: 1.5rem;
+  }
+}
+
+/* Notebooks baixos: mantém o painel flutuante inteiro visível, sem corte nem rolagem */
+@media (max-height: 720px) {
+  .painelLogo {
+    padding: 1.75rem;
+  }
+
+  .painelFormulario {
+    padding: 1.25rem;
+  }
+
+  .tituloLogin {
+    font-size: 2.9rem;
+    margin: 0 0 1.4rem 0;
+  }
+
+  .formulario {
+    gap: 1rem;
   }
 }

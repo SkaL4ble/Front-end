@@ -311,7 +311,7 @@
   overflow-y: auto;
   padding: 1.65rem 1.85rem;
   background-color: var(--branco);
-  border: 1.5px solid var(--roxo-escuro1);
+  border: 1px solid rgba(57, 12, 136, 0.45);
   border-radius: 16px;
   box-shadow: var(--sombra);
 }
@@ -560,5 +560,16 @@
   .infoItem,
   .docRow {
     font-size: 1rem;
+  }
+}
+
+/* Notebooks baixos: gráfico compacto para reduzir a rolagem da página */
+@media (max-height: 820px) {
+  .graficoWrapper {
+    min-height: 250px;
+  }
+
+  .sectionCard {
+    padding: 1.1rem 1.25rem;
   }
 }

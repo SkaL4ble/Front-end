@@ -2,8 +2,8 @@ import {
     Usuario,
     CriarFuncionario,
     AtualizarFuncionario,
-} from "../../@types/usuario";
-import { api } from "./api";
+} from "../@types/usuario";
+import { api } from "./api/api";
 
 export interface FiltroListarUsuarios {
     nome?: string;

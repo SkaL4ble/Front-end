@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api } from "./api/api";
 import { TipoProjeto } from "@/src/@types/projeto";
 
 export const TipoProjetoService = {

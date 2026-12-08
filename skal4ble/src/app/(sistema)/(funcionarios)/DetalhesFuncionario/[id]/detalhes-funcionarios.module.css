@@ -89,7 +89,7 @@
   position: absolute;
   top: calc(100% + 0.4rem);
   right: 0;
-  min-width: 220px;
+  min-width: 13.75rem;
   padding: 0.4rem;
   border-radius: var(--borda-menor);
   background-color: var(--branco);
@@ -458,7 +458,7 @@
   overflow-y: auto;
   padding: 1.65rem 1.85rem;
   background-color: var(--branco);
-  border: 1.5px solid var(--roxo-escuro1);
+  border: 1px solid rgba(57, 12, 136, 0.45);
   border-radius: 16px;
   box-shadow: var(--sombra);
 }
@@ -707,6 +707,36 @@
   outline: none;
 }
 
+.campoDataEdicao {
+  flex: 1;
+  min-width: 0;
+}
+
+.campoDataEdicao :global(.input-card.datepicker-trigger) {
+  height: auto;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.campoDataEdicao :global(.input-card.datepicker-trigger:hover),
+.campoDataEdicao :global(.input-card.datepicker-trigger:active),
+.campoDataEdicao :global(.input-card.datepicker-trigger.is-open),
+.campoDataEdicao :global(.input-card.datepicker-trigger:focus-visible) {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.campoDataEdicao :global(.datepicker-trigger-left .datepicker-icon) {
+  display: none;
+}
+
 .feedbackEdicao {
   margin: 0.75rem 0 0;
   padding: 0.65rem 1rem;
@@ -735,4 +765,15 @@
 .dropdownItem:disabled:hover {
   background-color: transparent;
   color: var(--preto);
+}
+
+/* Notebooks baixos: área de gráfico compacta para reduzir a rolagem da página */
+@media (max-height: 820px) {
+  .areaInterna {
+    min-height: 250px;
+  }
+
+  .palcoBarrasA {
+    min-height: 130px;
+  }
 }

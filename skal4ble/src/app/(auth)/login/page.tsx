@@ -41,7 +41,7 @@ export default function loginPage() {
     setErro('');
     setCarregandoGitHub(true);
 
-    const redirectUri = `${window.location.origin}/github/callback`;
+    const redirectUri = `${window.location.origin}/github/Callback`;
     const scope = 'read:user user:email';
 
     window.location.href = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}`;
@@ -116,12 +116,11 @@ export default function loginPage() {
               </div>
 
               <div className={estilos.linhaRecuperarSenha}>
-                {/* Confirme se a rota oficial do projeto é /recuperar-senha ou /redefinicao-senha */}
                 <Link
-                  href="/recuperar-senha"
+                  href="/RedefinirSenha"
                   className={estilos.linkRecuperarSenha}
                 >
-                  Esqueceu sua senha?
+                  Esqueceu Sua Senha?
                 </Link>
               </div>
             </div>

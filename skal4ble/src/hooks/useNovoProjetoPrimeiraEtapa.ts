@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { StatusProjeto, TipoProjeto } from "@/src/@types/projeto";
-import { StatusProjetoService } from "@/src/services/api/statusProjetoService";
-import { TipoProjetoService } from "@/src/services/api/tipoProjetoService";
+import { StatusProjetoService } from "@/src/services/statusProjetoService";
+import { TipoProjetoService } from "@/src/services/tipoProjetoService";
 import { Tecnologia } from "@/src/@types/tecnologia";
-import { tecnologiaService } from "@/src/services/api/tecnologiaService";
-import { projetoService } from "@/src/services/api/projetoService";
+import { tecnologiaService } from "@/src/services/tecnologiaService";
+import { projetoService } from "@/src/services/projetoService";
 import {
   carregarDraftNovoProjeto,
   salvarDraftNovoProjeto,

@@ -23,10 +23,10 @@ import {
   PieDataItem,
 } from "@/src/components/ui/(graficos)/pie/CustomPieChart";
 import { Projeto } from "@/src/@types/projeto";
-import { projetoService } from "@/src/services/api/projetoService";
+import { projetoService } from "@/src/services/projetoService";
 import styles from "./DetalhesProjeto.module.css";
 import { IssuesNumero, IssueSonar } from "@/src/@types/sonarqube";
-import { sonarQubeFrontService } from "@/src/services/api/sonarQubeService";
+import { sonarQubeFrontService } from "@/src/services/sonarQubeService";
 import { usuarioEhTechLead } from "@/src/utils/auth";
 
 interface FerramentaProjeto {
@@ -227,14 +227,14 @@ export default function DetalhesProjetoPage() {
               className="big-button"
               style={{ width: "fit-content", padding: "0.55rem 1.5rem" }}
             >
-              Tentar novamente
+              Tentar Novamente
             </button>
             <Link
               href="/ListaProjetos"
               className="big-button"
               style={{ width: "fit-content", padding: "0.55rem 1.5rem" }}
             >
-              Voltar para a lista
+              Voltar para a Lista
             </Link>
           </div>
         </div>
@@ -277,7 +277,7 @@ export default function DetalhesProjetoPage() {
             className={styles.editBtn}
           >
             <Pencil size={22} />
-            <span>Editar projeto</span>
+            <span>Editar Projeto</span>
           </Link>
         )}
       

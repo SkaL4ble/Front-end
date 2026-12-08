@@ -18,7 +18,7 @@ export default function GlobalError({
     <ErrorScreen
       code="500"
       badge="Falha Inesperada"
-      title="Algo deu errado"
+      title="Algo Deu Errado"
       description="Ocorreu um erro ao carregar esta tela. Você pode tentar recarregar o módulo ou voltar para a área principal."
       digest={error.digest}
       reset={reset}

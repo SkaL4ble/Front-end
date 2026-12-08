@@ -52,8 +52,8 @@
   right: 0;
   top: calc(100% + 0.45rem);
   z-index: 30;
-  min-width: 230px;
-  max-height: 260px;
+  min-width: 14.375rem;
+  max-height: 16.25rem;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -134,7 +134,7 @@
 }
 
 .inputEdicao {
-  min-width: 190px;
+  min-width: 11.875rem;
   flex: 1;
   padding: 0.5rem 0.75rem;
   border-radius: var(--borda-menor);
@@ -168,6 +168,11 @@
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.campoDataEdicao {
+  flex: 1 1 11.875rem;
+  min-width: 11.875rem;
 }
 
 .acoesEdicao {
@@ -300,22 +305,16 @@
   background-color: rgba(188, 177, 248, 0.35);
 }
 
-/* Lista de cards: mostra N tickets de uma vez e rola o resto (sem limite real de dados) */
+/* Lista de cards: ocupa a altura restante da coluna e só rola quando o conteúdo excede */
 .cardsList {
-  --tickets-visiveis: 5;   /* quantos aparecem antes de rolar */
-  --altura-card: 11rem;    /* ajuste para a altura real do card de ticket */
   --espaco-cards: 0.75rem;
 
   display: flex;
   flex-direction: column;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-height: 0;
   width: 100%;
   gap: var(--espaco-cards);
-  max-height: calc(
-    var(--tickets-visiveis) * var(--altura-card) +
-    (var(--tickets-visiveis) - 1) * var(--espaco-cards) + 0.5rem
-  );
   overflow-y: auto;        /* a scrollbar roxa do globals aparece aqui */
   overflow-x: hidden;
   scrollbar-gutter: stable;
@@ -344,4 +343,48 @@
   font-family: var(--font-sansation), system-ui, sans-serif;
   font-size: 0.9rem;
   font-weight: 700;
+}
+
+/*? ============================ */
+/*?   Responsividade do quadro   */
+/*? ============================ */
+
+@media (max-width: 1440px) {
+  .board {
+    gap: 0.8rem;
+  }
+
+  .columnCard {
+    min-width: 205px;
+    padding: 0.85rem;
+  }
+}
+
+@media (max-width: 1180px) {
+  .columnCard {
+    min-width: 190px;
+    padding: 0.75rem;
+  }
+}
+
+@media (max-height: 820px) {
+  .board {
+    gap: 0.75rem;
+    padding: 0.35rem 0.25rem;
+  }
+
+  .columnCard {
+    padding: 0.7rem 0.8rem;
+  }
+
+  .cardsList {
+    --espaco-cards: 0.6rem;
+    margin: 0.5rem 0;
+  }
+
+  .painelEdicao {
+    gap: 0.5rem;
+    padding: 0.55rem 0.8rem;
+    margin-bottom: 0.5rem;
+  }
 }

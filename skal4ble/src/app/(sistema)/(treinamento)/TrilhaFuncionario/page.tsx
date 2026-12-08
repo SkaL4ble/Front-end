@@ -13,7 +13,7 @@ import type {
 import {
   obterGameficacaoPorFuncionario,
   obterUsuarioTrilha,
-} from '@/src/services/api/gameficacaoService';
+} from '@/src/services/gameficacaoService';
 
 type ModoTrilha = 'geral' | 'backend' | 'frontend';
 
@@ -447,7 +447,7 @@ export default function TrilhaFuncionarioPage() {
               onClick={() => setModalAberto(true)}
               className={styles.modalTriggerBtn}
             >
-              Ver progresso e recomendações
+              Ver Progresso e Recomendações
             </button>
           </div>
 

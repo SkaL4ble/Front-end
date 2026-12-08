@@ -4,7 +4,7 @@ import {
   TicketResponse,
   UpdateTicketPayload,
 } from "@/src/@types/ticket";
-import { api } from "./api";
+import { api } from "./api/api";
 
 // Monta uma mensagem de erro informativa a partir da resposta da API:
 // "<mensagem padrão> (HTTP <status>) - <detalhe>"

@@ -16,7 +16,7 @@ interface ErrorScreenProps {
 export function ErrorScreen({
   code = 'ERRO',
   badge = 'Falha no Sistema',
-  title = 'Algo deu errado',
+  title = 'Algo Deu Errado',
   description = 'Não foi possível concluir esta ação ou acessar a página solicitada no SkaL4ble.',
   digest,
   embedded = false,

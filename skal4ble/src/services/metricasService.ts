@@ -1,5 +1,5 @@
 import { Metricas } from "@/src/@types/metricas";
-import { api } from "./api";
+import { api } from "./api/api";
 
 export const MetricasService = {
     async ObterMetricaPorId(id: string): Promise<Metricas> {

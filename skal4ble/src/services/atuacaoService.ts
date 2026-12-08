@@ -1,5 +1,5 @@
 import { atuacao } from "@/src/@types/atuacao";
-import { api } from "./api";
+import { api } from "./api/api";
 
 export const atuacaoService = {
     async ListarAtuacao(): Promise<atuacao[]> {

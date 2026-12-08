@@ -113,8 +113,8 @@ export const ListaF: React.FC<ListaFProps> = ({
         className={styles.headerGrid}
         style={{
           gridTemplateColumns:
-            "minmax(210px, 1.5fr) repeat(4, minmax(120px, 1fr)) 88px",
-          minWidth: "850px",
+            "minmax(13.125rem, 1.5fr) repeat(4, minmax(7.5rem, 1fr)) 5.5rem",
+          minWidth: "53.125rem",
         }}
       >
         <span>Nome</span>
@@ -160,8 +160,8 @@ export const ListaF: React.FC<ListaFProps> = ({
                 style={{
                   cursor: isClickable ? "pointer" : "default",
                   gridTemplateColumns:
-                    "minmax(210px, 1.5fr) repeat(4, minmax(120px, 1fr)) 88px",
-                  minWidth: "850px",
+                    "minmax(13.125rem, 1.5fr) repeat(4, minmax(7.5rem, 1fr)) 5.5rem",
+                  minWidth: "53.125rem",
                 }}
               >
                 <div className={styles.nameCell}>

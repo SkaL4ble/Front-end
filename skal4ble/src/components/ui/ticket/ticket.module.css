@@ -24,6 +24,15 @@
   cursor: grabbing;
 }
 
+/* Notebooks baixos: card mais compacto para caber mais tickets na coluna */
+@media (max-height: 820px) {
+  .ticket {
+    gap: 0.45rem;
+    padding: 0.7rem 0.85rem;
+    border-left-width: 6px;
+  }
+}
+
 /* Cores na borda esquerda conforme a coluna */
 .bordaPendente {
   border-left-color: var(--amarelo2);

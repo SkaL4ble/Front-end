@@ -1,6 +1,6 @@
 import { Projeto } from "@/src/@types/projeto";
 import { DraftNovoProjeto } from "@/src/@types/novo-projeto-draft";
-import { api } from "./api";
+import { api } from "./api/api";
 
 function montarFormData(dados: DraftNovoProjeto): FormData {
   const formData = new FormData();

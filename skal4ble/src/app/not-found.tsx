@@ -5,7 +5,7 @@ export default function NotFound() {
     <ErrorScreen
       code="404"
       badge="Rota Inexistente"
-      title="Página não encontrada"
+      title="Página Não Encontrada"
       description="O endereço que você tentou acessar não existe, foi movido ou está temporariamente indisponível."
     />
   );

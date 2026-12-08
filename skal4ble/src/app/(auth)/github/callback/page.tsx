@@ -11,7 +11,7 @@ export default function GitHubCallbackPage() {
   const [erro, setErro] = useState<string | null>(null);
 
 
- useEffect(() => {
+useEffect(() => {
 
 const code = new URLSearchParams(window.location.search).get("code");
 
@@ -97,7 +97,7 @@ setErro(error instanceof Error ? error.message : "Não foi possível entrar com 
               className="text-xl md:text-2xl font-bold mb-3 not-italic"
               style={{ color: 'var(--preto)' }}
             >
-              Falha no login com GitHub
+              Falha no Login com GitHub
             </h2>
 
             <p

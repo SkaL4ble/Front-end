@@ -1,5 +1,5 @@
 import { TipoTicket } from "@/src/@types/tipo-ticket";
-import { api } from "./api";
+import { api } from "./api/api";
 
 export const tipoTicketService = {
   async listarTipos(): Promise<TipoTicket[]> {

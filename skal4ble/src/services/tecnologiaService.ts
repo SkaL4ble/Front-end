@@ -1,5 +1,5 @@
 import { Tecnologia } from "@/src/@types/tecnologia";
-import { api } from "./api";
+import { api } from "./api/api";
 
 export const tecnologiaService = {
     async ListarTecnologias(): Promise<Tecnologia[]> {

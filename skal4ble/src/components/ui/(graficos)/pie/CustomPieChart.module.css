@@ -99,7 +99,7 @@
   background-color: rgba(255, 253, 244, 0.88) !important; /* --branco translúcido */
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 0.15rem solid var(--roxo-escuro1, #390c88) !important;
+  border: 1px solid rgba(57, 12, 136, 0.45) !important;
   border-radius: var(--borda-menor, 10px) !important;
   box-shadow: var(--sombra, 0px 4px 10px 0px rgba(17, 14, 0, 0.35)) !important;
   font-family: var(--font-sansation), system-ui, sans-serif !important;

@@ -7,6 +7,15 @@
   }
 }
 
+/*? ================================================== */
+/*?   Escala fluida (telas menores que 1920x1080)      */
+/*? ================================================== */
+/* Todo o layout é baseado em rem; reduzir a raiz      */
+/* encolhe tipografia, paddings e gaps de uma vez só.  */
+html {
+  font-size: clamp(14px, calc(0.3125vw + 10px), 16px);
+}
+
 /*? ===================== */
 /*?   Animações Globais   */
 /*? ===================== */
@@ -216,9 +225,10 @@ button {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background-color: rgba(255, 253, 244, 0.75);
+  background-color: transparent;
   color: var(--preto);
-  border: 1.5px solid var(--roxo-escuro1);
+  border: 2px solid var(--roxo-escuro1);
+  border-bottom-width: 4px;
   padding: 0.6rem 1.5rem;
   font-size: 1.1rem;
   font-weight: 700;
@@ -226,15 +236,18 @@ button {
   border-radius: 12px;
   box-shadow: none;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease,
+    border-bottom-width 0.1s ease, transform 0.1s ease;
 
   &:hover {
-    background-color: var(--roxo-claro3);
+    background-color: rgba(188, 177, 248, 0.28);
   }
 
   &:active {
     background-color: var(--roxo-claro2);
     color: var(--preto);
+    border-bottom-width: 2px;
+    transform: translateY(2px);
   }
 }
 
@@ -438,7 +451,7 @@ header {
   background-color: var(--branco);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 0.15rem solid var(--roxo-escuro1);
+  border: 1px solid rgba(57, 12, 136, 0.45);
   border-radius: var(--borda);
   box-shadow: var(--sombra);
   animation: filterDropDown 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -837,7 +850,7 @@ header {
   background-color: var(--branco);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 0.15rem solid var(--roxo-escuro1);
+  border: 1px solid rgba(57, 12, 136, 0.45);
   border-radius: var(--borda);
   box-shadow: var(--sombra);
   animation: filterDropDown 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -1080,7 +1093,7 @@ header {
   background-color: var(--branco);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 0.15rem solid var(--roxo-escuro1);
+  border: 1px solid rgba(57, 12, 136, 0.45);
   border-radius: 16px;
   box-shadow: var(--sombra);
   animation: filterDropDown 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -1537,7 +1550,7 @@ header {
 .select::picker(select) {
   appearance: base-select;
   background-color: var(--branco);
-  border: 0.15rem solid var(--roxo-escuro1);
+  border: 1px solid rgba(57, 12, 136, 0.45);
   border-radius: var(--borda-menor);
   box-shadow: var(--sombra);
   padding: 0.25rem;
@@ -1714,7 +1727,7 @@ header {
   flex-direction: column;
   gap: 0.3rem;
   background-color: var(--branco, #fffdf4);
-  border: 2px solid var(--roxo-escuro1, #390c88);
+  border: 1px solid rgba(57, 12, 136, 0.45);
   border-radius: 12px;
   box-shadow: 0 12px 32px rgba(17, 14, 0, 0.22);
   padding: 0.55rem 0.65rem;
@@ -1931,11 +1944,13 @@ header {
     padding: 1.15rem 1.75rem;
   }
 
-  .header-form {
+  .header-form,
+  .header-projetos {
     margin-bottom: 0.65rem;
     padding-bottom: 0.4rem;
   }
 
+  .header-projetos h1,
   .header-form h1 {
     font-size: 2.15rem;
   }

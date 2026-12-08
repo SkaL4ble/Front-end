@@ -3,10 +3,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styles from './to-do.module.css';
 import Ticket, { PrioridadeTicket, StatusTicket } from '@/src/components/ui/ticket/ticket';
-import { ticketService } from '@/src/services/api/ticketService';
-import { projetoService } from '@/src/services/api/projetoService';
-import { UsuarioService } from '@/src/services/api/UsuarioService';
-import { tipoTicketService } from '@/src/services/api/tipoTicketService';
+import { ticketService } from '@/src/services/ticketService';
+import { projetoService } from '@/src/services/projetoService';
+import { UsuarioService } from '@/src/services/UsuarioService';
+import { tipoTicketService } from '@/src/services/tipoTicketService';
+import { CustomDatePicker } from '@/src/components/ui/date/CustomDatePicker';
 import { obterUsuarioIdLogado, usuarioEhTechLead } from '@/src/utils/auth';
 import { TicketResponse } from '@/src/@types/ticket';
 import { Projeto } from '@/src/@types/projeto';
@@ -1048,7 +1049,7 @@ export default function ToDoPage() {
 
       {criandoStatus && (
         <form onSubmit={criarTicketNoProjeto} className={styles.painelEdicao}>
-          <span className={styles.painelTitulo}>Novo ticket · {criandoStatus}</span>
+          <span className={styles.painelTitulo}>Novo Ticket · {criandoStatus}</span>
 
           <div className={styles.camposEdicao}>
             <input
@@ -1110,14 +1111,13 @@ export default function ToDoPage() {
               ))}
             </select>
 
-            <input
-              type="date"
-              className={styles.selectEdicao}
-              value={novoPrazo}
-              min={chaveHojeLocal()}
-              onChange={(e) => setNovoPrazo(e.target.value)}
-              aria-label="Prazo do novo ticket"
-            />
+            <div className={styles.campoDataEdicao}>
+              <CustomDatePicker
+                value={novoPrazo}
+                onChange={setNovoPrazo}
+                minDate={chaveHojeLocal()}
+              />
+            </div>
           </div>
 
           <div className={styles.acoesEdicao}>
@@ -1218,13 +1218,12 @@ export default function ToDoPage() {
                 )}
             </select>
 
-            <input
-              type="date"
-              className={styles.selectEdicao}
-              value={prazoEditando}
-              onChange={(e) => setPrazoEditando(e.target.value)}
-              aria-label="Prazo do ticket"
-            />
+            <div className={styles.campoDataEdicao}>
+              <CustomDatePicker
+                value={prazoEditando}
+                onChange={setPrazoEditando}
+              />
+            </div>
 
             <select
               className={styles.selectEdicao}
@@ -1250,7 +1249,7 @@ export default function ToDoPage() {
                 confirmandoDeleteId === ticketEditandoId ? styles.btnDeleteConfirmar : ''
               }`}
             >
-              {confirmandoDeleteId === ticketEditandoId ? 'Confirmar excluir' : 'Excluir'}
+              {confirmandoDeleteId === ticketEditandoId ? 'Confirmar Excluir' : 'Excluir'}
             </button>
 
             <button
@@ -1276,7 +1275,7 @@ export default function ToDoPage() {
       {ticketTransferindoId && (
         <form onSubmit={enviarTransferencia} className={styles.painelEdicao}>
           <span className={styles.painelTitulo}>
-            Pedir transferência · #{ticketTransferindoId}
+            Pedir Transferência · #{ticketTransferindoId}
             {ticketTransferindo?.nomeUsuarioResponsavel
               ? ` · de ${ticketTransferindo.nomeUsuarioResponsavel}`
               : ''}
@@ -1318,7 +1317,7 @@ export default function ToDoPage() {
             </button>
 
             <button type="submit" className="big-button" disabled={salvandoTransferencia}>
-              <span>{salvandoTransferencia ? 'Enviando...' : 'Pedir transferência'}</span>
+              <span>{salvandoTransferencia ? 'Enviando...' : 'Pedir Transferência'}</span>
             </button>
           </div>
         </form>

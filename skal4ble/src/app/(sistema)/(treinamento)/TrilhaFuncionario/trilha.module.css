@@ -103,8 +103,8 @@
 }
 
 .currentEloImg {
-  width: 92px;
-  height: 108px;
+  width: 5.75rem;
+  height: 6.75rem;
   object-fit: contain;
   filter: drop-shadow(0 4px 10px rgba(57, 12, 136, 0.22));
 }
@@ -480,7 +480,7 @@ button.itemSelected .eloTierTitle {
   max-height: 85vh;
   overflow-y: auto;
   background-color: var(--branco);
-  border: 2px solid var(--roxo-escuro1);
+  border: 1px solid rgba(57, 12, 136, 0.45);
   border-radius: var(--borda-menor);
   padding: 1.5rem 1.75rem;
   box-shadow: 0 16px 40px rgba(17, 14, 0, 0.3);
@@ -570,5 +570,17 @@ button.itemSelected .eloTierTitle {
 @media (max-width: 960px) {
   .topRow {
     flex-direction: column;
+  }
+}
+
+/* Notebooks baixos: cabeçalho de elo mais compacto */
+@media (max-height: 820px) {
+  .currentEloImg {
+    width: 4.75rem;
+    height: 5.5rem;
+  }
+
+  .eloBigName {
+    font-size: 2.9rem;
   }
 }

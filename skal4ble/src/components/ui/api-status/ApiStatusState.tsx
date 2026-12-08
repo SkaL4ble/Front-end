@@ -48,7 +48,7 @@ export function ApiStatusState({
           className="big-button"
           style={{ width: "fit-content", padding: "0.55rem 1.5rem" }}
         >
-          Tentar novamente
+          Tentar Novamente
         </button>
       )}
     </div>

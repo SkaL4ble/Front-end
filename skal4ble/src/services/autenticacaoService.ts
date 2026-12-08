@@ -1,6 +1,6 @@
 import secureLocalStorage from "react-secure-storage";
 import { Login, LoginResponse } from "@/src/@types/autenticacao";
-import { api } from "./api";
+import { api } from "./api/api";
 
 export const NEXT_PUBLIC_TOKEN_KEY = "Token";
 

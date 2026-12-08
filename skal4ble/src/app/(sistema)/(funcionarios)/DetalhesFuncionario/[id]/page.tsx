@@ -19,6 +19,7 @@ import {
 
 import estilos from "./detalhes-funcionarios.module.css";
 import { InitialsAvatar } from "@/src/components/ui/avatar/InitialsAvatar";
+import { CustomDatePicker } from "@/src/components/ui/date/CustomDatePicker";
 
 import { Usuario } from "@/src/@types/usuario";
 import { Metricas } from "@/src/@types/metricas";
@@ -28,10 +29,10 @@ import { usuarioEhTechLead } from "@/src/utils/auth";
 
 import { useParams } from "next/navigation";
 
-import { UsuarioService } from "@/src/services/api/UsuarioService";
-import { MetricasService } from "@/src/services/api/metricasService";
-import { cargoService } from "@/src/services/api/cargoService";
-import { AtuacaoService } from "@/src/services/api/atuacaoService";
+import { UsuarioService } from "@/src/services/UsuarioService";
+import { MetricasService } from "@/src/services/metricasService";
+import { cargoService } from "@/src/services/cargoService";
+import { AtuacaoService } from "@/src/services/atuacaoService";
 
 type PeriodoKey = "30d" | "90d" | "12m";
 
@@ -638,7 +639,7 @@ export default function DetalhesFuncionariosPage() {
                   onClick={handleAtivarEdicao}
                   disabled={editando || salvandoEdicao}
                 >
-                  <span>Habilitar edição dos campos</span>
+                  <span>Habilitar Edição dos Campos</span>
                 </button>
 
                 <button
@@ -648,7 +649,7 @@ export default function DetalhesFuncionariosPage() {
                   disabled={!editando || salvandoEdicao}
                 >
                   <span>
-                    {salvandoEdicao ? "Salvando..." : "Salvar alterações"}
+                    {salvandoEdicao ? "Salvando..." : "Salvar Alterações"}
                   </span>
                 </button>
 
@@ -658,7 +659,7 @@ export default function DetalhesFuncionariosPage() {
                   onClick={handleCancelarEdicao}
                   disabled={!editando || salvandoEdicao}
                 >
-                  <span>Restaurar valores originais</span>
+                  <span>Restaurar Valores Originais</span>
                 </button>
               </div>
             )}
@@ -868,18 +869,17 @@ export default function DetalhesFuncionariosPage() {
                         size={20}
                         strokeWidth={2.2}
                       />
-                      <input
-                        type="date"
-                        value={formEdicao.dataAdmissao}
-                        onChange={(event) =>
-                          setFormEdicao((prev) => ({
-                            ...prev,
-                            dataAdmissao: event.target.value,
-                          }))
-                        }
-                        className={estilos.inputEdicao}
-                        aria-label="Data de admissão do funcionário"
-                      />
+                      <div className={estilos.campoDataEdicao}>
+                        <CustomDatePicker
+                          value={formEdicao.dataAdmissao}
+                          onChange={(valor) =>
+                            setFormEdicao((prev) => ({
+                              ...prev,
+                              dataAdmissao: valor,
+                            }))
+                          }
+                        />
+                      </div>
                     </div>
                   </div>
                 </>

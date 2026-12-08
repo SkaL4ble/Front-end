@@ -2,7 +2,7 @@
 
 import { jwtDecode } from "jwt-decode";
 import { AuthContextData, Login, UsuarioAuth, UsuarioPayload } from "../@types/autenticacao";
-import { autenticacaoService, NEXT_PUBLIC_TOKEN_KEY} from "../services/api/autenticacaoService";
+import { autenticacaoService, NEXT_PUBLIC_TOKEN_KEY} from "../services/autenticacaoService";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import secureLocalStorage from "react-secure-storage";
 import { useRouter } from "next/navigation";
@@ -77,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         secureLocalStorage.removeItem(NEXT_PUBLIC_TOKEN_KEY);
         setToken(null);
         setUsuario(null);
-        router.replace("/login");
+        router.replace("/Login");
     }
 
     return (

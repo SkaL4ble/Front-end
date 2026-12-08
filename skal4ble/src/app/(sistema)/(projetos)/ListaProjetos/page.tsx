@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect, useCallback, useRef } from "react"
 import { useRouter, useSearchParams } from "next/navigation";
 import { ListaP } from "@/src/components/ui/(listas)/lista-projetos/lista";
 import { Projeto } from "@/src/@types/projeto";
-import { projetoService } from "@/src/services/api/projetoService";
+import { projetoService } from "@/src/services/projetoService";
 import FilterMenu, { FilterField } from "@/src/components/ui/filter/FilterMenu";
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
@@ -159,7 +159,7 @@ export default function ListagemProjetos() {
         await fetchProjects();
       } catch (err) {
         console.error(err);
-        router.replace("/login?error=github_failed");
+        router.replace("/Login?error=github_failed");
       }
     }
 

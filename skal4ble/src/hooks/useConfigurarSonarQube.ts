@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useCallback, useEffect, useRef } from "react";
 import { api } from "@/src/services/api/api";
-import { projetoService } from "@/src/services/api/projetoService";
+import { projetoService } from "@/src/services/projetoService";
 
 export type SonarWorkflowTipo = "Maven" | "JS/TS & Web" | ".NET";
 export type SonarRunnerOS = "Linux" | "Windows" | "macOS";

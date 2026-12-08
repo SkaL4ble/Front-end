@@ -227,7 +227,7 @@ export default function CadastroProjetos() {
                           onClick={limparTechs}
                           className="filters-clear-btn"
                         >
-                          Limpar tudo
+                          Limpar Tudo
                         </button>
                       )}
                     </div>
@@ -381,7 +381,7 @@ export default function CadastroProjetos() {
             {salvando
               ? "Salvando..."
               : modoEdicao
-                ? "Salvar alterações"
+                ? "Salvar Alterações"
                 : "Avançar"}
           </button>
         </div>

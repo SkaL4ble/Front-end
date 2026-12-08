@@ -16,9 +16,10 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-import { cargoService } from "@/src/services/api/cargoService";
-import { atuacaoService } from "@/src/services/api/atuacaoService";
-import { UsuarioService } from '@/src/services/api/UsuarioService';
+import { cargoService } from "@/src/services/cargoService";
+import { atuacaoService } from "@/src/services/atuacaoService";
+import { UsuarioService } from '@/src/services/UsuarioService';
+import { CustomDatePicker } from "@/src/components/ui/date/CustomDatePicker";
 
 import styles from "./NF.module.css";
 
@@ -59,6 +60,8 @@ export default function CadastroFuncionarios() {
   const router = useRouter();
 
   const [nomePreview, setNomePreview] = useState("");
+
+  const [dataAdmissao, setDataAdmissao] = useState("");
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -204,6 +207,8 @@ export default function CadastroFuncionarios() {
 
       // Limpar formulário
       form.reset();
+
+      setDataAdmissao("");
 
       setNomePreview("");
     } catch (error) {
@@ -494,11 +499,12 @@ export default function CadastroFuncionarios() {
                   <span className="required-mark">*</span>
                 </label>
 
-                <input
+                <CustomDatePicker
                   id="dataAdmissao"
-                  type="date"
                   name="dataAdmissao"
-                  className="input-card"
+                  value={dataAdmissao}
+                  onChange={setDataAdmissao}
+                  placeholder="dd/mm/aaaa"
                   required
                 />
               </div>

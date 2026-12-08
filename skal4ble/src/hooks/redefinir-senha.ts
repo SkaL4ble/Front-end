@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { redefinicao, solicitacao } from '@/src/@types/redefinicao-senha';
-import { autenticacaoService } from '@/src/services/api/redefinirSenhaService';
+import { autenticacaoService } from '@/src/services/redefinirSenhaService';
 
 const MENSAGEM_PADRAO_SOLICITACAO =
   'Se o e-mail estiver cadastrado, enviaremos as instruções.';
