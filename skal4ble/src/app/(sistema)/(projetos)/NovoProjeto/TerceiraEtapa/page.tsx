@@ -7,6 +7,7 @@ import {
   normalizeText,
 } from "@/src/hooks/useNovoProjetoTerceiraEtapa";
 import ConfigurarSonarQube from "@/src/app/(sistema)/(projetos)/ConfigurarSonarQube/page";
+import { ApiStatusState } from "@/src/components/ui/api-status/ApiStatusState";
 
 export default function TerceiraEtapa() {
   const {
@@ -80,17 +81,6 @@ export default function TerceiraEtapa() {
           <label htmlFor="pesquisa" className="label">
             Pesquise...
           </label>
-
-          {searchQuery && (
-            <button
-              type="button"
-              className="search-clear-btn"
-              onClick={() => setSearchQuery("")}
-              aria-label="Limpar pesquisa"
-            >
-              ×
-            </button>
-          )}
         </div>
 
         {/* Menu de filtros */}
@@ -240,16 +230,7 @@ export default function TerceiraEtapa() {
         }}
       >
         {isLoading ? (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              height: "100%",
-            }}
-          >
-            <p>Carregando funcionários...</p>
-          </div>
+          <ApiStatusState loading loadingText="Carregando funcionários" />
         ) : loadError ? (
           <p role="alert" style={{ color: "#f87171" }}>
             {loadError}

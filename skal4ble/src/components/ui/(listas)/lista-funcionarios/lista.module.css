@@ -31,12 +31,12 @@
 
 /* Compensa o padding lateral do scrollContainer + card + barra de rolagem */
 .headerGrid {
-  padding: 0 3.375rem 0.75rem 2.25rem;
+  padding: 0 3.25rem 0.7rem 2.25rem;
   color: var(--roxo-escuro1, #390c88);
   font-family: var(--font-chakra-petch), system-ui, sans-serif;
   font-weight: 700;
-  font-size: 1.3rem;
-  margin-left: 2%;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
 }
 
 /* Alinha o título "Nome" exatamente acima do texto do nome, encostado no início da linha */
@@ -70,6 +70,7 @@
 
 .rowCard:hover {
   transform: translateY(-2px);
+  background-color: rgba(229, 220, 249, 0.45);
 }
 
 /* Avatar + nome ancorados no início (esquerda) do card */
@@ -128,8 +129,11 @@
 }
 
 .selectedCard {
-  outline: 2px solid var(--roxo-escuro1, #390c88);
-  background-color: var(--roxo-claro3, #f3eefc);
+  background-color: var(--roxo-claro3, #e5dcf9);
+}
+
+.selectedCard:hover {
+  background-color: var(--roxo-claro3, #e5dcf9);
 }
 
 .emptyState {

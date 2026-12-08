@@ -101,6 +101,7 @@ export function CustomPieChart({
             cornerRadius: 5,
             startAngle: 0,
             endAngle: 360,
+            valueFormatter: (item) => `${item.value}%`,
             highlightScope: { fade: "global", highlight: "item" },
           },
         ]}
@@ -110,7 +111,7 @@ export function CustomPieChart({
             position: { vertical: "bottom", horizontal: "center" },
           },
           tooltip: {
-            disablePortal: true,
+            disablePortal: false,
           },
         }}
       />

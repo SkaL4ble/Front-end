@@ -13,6 +13,8 @@ import FilterMenu, {
     FilterField,
 } from "@/src/components/ui/filter/FilterMenu";
 
+import { ApiStatusState } from "@/src/components/ui/api-status/ApiStatusState";
+
 import { UsuarioService } from '@/src/services/UsuarioService';
 import { cargoService } from "@/src/services/cargoService";
 import { atuacaoService } from "@/src/services/atuacaoService";
@@ -64,14 +66,13 @@ export default function ListagemFuncionarios() {
 
     // Carregamento
     const [isLoading, setIsLoading] = useState(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
+    const [recarregar, setRecarregar] = useState(0);
     const [isLoadingFilters, setIsLoadingFilters] = useState(true);
 
     // Pesquisa e filtros
     const [searchQuery, setSearchQuery] = useState("");
     const [filters, setFilters] = useState(INITIAL_FILTERS);
-
-    // Funcionário selecionado
-    const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
 
     // ==========================================
     // CARREGAR FUNCIONÁRIOS
@@ -83,6 +84,7 @@ export default function ListagemFuncionarios() {
         async function fetchMembers() {
             try {
                 setIsLoading(true);
+                setLoadError(null);
 
                 const response = await UsuarioService.ListarUsuarios({
                     nome: "",
@@ -131,7 +133,7 @@ export default function ListagemFuncionarios() {
 
                             name: nomeUsuario,
 
-                            github: item.nomeGithub ?? "",
+                            github: item.nomeGit ?? item.nomeGithub ?? "",
 
                             role: nomeCargo,
 
@@ -151,6 +153,12 @@ export default function ListagemFuncionarios() {
                     "Erro ao carregar funcionários:",
                     error
                 );
+
+                if (ativo) {
+                    setLoadError(
+                        "Não foi possível carregar os funcionários."
+                    );
+                }
             } finally {
                 if (ativo) {
                     setIsLoading(false);
@@ -163,7 +171,7 @@ export default function ListagemFuncionarios() {
         return () => {
             ativo = false;
         };
-    }, []);
+    }, [recarregar]);
 
     // ==========================================
     // CARREGAR CARGOS E ATUAÇÕES
@@ -351,18 +359,6 @@ export default function ListagemFuncionarios() {
     }, [searchQuery, filters, members]);
 
     // ==========================================
-    // SELECIONAR FUNCIONÁRIO
-    // ==========================================
-
-    const handleSelectMember = (member: Usuario) => {
-        setSelectedMemberId((prev) =>
-            prev === member.usuarioId
-                ? null
-                : member.usuarioId
-        );
-    };
-
-    // ==========================================
     // TELA
     // ==========================================
 
@@ -406,17 +402,6 @@ export default function ListagemFuncionarios() {
                         Pesquise...
                     </label>
 
-                    {searchQuery && (
-                        <button
-                            type="button"
-                            className="search-clear-btn"
-                            onClick={() => setSearchQuery("")}
-                            aria-label="Limpar pesquisa"
-                        >
-                            ×
-                        </button>
-                    )}
-
                 </div>
 
                 {/* Filtros */}
@@ -454,23 +439,15 @@ export default function ListagemFuncionarios() {
                     }}
                 >
 
-                    {isLoading ? (
-                        <div
-                            style={{
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                height: "100%",
-                            }}
-                        >
-                            <p>Carregando funcionários...</p>
-                        </div>
-                    ) : (
-                        <ListaF
-                            members={filteredMembers}
-                            onSelectMember={handleSelectMember}
-                            selectedMemberId={selectedMemberId}
-                        />
+                    <ApiStatusState
+                        loading={isLoading}
+                        error={loadError}
+                        loadingText="Carregando funcionários"
+                        onRetry={() => setRecarregar((valor) => valor + 1)}
+                    />
+
+                    {!isLoading && !loadError && (
+                        <ListaF members={filteredMembers} />
                     )}
 
                 </div>

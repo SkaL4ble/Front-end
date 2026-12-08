@@ -81,7 +81,7 @@ export default function CadastroProjetos() {
 
       <form
         onSubmit={handleSubmit}
-        className={`container-25op form-card flex-1 panel-enter ${styles.formWrapper}`}
+        className={`form-card flex-1 panel-enter ${styles.formWrapper}`}
       >
         {/* Seção 1: Dados do Projeto */}
         <section className="form-section-card">

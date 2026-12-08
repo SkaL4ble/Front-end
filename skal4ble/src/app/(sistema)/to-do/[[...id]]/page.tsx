@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'next/navigation';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import styles from './to-do.module.css';
 import Ticket, { PrioridadeTicket, StatusTicket } from '@/src/components/ui/ticket/ticket';
 import { ticketService } from '@/src/services/ticketService';
@@ -9,6 +9,10 @@ import { projetoService } from '@/src/services/projetoService';
 import { UsuarioService } from '@/src/services/UsuarioService';
 import { tipoTicketService } from '@/src/services/tipoTicketService';
 import { CustomDatePicker } from '@/src/components/ui/date/CustomDatePicker';
+import CustomSelect from '@/src/components/ui/select/CustomSelect';
+import { ApiStatusState } from '@/src/components/ui/api-status/ApiStatusState';
+import { createPortal } from 'react-dom';
+import { ArrowLeftRight, CircleCheck, ClipboardList, LoaderCircle, Pencil, Plus, X } from 'lucide-react';
 import { obterUsuarioIdLogado, usuarioEhTechLead } from '@/src/utils/auth';
 import { TicketResponse } from '@/src/@types/ticket';
 import { Projeto } from '@/src/@types/projeto';
@@ -22,7 +26,19 @@ type SituacaoPrazo =
   | 'no-prazo'
   | 'entregue-atrasado';
 
-type FiltroVisual = 'todos' | 'tickets' | 'atrasados' | 'em-breve';
+type FiltroVisual = 'ativos' | 'atrasados';
+
+const OPCOES_FILTRO: { value: FiltroVisual; label: string }[] = [
+  { value: 'ativos', label: 'Ativos' },
+  { value: 'atrasados', label: 'Atrasados' },
+];
+
+const ICONES_COLUNA: Record<StatusTicket, React.ReactNode> = {
+  'Pendentes': <ClipboardList size={17} strokeWidth={2.4} className={styles.iconeColuna} />,
+  'Em Andamento': <LoaderCircle size={17} strokeWidth={2.4} className={styles.iconeColuna} />,
+  'Concluídos': <CircleCheck size={17} strokeWidth={2.4} className={styles.iconeColuna} />,
+  'Transferência': <ArrowLeftRight size={17} strokeWidth={2.4} className={styles.iconeColuna} />,
+};
 
 interface ItemTicket {
   id: string;
@@ -262,7 +278,7 @@ const classePrazo = (situacao: SituacaoPrazo): string => {
 };
 
 export default function ToDoPage() {
-  const [filtro, setFiltro] = useState<FiltroVisual>('todos');
+  const [filtro, setFiltro] = useState<FiltroVisual>('ativos');
   const [ticketArrastadoId, setTicketArrastadoId] = useState<string | null>(null);
   const [colunaEmFoco, setColunaEmFoco] = useState<StatusTicket | null>(null);
   const [tickets, setTickets] = useState<ItemTicket[]>([]);
@@ -270,11 +286,11 @@ export default function ToDoPage() {
 
   const [projetos, setProjetos] = useState<Projeto[]>([]);
   const [projetoAtualId, setProjetoAtualId] = useState<string | null>(null);
-  const [menuProjetosAberto, setMenuProjetosAberto] = useState(false);
-  const seletorProjetoRef = useRef<HTMLDivElement | null>(null);
+  const [carregandoTela, setCarregandoTela] = useState(true);
 
   // Deep link vindo de DetalhesProjeto: /to-do/projetoId=<id>
   const params = useParams<{ id?: string[] }>();
+  const router = useRouter();
   const projetoIdDaUrl = useMemo(() => {
     const segmento = params?.id?.[0] ?? '';
     let decodificado = segmento;
@@ -330,6 +346,15 @@ export default function ToDoPage() {
   const [usuariosPorId, setUsuariosPorId] = useState<Record<string, string>>({});
 
   const projetoAtual = projetos.find((p) => obterIdProjeto(p) === projetoAtualId);
+
+  const opcoesProjeto = useMemo(
+    () =>
+      projetos.map((proj) => ({
+        value: obterIdProjeto(proj),
+        label: obterNomeProjeto(proj),
+      })),
+    [projetos]
+  );
 
   // Membros do projeto aberto: usuariosId + autor
   const membrosProjeto = useMemo(() => {
@@ -489,6 +514,11 @@ export default function ToDoPage() {
         const idInicial = obterIdProjeto(projetoDaUrl ?? projetosPermitidos[0]);
         setProjetoAtualId(idInicial);
         await carregarTickets(idInicial);
+
+        // Mantém a URL apontando para o projeto realmente aberto
+        if (!projetoDaUrl) {
+          router.replace(`/to-do/projetoId=${encodeURIComponent(idInicial)}`);
+        }
         return;
       }
 
@@ -503,12 +533,14 @@ export default function ToDoPage() {
       );
     };
 
-    inicializarTela();
+    inicializarTela().finally(() => {
+      if (ativo) setCarregandoTela(false);
+    });
 
     return () => {
       ativo = false;
     };
-  }, [carregarTickets, projetoIdDaUrl]);
+  }, [carregarTickets, projetoIdDaUrl, router]);
 
   // Carrega os tipos de ticket e os nomes dos funcionários usados nos seletores
   useEffect(() => {
@@ -543,23 +575,6 @@ export default function ToDoPage() {
     };
   }, []);
 
-  // Fecha o menu de projetos ao clicar fora do seletor
-  useEffect(() => {
-    if (!menuProjetosAberto) return;
-
-    const aoClicarFora = (evento: MouseEvent) => {
-      if (
-        seletorProjetoRef.current &&
-        !seletorProjetoRef.current.contains(evento.target as Node)
-      ) {
-        setMenuProjetosAberto(false);
-      }
-    };
-
-    document.addEventListener('mousedown', aoClicarFora);
-    return () => document.removeEventListener('mousedown', aoClicarFora);
-  }, [menuProjetosAberto]);
-
   // Lê o perfil e o id do token só no cliente, depois da hidratação
   useEffect(() => {
     setEhTechLead(usuarioEhTechLead());
@@ -572,11 +587,11 @@ export default function ToDoPage() {
     if (!permitido) return;
 
     setProjetoAtualId(novoProjetoId);
-    setMenuProjetosAberto(false);
     setConfirmandoDeleteId(null);
     setTicketEditandoId(null);
     setCriandoStatus(null);
     setTicketTransferindoId(null);
+    router.replace(`/to-do/projetoId=${encodeURIComponent(novoProjetoId)}`);
     await carregarTickets(novoProjetoId);
   };
 
@@ -902,6 +917,26 @@ export default function ToDoPage() {
     setSalvandoNovo(false);
   };
 
+  const modalAberto = Boolean(criandoStatus || ticketEditandoId || ticketTransferindoId);
+
+  useEffect(() => {
+    if (!modalAberto) return;
+
+    const aoPressionarEsc = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (criandoStatus) {
+        cancelarCriacaoTicket();
+      } else if (ticketTransferindoId) {
+        cancelarTransferencia();
+      } else if (ticketEditandoId) {
+        cancelarEdicaoTicket();
+      }
+    };
+
+    document.addEventListener('keydown', aoPressionarEsc);
+    return () => document.removeEventListener('keydown', aoPressionarEsc);
+  }, [modalAberto, criandoStatus, ticketEditandoId, ticketTransferindoId]);
+
   // Cria o ticket no projeto aberto via POST /api/Ticket
   const criarTicketNoProjeto = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -965,15 +1000,11 @@ export default function ToDoPage() {
       return ticket.situacaoPrazo === 'atrasado';
     }
 
-    if (filtro === 'em-breve') {
-      return ticket.situacaoPrazo === 'vence-hoje' || ticket.situacaoPrazo === 'em-breve';
-    }
-
     return true;
   };
 
   const listarPorStatus = (statusColuna: StatusTicket) => {
-    if (filtro === 'tickets' && statusColuna === 'Concluídos') {
+    if (filtro === 'ativos' && statusColuna === 'Concluídos') {
       return [];
     }
     return ordenarTickets(
@@ -997,11 +1028,11 @@ export default function ToDoPage() {
     (membro) => normalizarId(membro.id) !== responsavelAtualTransferencia
   );
 
-  const colunas: { titulo: StatusTicket; textoBotao: string; iconeBotao: string }[] = [
-    { titulo: 'Pendentes', textoBotao: 'Adicionar Ticket', iconeBotao: '/icon/IAdd.svg' },
-    { titulo: 'Em Andamento', textoBotao: 'Adicionar Ticket', iconeBotao: '/icon/IAdd.svg' },
-    { titulo: 'Concluídos', textoBotao: 'Adicionar Ticket', iconeBotao: '/icon/IAdd.svg' },
-    { titulo: 'Transferência', textoBotao: 'Pedir Transferência', iconeBotao: '/icon/ITransfer.svg' },
+  const colunas: { titulo: StatusTicket }[] = [
+    { titulo: 'Pendentes' },
+    { titulo: 'Em Andamento' },
+    { titulo: 'Concluídos' },
+    { titulo: 'Transferência' },
   ];
 
   return (
@@ -1014,53 +1045,26 @@ export default function ToDoPage() {
         <h2>{nomeProjeto ?? 'Nenhum projeto atribuído'}</h2>
 
         <div className={styles.projectActions}>
-          <div className={styles.campoSelect}>
-            <select
-              className={styles.select}
+          <div className={styles.filtroSelect}>
+            <CustomSelect
+              name="filtroToDo"
+              options={OPCOES_FILTRO}
               value={filtro}
-              onChange={(e) => setFiltro(e.target.value as FiltroVisual)}
-            >
-              <option value="todos">Todos</option>
-              <option value="tickets">Tickets (Ativos)</option>
-              <option value="atrasados">Atrasados</option>
-              <option value="em-breve">Vencem em breve</option>
-            </select>
-            <img src="/icon/IDown.svg" alt="" className={`button-icon ${styles.selectIcon}`} />
+              onChange={(valor) => setFiltro(valor as FiltroVisual)}
+              placeholder="Filtro"
+              dropdownTitle="Filtrar tickets"
+            />
           </div>
 
-          <div ref={seletorProjetoRef} style={{ position: 'relative' }}>
-            <button
-              type="button"
-              className="big-button"
-              onClick={() => setMenuProjetosAberto((aberto) => !aberto)}
-            >
-              <img src="/icon/ITrocarProjeto.svg" alt="" className="button-icon-big" />
-              <span>Trocar Projeto</span>
-            </button>
-
-            {menuProjetosAberto && (
-              <div className={styles.dropdownProjetos}>
-                {projetos.length === 0 ? (
-                  <span className={styles.projetoVazio}>Nenhum projeto atribuído</span>
-                ) : (
-                  projetos.map((proj) => {
-                    const idProj = obterIdProjeto(proj);
-                    const selecionado = idProj === projetoAtualId;
-
-                    return (
-                      <button
-                        key={idProj}
-                        type="button"
-                        onClick={() => selecionarProjeto(idProj)}
-                        className={`${styles.projetoOpcao} ${selecionado ? styles.projetoOpcaoAtiva : ''}`}
-                      >
-                        {obterNomeProjeto(proj)}
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-            )}
+          <div className={styles.projetoSelect}>
+            <CustomSelect
+              name="projetoToDo"
+              options={opcoesProjeto}
+              value={projetoAtualId ?? ""}
+              onChange={selecionarProjeto}
+              placeholder="Trocar Projeto"
+              dropdownTitle="Trocar Projeto"
+            />
           </div>
         </div>
       </div>
@@ -1068,99 +1072,136 @@ export default function ToDoPage() {
       {avisoTela && <p role="alert" className={styles.avisoTela}>{avisoTela}</p>}
       {erroTickets && <p role="alert" className={styles.avisoTela}>{erroTickets}</p>}
 
-      {criandoStatus && (
-        <form onSubmit={criarTicketNoProjeto} className={styles.painelEdicao}>
-          <span className={styles.painelTitulo}>Novo Ticket · {criandoStatus}</span>
+      {criandoStatus &&
+        createPortal(
+          <div className={styles.modalBackdrop}>
+            <form onSubmit={criarTicketNoProjeto} className={styles.modalCard}>
+              <div className={styles.modalHeader}>
+                <div className={styles.modalTitleGroup}>
+                  <ClipboardList size={22} strokeWidth={2.2} aria-hidden="true" />
+                  <h2 className={styles.modalTitle}>Novo Ticket · {criandoStatus}</h2>
+                </div>
+                <button
+                  type="button"
+                  className={styles.modalCloseBtn}
+                  onClick={cancelarCriacaoTicket}
+                  aria-label="Fechar modal de criação"
+                >
+                  <X size={18} strokeWidth={2.4} aria-hidden="true" />
+                </button>
+              </div>
 
-          <div className={styles.camposEdicao}>
-            <input
-              type="text"
-              className={styles.inputEdicao}
-              value={novoTitulo}
-              onChange={(e) => setNovoTitulo(e.target.value)}
-              placeholder="Título do ticket"
-              autoFocus
-            />
+              <div className={styles.modalBody}>
+                <div className={styles.camposEdicao}>
+                  <input
+                    type="text"
+                    className={styles.inputEdicao}
+                    value={novoTitulo}
+                    onChange={(e) => setNovoTitulo(e.target.value)}
+                    placeholder="Título do ticket"
+                    autoFocus
+                  />
 
-            <textarea
-              className={styles.textareaEdicao}
-              value={novaDescricao}
-              onChange={(e) => setNovaDescricao(e.target.value)}
-              placeholder="Descrição (opcional, até 500 caracteres)"
-              maxLength={500}
-              rows={2}
-            />
+                  <textarea
+                    className={styles.textareaEdicao}
+                    value={novaDescricao}
+                    onChange={(e) => setNovaDescricao(e.target.value)}
+                    placeholder="Descrição (opcional, até 500 caracteres)"
+                    maxLength={500}
+                    rows={3}
+                  />
 
-            <select
-              className={styles.selectEdicao}
-              value={novaPrioridade}
-              onChange={(e) => setNovaPrioridade(e.target.value as PrioridadeTicket)}
-              aria-label="Prioridade do ticket"
-            >
-              <option value="Baixa">Baixa</option>
-              <option value="Média">Média</option>
-              <option value="Alta">Alta</option>
-            </select>
+                  <select
+                    className={styles.selectEdicao}
+                    value={novaPrioridade}
+                    onChange={(e) => setNovaPrioridade(e.target.value as PrioridadeTicket)}
+                    aria-label="Prioridade do ticket"
+                  >
+                    <option value="Baixa">Baixa</option>
+                    <option value="Média">Média</option>
+                    <option value="Alta">Alta</option>
+                  </select>
 
-            <select
-              className={styles.selectEdicao}
-              value={novoTipoId}
-              onChange={(e) => setNovoTipoId(Number(e.target.value))}
-              aria-label="Tipo do ticket"
-            >
-              {tiposTicket.length === 0 && (
-                <option value={TIPO_TICKET_PADRAO_ID}>Tipo padrão</option>
-              )}
-              {tiposTicket.map((tipo) => (
-                <option key={tipo.tipoTicketId} value={tipo.tipoTicketId}>
-                  {tipo.nomeTipoTicket}
-                </option>
-              ))}
-            </select>
+                  <select
+                    className={styles.selectEdicao}
+                    value={novoTipoId}
+                    onChange={(e) => setNovoTipoId(Number(e.target.value))}
+                    aria-label="Tipo do ticket"
+                  >
+                    {tiposTicket.length === 0 && (
+                      <option value={TIPO_TICKET_PADRAO_ID}>Tipo padrão</option>
+                    )}
+                    {tiposTicket.map((tipo) => (
+                      <option key={tipo.tipoTicketId} value={tipo.tipoTicketId}>
+                        {tipo.nomeTipoTicket}
+                      </option>
+                    ))}
+                  </select>
 
-            <select
-              className={styles.selectEdicao}
-              value={novoResponsavelId}
-              onChange={(e) => setNovoResponsavelId(e.target.value)}
-              aria-label="Responsável do ticket"
-            >
-              <option value="">Sem responsável</option>
-              {membrosDoProjeto.map((membro) => (
-                <option key={membro.id} value={membro.id}>
-                  {membro.nome}
-                </option>
-              ))}
-            </select>
+                  <select
+                    className={styles.selectEdicao}
+                    value={novoResponsavelId}
+                    onChange={(e) => setNovoResponsavelId(e.target.value)}
+                    aria-label="Responsável do ticket"
+                  >
+                    <option value="">Sem responsável</option>
+                    {membrosDoProjeto.map((membro) => (
+                      <option key={membro.id} value={membro.id}>
+                        {membro.nome}
+                      </option>
+                    ))}
+                  </select>
 
-            <div className={styles.campoDataEdicao}>
-              <CustomDatePicker
-                value={novoPrazo}
-                onChange={setNovoPrazo}
-                minDate={chaveHojeLocal()}
-              />
-            </div>
-          </div>
+                  <div className={styles.campoDataEdicao}>
+                    <CustomDatePicker
+                      value={novoPrazo}
+                      onChange={setNovoPrazo}
+                      minDate={chaveHojeLocal()}
+                    />
+                  </div>
+                </div>
+              </div>
 
-          <div className={styles.acoesEdicao}>
-            <button
-              type="button"
-              className="button-todo"
-              onClick={cancelarCriacaoTicket}
-              disabled={salvandoNovo}
-            >
-              Cancelar
-            </button>
+              <div className={styles.modalFooter}>
+                <button
+                  type="button"
+                  className="button-todo"
+                  onClick={cancelarCriacaoTicket}
+                  disabled={salvandoNovo}
+                >
+                  Cancelar
+                </button>
 
-            <button type="submit" className="big-button" disabled={salvandoNovo}>
-              <span>{salvandoNovo ? 'Criando...' : 'Criar'}</span>
-            </button>
-          </div>
-        </form>
-      )}
+                <button type="submit" className="big-button" disabled={salvandoNovo}>
+                  <span>{salvandoNovo ? 'Criando...' : 'Criar'}</span>
+                </button>
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
 
-      {ticketEditandoId && (
-        <form onSubmit={salvarEdicaoTicket} className={styles.painelEdicao}>
-          <div className={styles.camposEdicao}>
+      {ticketEditandoId &&
+        createPortal(
+          <div className={styles.modalBackdrop}>
+            <form onSubmit={salvarEdicaoTicket} className={styles.modalCard}>
+              <div className={styles.modalHeader}>
+                <div className={styles.modalTitleGroup}>
+                  <Pencil size={22} strokeWidth={2.2} aria-hidden="true" />
+                  <h2 className={styles.modalTitle}>Editar Ticket · #{ticketEditandoId}</h2>
+                </div>
+                <button
+                  type="button"
+                  className={styles.modalCloseBtn}
+                  onClick={cancelarEdicaoTicket}
+                  aria-label="Fechar modal de edição"
+                >
+                  <X size={18} strokeWidth={2.4} aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className={styles.modalBody}>
+                <div className={styles.camposEdicao}>
             <input
               type="text"
               className={styles.inputEdicao}
@@ -1260,49 +1301,68 @@ export default function ToDoPage() {
                 );
               })}
             </select>
-          </div>
+                </div>
+              </div>
 
-          <div className={styles.acoesEdicao}>
-            <button
-              type="button"
-              onClick={() => excluirTicket(ticketEditandoId)}
-              className={`${styles.btnDelete} ${
-                confirmandoDeleteId === ticketEditandoId ? styles.btnDeleteConfirmar : ''
-              }`}
-            >
-              {confirmandoDeleteId === ticketEditandoId ? 'Confirmar Excluir' : 'Excluir'}
-            </button>
+              <div className={styles.modalFooter}>
+                <button
+                  type="button"
+                  onClick={() => excluirTicket(ticketEditandoId)}
+                  className={`${styles.btnDelete} ${
+                    confirmandoDeleteId === ticketEditandoId ? styles.btnDeleteConfirmar : ''
+                  }`}
+                >
+                  {confirmandoDeleteId === ticketEditandoId ? 'Confirmar Excluir' : 'Excluir'}
+                </button>
 
-            <button
-              type="button"
-              className="button-todo"
-              onClick={cancelarEdicaoTicket}
-              disabled={salvandoEdicao}
-            >
-              Cancelar
-            </button>
+                <button
+                  type="button"
+                  className="button-todo"
+                  onClick={cancelarEdicaoTicket}
+                  disabled={salvandoEdicao}
+                >
+                  Cancelar
+                </button>
 
-            <button
-              type="submit"
-              className="big-button"
-              disabled={salvandoEdicao}
-            >
-              <span>{salvandoEdicao ? 'Salvando...' : 'Salvar'}</span>
-            </button>
-          </div>
-        </form>
-      )}
+                <button
+                  type="submit"
+                  className="big-button"
+                  disabled={salvandoEdicao}
+                >
+                  <span>{salvandoEdicao ? 'Salvando...' : 'Salvar'}</span>
+                </button>
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
 
-      {ticketTransferindoId && (
-        <form onSubmit={enviarTransferencia} className={styles.painelEdicao}>
-          <span className={styles.painelTitulo}>
-            Pedir Transferência · #{ticketTransferindoId}
-            {ticketTransferindo?.nomeUsuarioResponsavel
-              ? ` · de ${ticketTransferindo.nomeUsuarioResponsavel}`
-              : ''}
-          </span>
+      {ticketTransferindoId &&
+        createPortal(
+          <div className={styles.modalBackdrop}>
+            <form onSubmit={enviarTransferencia} className={styles.modalCard}>
+              <div className={styles.modalHeader}>
+                <div className={styles.modalTitleGroup}>
+                  <ArrowLeftRight size={22} strokeWidth={2.2} aria-hidden="true" />
+                  <h2 className={styles.modalTitle}>
+                    Pedir Transferência · #{ticketTransferindoId}
+                    {ticketTransferindo?.nomeUsuarioResponsavel
+                      ? ` · de ${ticketTransferindo.nomeUsuarioResponsavel}`
+                      : ''}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  className={styles.modalCloseBtn}
+                  onClick={cancelarTransferencia}
+                  aria-label="Fechar modal de transferência"
+                >
+                  <X size={18} strokeWidth={2.4} aria-hidden="true" />
+                </button>
+              </div>
 
-          <div className={styles.camposEdicao}>
+              <div className={styles.modalBody}>
+                <div className={styles.camposEdicao}>
             <select
               className={styles.selectEdicao}
               value={destinoTransferenciaId}
@@ -1325,25 +1385,31 @@ export default function ToDoPage() {
               placeholder="Motivo da transferência (opcional)"
               maxLength={255}
             />
-          </div>
+                </div>
+              </div>
 
-          <div className={styles.acoesEdicao}>
-            <button
-              type="button"
-              className="button-todo"
-              onClick={cancelarTransferencia}
-              disabled={salvandoTransferencia}
-            >
-              Cancelar
-            </button>
+              <div className={styles.modalFooter}>
+                <button
+                  type="button"
+                  className="button-todo"
+                  onClick={cancelarTransferencia}
+                  disabled={salvandoTransferencia}
+                >
+                  Cancelar
+                </button>
 
-            <button type="submit" className="big-button" disabled={salvandoTransferencia}>
-              <span>{salvandoTransferencia ? 'Enviando...' : 'Pedir Transferência'}</span>
-            </button>
-          </div>
-        </form>
-      )}
+                <button type="submit" className="big-button" disabled={salvandoTransferencia}>
+                  <span>{salvandoTransferencia ? 'Enviando...' : 'Pedir Transferência'}</span>
+                </button>
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
 
+      {carregandoTela ? (
+        <ApiStatusState loading loadingText="Carregando tickets" />
+      ) : (
       <section className={styles.board}>
         {colunas.map((coluna) => {
           const estaDestacada = colunaEmFoco === coluna.titulo;
@@ -1357,7 +1423,27 @@ export default function ToDoPage() {
               onDragLeave={() => setColunaEmFoco(null)}
               onDrop={() => soltarNaColuna(coluna.titulo)}
             >
-              <h3>{coluna.titulo} ({ticketsDaColuna.length})</h3>
+              <div className={styles.colunaHeader}>
+                <div className={styles.colunaTitulo}>
+                  {ICONES_COLUNA[coluna.titulo]}
+                  <h3>{coluna.titulo}</h3>
+                  <span className={styles.colunaBadge}>{ticketsDaColuna.length}</span>
+                </div>
+
+                {coluna.titulo !== 'Transferência' && (
+                  <button
+                    type="button"
+                    className={styles.btnAddHeader}
+                    onClick={() => abrirCriacaoTicket(coluna.titulo)}
+                    title={`Adicionar ticket em ${coluna.titulo}`}
+                    aria-label={`Adicionar ticket em ${coluna.titulo}`}
+                  >
+                    <Plus size={15} strokeWidth={2.6} />
+                    <span>Ticket</span>
+                  </button>
+                )}
+              </div>
+
               <div className={styles.cardsList}>
                 {ticketsDaColuna.map((ticket) => (
                   <div key={ticket.id} className={styles.cardWrapper}>
@@ -1405,21 +1491,11 @@ export default function ToDoPage() {
                   </div>
                 ))}
               </div>
-
-              {coluna.titulo !== 'Transferência' && (
-                <button
-                  type="button"
-                  className={`button-todo ${styles.addButton}`}
-                  onClick={() => abrirCriacaoTicket(coluna.titulo)}
-                >
-                  <img src={coluna.iconeBotao} alt="" className="button-icon" />
-                  <span>{coluna.textoBotao}</span>
-                </button>
-              )}
             </div>
           );
         })}
       </section>
+      )}
     </>
   );
 }

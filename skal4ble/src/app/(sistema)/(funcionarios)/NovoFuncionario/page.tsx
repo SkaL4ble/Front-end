@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CriarFuncionario } from "@/src/@types/usuario";
 import { cargo } from "@/src/@types/cargo";
@@ -13,13 +13,13 @@ import {
   Mail,
   Briefcase,
   GraduationCap,
-  ChevronDown,
 } from "lucide-react";
 
 import { cargoService } from "@/src/services/cargoService";
 import { atuacaoService } from "@/src/services/atuacaoService";
 import { UsuarioService } from '@/src/services/UsuarioService';
 import { CustomDatePicker } from "@/src/components/ui/date/CustomDatePicker";
+import CustomSelect from "@/src/components/ui/select/CustomSelect";
 
 import styles from "./NF.module.css";
 
@@ -63,6 +63,10 @@ export default function CadastroFuncionarios() {
 
   const [dataAdmissao, setDataAdmissao] = useState("");
 
+  const [atuacaoSelecionada, setAtuacaoSelecionada] = useState("");
+  const [cargoSelecionado, setCargoSelecionado] = useState("");
+  const [aptoSelecionado, setAptoSelecionado] = useState("");
+
   const [isLoading, setIsLoading] = useState(false);
 
   const [cargos, setCargos] = useState<cargo[]>([]);
@@ -104,6 +108,32 @@ export default function CadastroFuncionarios() {
       ativo = false;
     };
   }, []);
+
+  const opcoesAtuacao = useMemo(
+    () =>
+      atuacoes.map((item) => ({
+        value: String(item.atuacaoId),
+        label: item.nomeAtuacao,
+      })),
+    [atuacoes]
+  );
+
+  const opcoesCargo = useMemo(
+    () =>
+      cargos.map((item) => ({
+        value: String(item.cargoId),
+        label: item.nomeCargo,
+      })),
+    [cargos]
+  );
+
+  const opcoesApto = useMemo(
+    () => [
+      { value: "sim", label: "Sim" },
+      { value: "nao", label: "Não" },
+    ],
+    []
+  );
 
   // ==========================================
   // CADASTRAR FUNCIONÁRIO
@@ -211,6 +241,10 @@ export default function CadastroFuncionarios() {
       setDataAdmissao("");
 
       setNomePreview("");
+
+      setAtuacaoSelecionada("");
+      setCargoSelecionado("");
+      setAptoSelecionado("");
     } catch (error) {
       console.error(
         "Erro ao cadastrar funcionário:",
@@ -237,7 +271,7 @@ export default function CadastroFuncionarios() {
 
       <form
         onSubmit={SalvarUsuario}
-        className={`container-25op form-card flex-1 panel-enter ${styles.formWrapper}`}
+        className={`form-card flex-1 panel-enter ${styles.formWrapper}`}
       >
         {/* SEÇÃO 1: DADOS PESSOAIS E GITHUB */}
 
@@ -401,34 +435,15 @@ export default function CadastroFuncionarios() {
                   <span className="required-mark">*</span>
                 </label>
 
-                <div className="campo-select">
-                  <select
-                    name="atuacao"
-                    id="atuacao"
-                    className="select select-card"
-                    defaultValue=""
-                    required
-                  >
-                    <option value="" disabled>
-                      Selecione
-                    </option>
-
-                    {atuacoes.map((item) => (
-                      <option
-                        key={item.atuacaoId}
-                        value={item.atuacaoId}
-                      >
-                        {item.nomeAtuacao}
-                      </option>
-                    ))}
-                  </select>
-
-                  <ChevronDown
-                    size={17}
-                    strokeWidth={2.4}
-                    className="select-chevron-icon"
-                  />
-                </div>
+                <CustomSelect
+                  id="atuacao"
+                  name="atuacao"
+                  options={opcoesAtuacao}
+                  value={atuacaoSelecionada}
+                  onChange={setAtuacaoSelecionada}
+                  placeholder="Selecione"
+                  dropdownTitle="Atuação"
+                />
               </div>
 
               {/* Cargo */}
@@ -442,34 +457,15 @@ export default function CadastroFuncionarios() {
                   <span className="required-mark">*</span>
                 </label>
 
-                <div className="campo-select">
-                  <select
-                    name="cargo"
-                    id="cargo"
-                    className="select select-card"
-                    defaultValue=""
-                    required
-                  >
-                    <option value="" disabled>
-                      Selecione
-                    </option>
-
-                    {cargos.map((item) => (
-                      <option
-                        key={item.cargoId}
-                        value={item.cargoId}
-                      >
-                        {item.nomeCargo}
-                      </option>
-                    ))}
-                  </select>
-
-                  <ChevronDown
-                    size={17}
-                    strokeWidth={2.4}
-                    className="select-chevron-icon"
-                  />
-                </div>
+                <CustomSelect
+                  id="cargo"
+                  name="cargo"
+                  options={opcoesCargo}
+                  value={cargoSelecionado}
+                  onChange={setCargoSelecionado}
+                  placeholder="Selecione"
+                  dropdownTitle="Cargo"
+                />
               </div>
             </div>
           </section>
@@ -520,28 +516,15 @@ export default function CadastroFuncionarios() {
                   <span className="required-mark">*</span>
                 </label>
 
-                <div className="campo-select">
-                  <select
-                    name="aptoAEnsinar"
-                    id="aptoAEnsinar"
-                    className="select select-card"
-                    defaultValue=""
-                    required
-                  >
-                    <option value="" disabled>
-                      Selecione
-                    </option>
-
-                    <option value="sim">Sim</option>
-                    <option value="nao">Não</option>
-                  </select>
-
-                  <ChevronDown
-                    size={17}
-                    strokeWidth={2.4}
-                    className="select-chevron-icon"
-                  />
-                </div>
+                <CustomSelect
+                  id="aptoAEnsinar"
+                  name="aptoAEnsinar"
+                  options={opcoesApto}
+                  value={aptoSelecionado}
+                  onChange={setAptoSelecionado}
+                  placeholder="Selecione"
+                  dropdownTitle="Apto a Ensinar"
+                />
               </div>
             </div>
           </section>

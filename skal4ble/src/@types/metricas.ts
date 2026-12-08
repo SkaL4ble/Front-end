@@ -38,3 +38,25 @@ export interface Metricas {
 
     dataAtualizacao: Date;
 }
+
+export interface HistoricoMetrica {
+    log_MetricaId: number;
+    usuarioId: string;
+
+    periodoInicio: Date;
+    periodoFim: Date;
+
+    notaQuantidade: number;
+    notaVelocidade: number;
+    notaQualidade: number;
+
+    qualidadeSonar: number;
+    qualidadeManutencao: number | null;
+    qualidadeConfiabilidade: number | null;
+    qualidadeSeguranca: number | null;
+
+    ticketsAtribuidos: number;
+    ticketsConcluidos: number;
+
+    dataFechamento: Date;
+}

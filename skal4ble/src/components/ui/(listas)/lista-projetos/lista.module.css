@@ -58,11 +58,12 @@
 
 /* Compensa o padding lateral do scrollContainer + borda/padding do card + barra de rolagem */
 .headerGrid {
-  padding: 0 3.575rem 0.75rem 2.45rem;
+  padding: 0 3.45rem 0.7rem 2.45rem;
   color: var(--roxo-escuro1, #390c88);
   font-family: var(--font-chakra-petch), system-ui, sans-serif;
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
 }
 
 /* Alinha "Nome" e o título do projeto rentes ao início (esquerda) da linha */
@@ -97,6 +98,7 @@
 
 .rowCard:hover {
   transform: translateY(-2px);
+  background-color: rgba(229, 220, 249, 0.45);
 }
 
 .name {
@@ -104,7 +106,8 @@
 }
 
 .selectedCard {
-  border-color: var(--roxo-escuro1, #390c88);
+  background-color: var(--roxo-claro3, #e5dcf9);
+  border-color: transparent;
 }
 
 /* Botões fixados no fim (direita) do card */

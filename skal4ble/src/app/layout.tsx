@@ -26,7 +26,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children, }: Readonly<{ children: React.ReactNode; }>) {
   return (
-    <html lang="pt-BR" className={`${chakraPetch.variable} ${sansation.variable} h-full antialiased`}>
+    <html lang="pt-BR" suppressHydrationWarning className={`${chakraPetch.variable} ${sansation.variable} h-full antialiased`}>
+      <head>
+        <script
+          // Aplica o tema salvo antes da primeira pintura para evitar "flash" branco
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("skal4ble.theme");var c=localStorage.getItem("skal4ble.contrast");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");document.documentElement.setAttribute("data-contrast",c==="high"?"high":"normal");}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col font-sansation">
         <Providers>
           <MicroSlatsBackground>

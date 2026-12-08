@@ -101,14 +101,22 @@ html {
   100% { content: ""; }
 }
 
-@keyframes apiLoadingPulse {
-  0%, 100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: translateY(-2px) scale(0.99);
+.api-status-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.api-status-spinner {
+  color: var(--roxo-escuro1, #390c88);
+  flex-shrink: 0;
+  animation: apiSpin 0.9s linear infinite;
+}
+
+@keyframes apiSpin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -431,10 +439,19 @@ header {
 
 .header-search .input {
   width: 100%;
-  height: 2.65rem;
-  padding-left: 2.35rem;
-  padding-right: 2.2rem;
-  font-size: 0.9rem;
+  height: 2.85rem;
+  padding-left: 2.8rem;
+  padding-right: 1.1rem;
+  font-size: 0.95rem;
+}
+
+.header-search .input-icon {
+  left: 0.85rem;
+  width: 1.35rem;
+}
+
+.header-search .label {
+  left: 2.35rem;
 }
 
 .filters-dropdown {
@@ -523,31 +540,6 @@ header {
   color: var(--preto);
 }
 
-.search-clear-btn {
-  position: absolute;
-  right: 0.8rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background-color: transparent;
-  box-shadow: none;
-  padding: 0rem 0.2rem;
-  font-size: 1.8rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--roxo-escuro1);
-  border-radius: 999px;
-}
-
-.search-clear-btn:hover {
-  background-color: var(--roxo-escuro1);
-  color: var(--branco);
-}
-
-.search-clear-btn:active {
-  background-color: var(--roxo-claro2);
-  color: var(--preto);
-}
-
 /*? =============================== */
 /*?   Formulários Universalizados   */
 /*? =============================== */
@@ -577,10 +569,13 @@ header {
   flex-direction: column;
   gap: 0.65rem;
   width: 100%;
-  padding: 0.85rem 1.15rem;
-  background-color: rgba(255, 253, 244, 0.52);
-  border: 1px solid rgba(188, 177, 248, 0.8);
-  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  background-color: rgba(255, 253, 244, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 253, 244, 0.6);
+  border-radius: 16px;
+  box-shadow: var(--sombra-suave);
 }
 
 .form-section-header {
@@ -692,15 +687,15 @@ header {
 }
 
 .input-card:hover {
-  border-color: var(--roxo-claro1);
-  background-color: #ffffff;
-  box-shadow: 0 3px 10px rgba(57, 12, 136, 0.14);
+  border-color: var(--roxo-claro2);
+  background-color: rgba(229, 220, 249, 0.4);
+  box-shadow: var(--sombra-suave);
 }
 
 .input-card:focus {
-  border-color: var(--roxo-escuro1);
-  background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(150, 96, 224, 0.22);
+  border-color: var(--roxo-claro1);
+  background-color: rgba(229, 220, 249, 0.5);
+  box-shadow: var(--sombra-suave);
 }
 
 /* Textarea padronizado no estilo input-card */
@@ -745,9 +740,9 @@ header {
 }
 
 .multiselect-trigger.is-open {
-  border-color: var(--roxo-escuro1);
-  background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(150, 96, 224, 0.22);
+  border-color: var(--roxo-claro1);
+  background-color: rgba(229, 220, 249, 0.5);
+  box-shadow: var(--sombra-suave);
 }
 
 .multiselect-values {
@@ -870,8 +865,8 @@ header {
 }
 
 .multiselect-search-box:focus-within {
-  border-color: var(--roxo-escuro1);
-  background-color: #ffffff;
+  border-color: var(--roxo-claro1);
+  background-color: rgba(229, 220, 249, 0.55);
 }
 
 .multiselect-search-input {
@@ -953,22 +948,22 @@ header {
 }
 
 .multiselect-option.selected {
-  background-color: var(--roxo-escuro1);
-  border-color: var(--roxo-escuro1);
-  color: var(--branco);
-  box-shadow: var(--sombra);
+  background-color: var(--roxo-claro3);
+  border-color: var(--roxo-claro2);
+  color: var(--roxo-escuro1);
+  box-shadow: none;
 }
 
 .multiselect-option.selected:hover {
-  background-color: var(--roxo-escuro2);
-  border-color: var(--roxo-escuro2);
-  color: var(--branco);
+  background-color: var(--roxo-claro2);
+  border-color: var(--roxo-claro2);
+  color: var(--preto);
 }
 
 .multiselect-option.selected:active {
-  background-color: var(--preto);
-  border-color: var(--preto);
-  color: var(--branco);
+  background-color: var(--roxo-claro2);
+  border-color: var(--roxo-claro2);
+  color: var(--preto);
 }
 
 .multiselect-checkbox {
@@ -1037,22 +1032,22 @@ header {
 }
 
 .input-card.custom-select-trigger:hover {
-  border-color: var(--roxo-claro1);
-  background-color: #ffffff;
+  border-color: var(--roxo-claro2);
+  background-color: rgba(229, 220, 249, 0.4);
   color: var(--preto);
-  box-shadow: 0 3px 10px rgba(57, 12, 136, 0.14);
+  box-shadow: var(--sombra-suave);
 }
 
 .input-card.custom-select-trigger:active {
-  background-color: #ffffff;
+  background-color: rgba(229, 220, 249, 0.5);
   color: var(--preto);
 }
 
 .input-card.custom-select-trigger.is-open,
 .input-card.custom-select-trigger:focus-visible {
-  border-color: var(--roxo-escuro1);
-  background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(150, 96, 224, 0.22);
+  border-color: var(--roxo-claro1);
+  background-color: rgba(229, 220, 249, 0.5);
+  box-shadow: var(--sombra-suave);
 }
 
 .custom-select-value {
@@ -1155,22 +1150,22 @@ header {
 }
 
 .custom-select-option.selected {
-  background-color: var(--roxo-escuro1);
-  border-color: var(--roxo-escuro1);
-  color: var(--branco);
-  box-shadow: var(--sombra);
+  background-color: var(--roxo-claro3);
+  border-color: var(--roxo-claro2);
+  color: var(--roxo-escuro1);
+  box-shadow: none;
 }
 
 .custom-select-option.selected:hover {
-  background-color: var(--roxo-escuro2);
-  border-color: var(--roxo-escuro2);
-  color: var(--branco);
+  background-color: var(--roxo-claro2);
+  border-color: var(--roxo-claro2);
+  color: var(--preto);
 }
 
 .custom-select-option.selected:active {
-  background-color: var(--preto);
-  border-color: var(--preto);
-  color: var(--branco);
+  background-color: var(--roxo-claro2);
+  border-color: var(--roxo-claro2);
+  color: var(--preto);
 }
 
 .custom-select-check {
@@ -1229,15 +1224,15 @@ header {
 }
 
 .select.select-card:hover {
-  border-color: var(--roxo-claro1);
-  background-color: #ffffff;
-  box-shadow: 0 3px 10px rgba(57, 12, 136, 0.14);
+  border-color: var(--roxo-claro2);
+  background-color: rgba(229, 220, 249, 0.4);
+  box-shadow: var(--sombra-suave);
 }
 
 .select.select-card:focus {
-  border-color: var(--roxo-escuro1);
-  background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(150, 96, 224, 0.22);
+  border-color: var(--roxo-claro1);
+  background-color: rgba(229, 220, 249, 0.5);
+  box-shadow: var(--sombra-suave);
 }
 
 .select-chevron-icon {
@@ -1321,12 +1316,11 @@ header {
 }
 
 .input-pill:hover {
-  outline: 1.5px solid var(--roxo-claro1);
-  box-shadow: 0 4px 12px rgba(57, 12, 136, 0.28);
+  background-color: var(--roxo-claro3);
 }
 
 .input-pill:focus {
-  outline: 2px solid var(--roxo-escuro1);
+  background-color: var(--roxo-claro3);
 }
 
 .campo-select:has(.select-pill) {
@@ -1345,12 +1339,11 @@ header {
 }
 
 .select.select-pill:hover {
-  outline: 1.5px solid var(--roxo-claro1);
-  box-shadow: 0 4px 12px rgba(57, 12, 136, 0.28);
+  background-color: var(--roxo-claro3);
 }
 
 .select.select-pill:focus {
-  outline: 2px solid var(--roxo-escuro1);
+  background-color: var(--roxo-claro3);
 }
 
 .campo-select:has(.select-pill) .button-icon {
@@ -1440,12 +1433,14 @@ header {
 .input:hover,
 .textarea:hover {
   border-color: var(--roxo-escuro2);
-  box-shadow: 0 3px 10px rgba(57, 12, 136, 0.28);
+  background-color: rgba(229, 220, 249, 0.35);
+  box-shadow: var(--sombra);
 }
 
 .input:focus,
 .textarea:focus {
   border-color: var(--roxo-escuro1);
+  background-color: rgba(229, 220, 249, 0.45);
 }
 
 /* Wrapper do input de data */
@@ -1471,12 +1466,12 @@ header {
 }
 
 .date-input-field:hover:not(:disabled) {
-  border-color: var(--roxo-escuro1, #390c88);
+  border-color: var(--roxo-claro1, #9660e0);
 }
 
 .date-input-field:focus {
-  border-color: var(--roxo-escuro1, #390c88);
-  box-shadow: 0 0 0 3px rgba(57, 12, 136, 0.14);
+  border-color: var(--roxo-claro1, #9660e0);
+  box-shadow: var(--sombra-suave);
 }
 
 /* Esconde o ícone nativo do Chrome/Edge/Safari para usar o da Lucide */
@@ -1675,22 +1670,22 @@ header {
 }
 
 .input-card.datepicker-trigger:hover {
-  border-color: var(--roxo-claro1);
-  background-color: #ffffff;
+  border-color: var(--roxo-claro2);
+  background-color: rgba(229, 220, 249, 0.4);
   color: var(--preto);
-  box-shadow: 0 3px 10px rgba(57, 12, 136, 0.14);
+  box-shadow: var(--sombra-suave);
 }
 
 .input-card.datepicker-trigger:active {
-  background-color: #ffffff;
+  background-color: rgba(229, 220, 249, 0.5);
   color: var(--preto);
 }
 
 .input-card.datepicker-trigger.is-open,
 .input-card.datepicker-trigger:focus-visible {
-  border-color: var(--roxo-escuro1);
-  background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(150, 96, 224, 0.22);
+  border-color: var(--roxo-claro1);
+  background-color: rgba(229, 220, 249, 0.5);
+  box-shadow: var(--sombra-suave);
 }
 
 .datepicker-trigger-left {
@@ -2080,4 +2075,363 @@ header {
     font-size: 1.05rem;
     padding: 0.5rem 1rem;
   }
+}
+
+/*? ============================================= */
+/*?   Tema Escuro e Modo de Alto Contraste        */
+/*? ============================================= */
+
+:root {
+  --surface-ticket: rgba(255, 253, 244, 0.78);
+}
+
+:root[data-theme="dark"] {
+  --roxo-escuro1: #b79dff;
+  --roxo-escuro2: #a486f5;
+  --roxo-escuro3: #8f6aeb;
+  --roxo-claro1: #7f5fc7;
+  --roxo-claro2: #43356f;
+  --roxo-claro3: #2a2244;
+
+  --preto: #f2eefc;
+  --branco: #191427;
+  --verde: #3ee9a4;
+  --vermelho: #ff7a68;
+  --amarelo1: #6d5c1d;
+  --amarelo2: #3a2f10;
+
+  --sombra: 0 2px 10px rgba(0, 0, 0, 0.6);
+  --sombra-suave: 0 2px 6px rgba(0, 0, 0, 0.45);
+
+  --surface-ticket: rgba(32, 26, 53, 0.92);
+}
+
+:root[data-theme="dark"] main {
+  background: linear-gradient(
+    180deg,
+    rgba(23, 18, 38, 0.94) 50%,
+    rgba(38, 30, 64, 0.92) 100%
+  );
+  border-color: rgba(183, 157, 255, 0.28);
+}
+
+:root[data-theme="dark"] aside {
+  background: linear-gradient(
+    180deg,
+    rgba(23, 18, 38, 0.94) 50%,
+    rgba(42, 34, 68, 0.9) 100%
+  );
+}
+
+:root[data-theme="dark"] .container-25op {
+  background-color: rgba(23, 18, 38, 0.45);
+  border-color: rgba(183, 157, 255, 0.22);
+}
+
+:root[data-theme="dark"] .form-section-card {
+  background-color: rgba(30, 24, 50, 0.55);
+  border-color: rgba(183, 157, 255, 0.25);
+}
+
+:root[data-theme="dark"] :is(
+    .input-card,
+    .input-card.custom-select-trigger,
+    .input-card.datepicker-trigger,
+    .select.select-card,
+    .input-pill,
+    .select.select-pill,
+    .file-pill
+  ) {
+  background-color: #201a35;
+  border-color: rgba(183, 157, 255, 0.3);
+}
+
+:root[data-theme="dark"] :is(
+    .input-card,
+    .select.select-card,
+    .input-pill,
+    .select.select-pill
+  ):hover,
+:root[data-theme="dark"] .input-card.custom-select-trigger:hover,
+:root[data-theme="dark"] .input-card.datepicker-trigger:hover,
+:root[data-theme="dark"] .input-card.custom-select-trigger:active,
+:root[data-theme="dark"] .input-card.datepicker-trigger:active,
+:root[data-theme="dark"] .multiselect-trigger.is-open,
+:root[data-theme="dark"] .input-card.custom-select-trigger.is-open,
+:root[data-theme="dark"] .input-card.datepicker-trigger.is-open {
+  background-color: #2a2244;
+}
+
+:root[data-theme="dark"] :is(
+    .input-card,
+    .input,
+    .textarea,
+    .multiselect-search-input
+  )::placeholder {
+  color: rgba(242, 238, 252, 0.45);
+}
+
+:root[data-theme="dark"] :is(
+    .multiselect-placeholder,
+    .custom-select-placeholder,
+    .datepicker-placeholder
+  ) {
+  color: rgba(242, 238, 252, 0.45);
+}
+
+:root[data-theme="dark"] :is(.input, .textarea) {
+  background-color: transparent;
+}
+
+:root[data-theme="dark"] :is(.input, .textarea):hover {
+  background-color: rgba(42, 34, 68, 0.7);
+}
+
+:root[data-theme="dark"] :is(.input, .textarea):focus {
+  background-color: rgba(42, 34, 68, 0.85);
+}
+
+:root[data-theme="dark"] :is(
+    .filters-dropdown,
+    .multiselect-dropdown,
+    .custom-select-dropdown,
+    .datepicker-popover
+  ) {
+  background-color: #1b1630;
+  border-color: rgba(183, 157, 255, 0.35);
+}
+
+:root[data-theme="dark"] :is(.multiselect-option, .custom-select-option) {
+  background-color: #201a35;
+  border-color: rgba(183, 157, 255, 0.25);
+}
+
+:root[data-theme="dark"] :is(.multiselect-option, .custom-select-option):hover {
+  background-color: #2a2244;
+}
+
+:root[data-theme="dark"] .multiselect-search-box {
+  background-color: rgba(42, 34, 68, 0.6);
+}
+
+:root[data-theme="dark"] .multiselect-search-box:focus-within {
+  background-color: #2a2244;
+}
+
+:root[data-theme="dark"] .multiselect-tag-remove {
+  color: rgba(25, 20, 39, 0.65);
+}
+
+:root[data-theme="dark"] .multiselect-tag-remove:hover {
+  color: var(--branco);
+}
+
+:root[data-theme="dark"] .file-pill::file-selector-button {
+  background-color: #2a2244;
+  color: var(--preto);
+  border-color: rgba(183, 157, 255, 0.4);
+}
+
+:root[data-theme="dark"] .datepicker-day.is-today:not(.is-selected) {
+  background-color: rgba(42, 34, 68, 0.7);
+  color: var(--roxo-escuro1);
+}
+
+:root[data-theme="dark"] .datepicker-nav-btn {
+  background-color: #2a2244;
+  color: var(--roxo-escuro1);
+  border-color: rgba(183, 157, 255, 0.4);
+}
+
+:root[data-theme="dark"] .filters-dropdown-header,
+:root[data-theme="dark"] .custom-select-header,
+:root[data-theme="dark"] .form-section-header,
+:root[data-theme="dark"] .datepicker-header,
+:root[data-theme="dark"] .datepicker-footer {
+  border-bottom-color: rgba(183, 157, 255, 0.3);
+}
+
+:root[data-theme="dark"] .datepicker-footer {
+  border-top-color: rgba(183, 157, 255, 0.3);
+  border-bottom-color: transparent;
+}
+
+:root[data-theme="dark"] *::-webkit-scrollbar-track {
+  background-color: #241d3d;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+/* Alto contraste (tema claro) */
+:root[data-contrast="high"] {
+  --roxo-escuro1: #000000;
+  --roxo-escuro2: #000000;
+  --roxo-escuro3: #000000;
+  --roxo-claro1: #000000;
+  --roxo-claro2: #ffe600;
+  --roxo-claro3: #ffffff;
+
+  --preto: #000000;
+  --branco: #ffffff;
+  --verde: #006b32;
+  --vermelho: #b00000;
+  --amarelo1: #fff200;
+  --amarelo2: #fff9b0;
+
+  --sombra: 0 0 0 1px #000000;
+  --sombra-suave: 0 0 0 1px #000000;
+
+  --surface-ticket: #ffffff;
+}
+
+:root[data-contrast="high"] main {
+  background: #ffffff;
+  border: 3px solid #000000;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-contrast="high"] aside {
+  background: #ffffff;
+  border-right: 3px solid #000000;
+}
+
+:root[data-contrast="high"] :is(.container-25op, .form-section-card) {
+  background: #ffffff;
+  border: 2px solid #000000;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+:root[data-contrast="high"] :is(
+    .input,
+    .textarea,
+    .input-card,
+    .custom-select-trigger,
+    .datepicker-trigger,
+    .select,
+    .input-pill,
+    .select-pill,
+    .file-pill,
+    .date-input-field
+  ) {
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  color: #000000;
+  box-shadow: none;
+}
+
+:root[data-contrast="high"] :is(
+    .filters-dropdown,
+    .multiselect-dropdown,
+    .custom-select-dropdown,
+    .datepicker-popover
+  ) {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+:root[data-contrast="high"] :is(.multiselect-option, .custom-select-option) {
+  background: #ffffff;
+  border: 2px solid #000000;
+  color: #000000;
+}
+
+:root[data-contrast="high"] :is(
+    .multiselect-search-box,
+    .multiselect-search-input
+  ) {
+  background-color: #ffffff;
+  border-color: #000000;
+  color: #000000;
+}
+
+:root[data-contrast="high"] article {
+  background-color: #ffffff;
+  border-color: #000000;
+}
+
+:root[data-contrast="high"] :is(button, .big-button, .big-button-voltar) {
+  box-shadow: none;
+}
+
+/* Alto contraste no tema escuro */
+:root[data-theme="dark"][data-contrast="high"] {
+  --preto: #ffffff;
+  --branco: #000000;
+  --roxo-escuro1: #ffea00;
+  --roxo-escuro2: #ffe600;
+  --roxo-escuro3: #fff34d;
+  --roxo-claro1: #ffea00;
+  --roxo-claro2: #6b5f00;
+  --roxo-claro3: #262200;
+
+  --verde: #00ff88;
+  --vermelho: #ff5a4d;
+  --amarelo1: #fff200;
+  --amarelo2: #3b3400;
+
+  --surface-ticket: #000000;
+}
+
+:root[data-theme="dark"][data-contrast="high"] main {
+  background: #000000;
+  border: 3px solid #ffea00;
+}
+
+:root[data-theme="dark"][data-contrast="high"] aside {
+  background: #000000;
+  border-right: 3px solid #ffea00;
+}
+
+:root[data-theme="dark"][data-contrast="high"] :is(
+    .container-25op,
+    .form-section-card,
+    .input-card,
+    .custom-select-trigger,
+    .datepicker-trigger,
+    .select.select-card,
+    .input-pill,
+    .select.select-pill,
+    .file-pill,
+    .filters-dropdown,
+    .multiselect-dropdown,
+    .custom-select-dropdown,
+    .datepicker-popover,
+    .multiselect-option,
+    .custom-select-option,
+    .input,
+    .textarea,
+    .multiselect-search-box
+  ) {
+  background-color: #000000;
+  border-color: #ffea00;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"][data-contrast="high"] article {
+  background-color: #000000;
+  border-color: #ffea00;
+}
+/* Tooltip do gráfico de pizza (renderizado em portal no body) */
+.MuiChartsTooltip-paper {
+  background-color: rgba(255, 253, 244, 0.92) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(57, 12, 136, 0.45) !important;
+  border-radius: var(--borda-menor, 10px) !important;
+  box-shadow: var(--sombra, 0px 4px 10px 0px rgba(17, 14, 0, 0.35)) !important;
+  font-family: var(--font-sansation), system-ui, sans-serif !important;
+}
+
+.MuiChartsTooltip-labelCell {
+  color: var(--preto, #110e00) !important;
+  font-family: var(--font-sansation), system-ui, sans-serif !important;
+  font-weight: 700 !important;
+}
+
+.MuiChartsTooltip-valueCell {
+  color: var(--roxo-escuro1, #390c88) !important;
+  font-family: var(--font-chakra-petch), system-ui, sans-serif !important;
+  font-weight: 700 !important;
 }

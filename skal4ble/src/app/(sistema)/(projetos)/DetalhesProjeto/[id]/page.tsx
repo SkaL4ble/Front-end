@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import {
@@ -28,13 +29,44 @@ import styles from "./DetalhesProjeto.module.css";
 import { IssuesNumero, IssueSonar } from "@/src/@types/sonarqube";
 import { sonarQubeFrontService } from "@/src/services/sonarQubeService";
 import { usuarioEhTechLead } from "@/src/utils/auth";
+import { ApiStatusState } from "@/src/components/ui/api-status/ApiStatusState";
 
-interface FerramentaProjeto {
-  id: string;
-  nome: string;
-  cor: string;
-  percentual: number;
-  valorGrafico: number;
+const CORES_GRAFICO = [
+  "#390c88",
+  "#710ec8",
+  "#f9ee72",
+  "#1cda88",
+  "#9660e0",
+  "#f2381f",
+];
+
+function hashTexto(texto: string): number {
+  let hash = 0;
+  for (let i = 0; i < texto.length; i += 1) {
+    hash = (hash * 31 + texto.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
+// Percentuais estáveis por projeto: a mesma semente sempre gera a mesma divisão
+function gerarPercentuais(sementes: string[], total = 100): number[] {
+  if (sementes.length === 0) return [];
+
+  const pesos = sementes.map((semente) => (hashTexto(semente) % 1000) + 1);
+  const somaPesos = pesos.reduce((acc, peso) => acc + peso, 0);
+  const brutos = pesos.map((peso) => (peso / somaPesos) * total);
+  const percentuais = brutos.map((valor) => Math.floor(valor));
+
+  let restante = total - percentuais.reduce((acc, valor) => acc + valor, 0);
+  const maioresResiduos = brutos
+    .map((valor, index) => ({ index, residuo: valor - Math.floor(valor) }))
+    .sort((a, b) => b.residuo - a.residuo);
+
+  for (let i = 0; i < restante; i += 1) {
+    percentuais[maioresResiduos[i % maioresResiduos.length].index] += 1;
+  }
+
+  return percentuais;
 }
 
 function GithubIcon({
@@ -61,30 +93,6 @@ function GithubIcon({
     </svg>
   );
 }
-
-const FERRAMENTAS_FALLBACK: FerramentaProjeto[] = [
-  {
-    id: "dotnet",
-    nome: ".NET (C#)",
-    cor: "#390c88",
-    percentual: 45,
-    valorGrafico: 45,
-  },
-  {
-    id: "python",
-    nome: "Python",
-    cor: "#710ec8",
-    percentual: 30,
-    valorGrafico: 30,
-  },
-  {
-    id: "javascript",
-    nome: "JavaScript",
-    cor: "#f9ee72",
-    percentual: 25,
-    valorGrafico: 25,
-  },
-];
 
 // Só transforma em <a> se for http(s); evita links "javascript:" vindos do banco
 function ehUrlHttp(valor: string) {
@@ -188,12 +196,24 @@ export default function DetalhesProjetoPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [modalDocAberto, modalIssuesAberto]);
 
-  const pieData: PieDataItem[] = FERRAMENTAS_FALLBACK.map((item, index) => ({
-    id: index,
-    value: item.valorGrafico,
-    label: item.nome,
-    color: item.cor,
-  }));
+  const pieData: PieDataItem[] = useMemo(() => {
+    const tecnologias = projeto?.tecnologias ?? [];
+
+    if (!projeto || tecnologias.length === 0) {
+      return [];
+    }
+
+    const percentuais = gerarPercentuais(
+      tecnologias.map((tec) => `${projeto.projetoId}-${tec.tecnologiaId}`)
+    );
+
+    return tecnologias.map((tec, index) => ({
+      id: tec.tecnologiaId,
+      value: percentuais[index] ?? 0,
+      label: tec.nomeTecnologia,
+      color: CORES_GRAFICO[index % CORES_GRAFICO.length],
+    }));
+  }, [projeto]);
 
   if (loading) {
     return (
@@ -201,11 +221,7 @@ export default function DetalhesProjetoPage() {
         <header className="header-projetos">
           <h1>Detalhes do Projeto</h1>
         </header>
-        <div className="py-4" role="status" aria-live="polite">
-          <p className="api-status-text api-status-loading api-status-dots">
-            Carregando detalhes do projeto
-          </p>
-        </div>
+        <ApiStatusState loading loadingText="Carregando detalhes do projeto" />
       </div>
     );
   }
@@ -216,27 +232,18 @@ export default function DetalhesProjetoPage() {
         <header className="header-projetos">
           <h1>Detalhes do Projeto</h1>
         </header>
-        <div className="flex flex-col gap-4 py-4" role="alert">
-          <p className="api-status-text">
-            {error || "Projeto não encontrado."}
-          </p>
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={carregarProjeto}
-              className="big-button"
-              style={{ width: "fit-content", padding: "0.55rem 1.5rem" }}
-            >
-              Tentar Novamente
-            </button>
-            <Link
-              href="/ListaProjetos"
-              className="big-button"
-              style={{ width: "fit-content", padding: "0.55rem 1.5rem" }}
-            >
-              Voltar para a Lista
-            </Link>
-          </div>
+        <ApiStatusState
+          error={error || "Projeto não encontrado."}
+          onRetry={carregarProjeto}
+        />
+        <div className="flex gap-3">
+          <Link
+            href="/ListaProjetos"
+            className="big-button"
+            style={{ width: "fit-content", padding: "0.55rem 1.5rem" }}
+          >
+            Voltar para a Lista
+          </Link>
         </div>
       </div>
     );
@@ -393,19 +400,26 @@ export default function DetalhesProjetoPage() {
           </div>
 
           <div className={styles.graficoWrapper}>
-            <CustomPieChart data={pieData} />
+            {pieData.length > 0 ? (
+              <CustomPieChart data={pieData} />
+            ) : (
+              <p className={styles.graficoVazio}>
+                Nenhuma tecnologia associada a este projeto.
+              </p>
+            )}
           </div>
         </section>
       </div>
 
-      {modalDocAberto && (
-        <div
-          className={styles.modalBackdrop}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-doc-titulo"
-          onClick={() => setModalDocAberto(false)}
-        >
+      {modalDocAberto &&
+        createPortal(
+          <div
+            className={styles.modalBackdrop}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-doc-titulo"
+            onClick={() => setModalDocAberto(false)}
+          >
           <div
             className={styles.modalCard}
             onClick={(event) => event.stopPropagation()}
@@ -496,17 +510,19 @@ export default function DetalhesProjetoPage() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {modalIssuesAberto && (
-        <div
-          className={styles.modalBackdrop}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-issues-titulo"
-          onClick={() => setModalIssuesAberto(false)}
-        >
+      {modalIssuesAberto &&
+        createPortal(
+          <div
+            className={styles.modalBackdrop}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-issues-titulo"
+            onClick={() => setModalIssuesAberto(false)}
+          >
           <div
             className={styles.modalCard}
             onClick={(event) => event.stopPropagation()}
@@ -531,27 +547,11 @@ export default function DetalhesProjetoPage() {
             </div>
 
             <div className={styles.modalBody}>
-              <div className={styles.sonarPlaceholderBanner}>
-                <ShieldAlert
-                  size={22}
-                  strokeWidth={2.2}
-                  className={styles.infoIcon}
-                />
-
-                <span>
-                  Integração com o SonarQube pendente — exibindo estrutura
-                  placeholder para o projeto {projeto.nome}.
-                </span>
-              </div>
-
-              {/* Consumo do SonarQube */}
-
               {loadingIssues ? (
-                <div className="py-4" role="status" aria-live="polite">
-                  <p className="api-status-text api-status-loading api-status-dots">
-                    Carregando issues do SonarQube
-                  </p>
-                </div>
+                <ApiStatusState
+                  loading
+                  loadingText="Carregando issues do SonarQube"
+                />
               ) : errorIssues ? (
                 <div className={styles.sonarPlaceholderBanner}>
                   <ShieldAlert
@@ -577,17 +577,17 @@ export default function DetalhesProjetoPage() {
                   <div className={styles.sonarResumoGrid}>
                     <div className={styles.sonarResumoCard}>
                       <span className={styles.itemLabel}>Bugs</span>
-                      <span className={styles.sonarResumoValor}>{issuesNumero?.bugs || "--"}</span>
+                      <span className={styles.sonarResumoValor}>{issuesNumero?.bugs ?? "--"}</span>
                     </div>
 
                     <div className={styles.sonarResumoCard}>
                       <span className={styles.itemLabel}>Vulnerabilidades</span>
-                      <span className={styles.sonarResumoValor}>{issuesNumero?.vulnerabilidades || "--"}</span>
+                      <span className={styles.sonarResumoValor}>{issuesNumero?.vulnerabilidades ?? "--"}</span>
                     </div>
 
                     <div className={styles.sonarResumoCard}>
                       <span className={styles.itemLabel}>Code Smells</span>
-                      <span className={styles.sonarResumoValor}>{issuesNumero?.codeSmells || "--"}</span>
+                      <span className={styles.sonarResumoValor}>{issuesNumero?.codeSmells ?? "--"}</span>
                     </div>
                   </div>
 
@@ -639,7 +639,8 @@ export default function DetalhesProjetoPage() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

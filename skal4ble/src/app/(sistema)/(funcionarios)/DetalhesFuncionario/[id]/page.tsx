@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Activity,
   Briefcase,
   Bug,
   Calendar,
-  Check,
+  ChevronDown,
   Code2,
+  HelpCircle,
   Layers,
   Mail,
   Pencil,
@@ -33,8 +35,27 @@ import { UsuarioService } from "@/src/services/UsuarioService";
 import { MetricasService } from "@/src/services/metricasService";
 import { cargoService } from "@/src/services/cargoService";
 import { AtuacaoService } from "@/src/services/atuacaoService";
+import { sonarQubeFrontService } from "@/src/services/sonarQubeService";
+import { IssueSonar } from "@/src/@types/sonarqube";
+import { ApiStatusState } from "@/src/components/ui/api-status/ApiStatusState";
 
-type PeriodoKey = "30d" | "90d" | "12m";
+const AJUDA_METRICAS = [
+  {
+    nome: "Qualidade",
+    descricao:
+      "Consistência das entregas, considerando as issues apontadas pelo SonarQube e o retrabalho gerado.",
+  },
+  {
+    nome: "Quantidade",
+    descricao:
+      "Volume de tickets concluídos no período avaliado em relação ao esperado para o seu nível.",
+  },
+  {
+    nome: "Velocidade",
+    descricao:
+      "Rapidez na conclusão dos tickets, comparando o tempo de entrega com os prazos combinados.",
+  },
+];
 
 interface MetricaDesempenho {
   nome: string;
@@ -54,14 +75,6 @@ interface InfoGeral {
   especialidade: string;
   tempoEmpresa: string;
   aptidao: string;
-}
-
-interface IssueFuncionarioSonarPlaceholder {
-  id: string;
-  severidade: string;
-  tipo: string;
-  mensagem: string;
-  origem: string;
 }
 
 function formatarTempoEmpresa(dataAdmissao?: string): string {
@@ -123,7 +136,7 @@ function usuarioParaInfo(
     perfil: {
       nome: usuario.nomeUsuario ?? "",
       emailGithub: usuario.emailGitPrincipal ?? "",
-      nomeGithub: "",
+      nomeGithub: usuario.nomeGit ?? "",
       email: usuario.emailPessoal ?? "",
     },
 
@@ -135,33 +148,6 @@ function usuarioParaInfo(
     },
   };
 }
-
-const PERIODOS: { value: PeriodoKey; label: string }[] = [
-  { value: "30d", label: "Últimos 30 dias" },
-  { value: "90d", label: "Últimos 90 dias" },
-  { value: "12m", label: "Últimos 12 meses" },
-];
-
-// TODO: Substituir por dados vindos da integração com o SonarQube para o funcionário
-const SONARQUBE_ISSUES_FUNCIONARIO_PLACEHOLDER: IssueFuncionarioSonarPlaceholder[] =
-  [
-    {
-      id: "SQ-FUNC-1",
-      severidade: "Major",
-      tipo: "Code Smell",
-      mensagem:
-        "Placeholder de issue do SonarQube vinculada ao autor — integração será conectada futuramente.",
-      origem: "Repositorio/src/exemplo/servico.ts",
-    },
-    {
-      id: "SQ-FUNC-2",
-      severidade: "Minor",
-      tipo: "Maintainability",
-      mensagem:
-        "Exemplo de issue individual do funcionário aguardando sincronização com o SonarQube.",
-      origem: "Repositorio/src/exemplo/modulo.py",
-    },
-  ];
 
 export default function DetalhesFuncionariosPage() {
   const params = useParams<{ id: string }>();
@@ -187,13 +173,13 @@ export default function DetalhesFuncionariosPage() {
     aptidao: "",
   });
 
-  const [periodoSelecionado, setPeriodoSelecionado] =
-    useState<PeriodoKey>("30d");
-
-  const [isPeriodoOpen, setIsPeriodoOpen] = useState(false);
+  const [isAjudaMetricasOpen, setIsAjudaMetricasOpen] = useState(false);
   const [isEditarOpen, setIsEditarOpen] = useState(false);
   const [editando, setEditando] = useState(false);
   const [modalIssuesAberto, setModalIssuesAberto] = useState(false);
+  const [issuesSonar, setIssuesSonar] = useState<IssueSonar[]>([]);
+  const [carregandoIssues, setCarregandoIssues] = useState(false);
+  const [erroIssues, setErroIssues] = useState<string | null>(null);
 
   const [ehTechLead, setEhTechLead] = useState(false);
   const [cargos, setCargos] = useState<cargo[]>([]);
@@ -211,7 +197,7 @@ export default function DetalhesFuncionariosPage() {
     texto: string;
   } | null>(null);
 
-  const periodoRef = useRef<HTMLDivElement | null>(null);
+  const ajudaMetricasRef = useRef<HTMLDivElement | null>(null);
   const editarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -309,8 +295,11 @@ export default function DetalhesFuncionariosPage() {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
 
-      if (periodoRef.current && !periodoRef.current.contains(target)) {
-        setIsPeriodoOpen(false);
+      if (
+        ajudaMetricasRef.current &&
+        !ajudaMetricasRef.current.contains(target)
+      ) {
+        setIsAjudaMetricasOpen(false);
       }
 
       if (editarRef.current && !editarRef.current.contains(target)) {
@@ -337,6 +326,46 @@ export default function DetalhesFuncionariosPage() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [modalIssuesAberto]);
+
+  useEffect(() => {
+    if (!modalIssuesAberto || !id) return;
+
+    let cancelado = false;
+
+    async function carregarIssues() {
+      try {
+        setCarregandoIssues(true);
+        setErroIssues(null);
+
+        const lista = await sonarQubeFrontService.listarIssuesFuncionario(
+          String(id)
+        );
+
+        if (!cancelado) {
+          setIssuesSonar(Array.isArray(lista) ? lista : []);
+        }
+      } catch (error: unknown) {
+        if (!cancelado) {
+          setIssuesSonar([]);
+          setErroIssues(
+            error instanceof Error
+              ? error.message
+              : "Não foi possível carregar as issues do SonarQube."
+          );
+        }
+      } finally {
+        if (!cancelado) {
+          setCarregandoIssues(false);
+        }
+      }
+    }
+
+    carregarIssues();
+
+    return () => {
+      cancelado = true;
+    };
+  }, [modalIssuesAberto, id]);
 
   const handleAtivarEdicao = async () => {
     if (!usuario) return;
@@ -470,21 +499,43 @@ export default function DetalhesFuncionariosPage() {
     setFeedbackEdicao(null);
   };
 
-  const metricasDesempenho: MetricaDesempenho[] = metricas
+  const notasExibidas = metricas
+    ? {
+        qualidade: normalizarNota(metricas.qualidadeSonar),
+        quantidade: normalizarNota(metricas.notaQuantidade),
+        velocidade: normalizarNota(metricas.notaVelocidade),
+      }
+    : null;
+
+  const resumoIssues = useMemo(() => {
+    const contar = (tipo: string) =>
+      issuesSonar.filter(
+        (issue) => (issue.tipo ?? "").toUpperCase() === tipo
+      ).length;
+
+    return {
+      bugs: contar("BUG"),
+      vulnerabilidades: contar("VULNERABILITY"),
+      codeSmells: contar("CODE_SMELL"),
+      total: issuesSonar.length,
+    };
+  }, [issuesSonar]);
+
+  const metricasDesempenho: MetricaDesempenho[] = notasExibidas
     ? [
         {
           nome: "Qualidade",
-          valor: normalizarNota(metricas.qualidadeSonar),
+          valor: notasExibidas.qualidade,
           cor: "var(--roxo-claro1)",
         },
         {
           nome: "Quantidade",
-          valor: normalizarNota(metricas.notaQuantidade),
+          valor: notasExibidas.quantidade,
           cor: "var(--verde)",
         },
         {
           nome: "Velocidade",
-          valor: normalizarNota(metricas.notaVelocidade),
+          valor: notasExibidas.velocidade,
           cor: "var(--roxo-escuro2)",
         },
       ]
@@ -495,11 +546,7 @@ export default function DetalhesFuncionariosPage() {
     metricas?.periodoFim
   );
 
-  const activePeriodoCount = periodoSelecionado !== "30d" ? 1 : 0;
   const activeEditarCount = editando ? 1 : 0;
-  const periodoAtualLabel =
-    PERIODOS.find((p) => p.value === periodoSelecionado)?.label ??
-    "Últimos 30 dias";
 
   const camposPerfil = [
     {
@@ -549,11 +596,7 @@ export default function DetalhesFuncionariosPage() {
         <header className="header-projetos">
           <h1>Detalhes do Funcionário</h1>
         </header>
-        <div className="py-4" role="status" aria-live="polite">
-          <p className="api-status-text api-status-loading api-status-dots">
-            Carregando funcionário
-          </p>
-        </div>
+        <ApiStatusState loading loadingText="Carregando funcionário" />
       </section>
     );
   }
@@ -564,9 +607,7 @@ export default function DetalhesFuncionariosPage() {
         <header className="header-projetos">
           <h1>Detalhes do Funcionário</h1>
         </header>
-        <div className="py-4" role="alert">
-          <p className="api-status-text">{erro}</p>
-        </div>
+        <ApiStatusState error={erro} />
       </section>
     );
   }
@@ -597,6 +638,26 @@ export default function DetalhesFuncionariosPage() {
       </header>
 
       <div className={`projetos-controls ${estilos.barraAcoesTopo}`}>
+        <button
+          type="button"
+          className={estilos.botaoAcaoPrincipal}
+          onClick={() => { window.location.href = `/TrilhaFuncionario?usuarioId=${usuario.usuarioId}`; }}
+        >
+          <Route size={20} strokeWidth={2.2} aria-hidden="true" />
+          <span>Trilha de Aptidão</span>
+        </button>
+
+        {ehTechLead && (
+          <button
+            type="button"
+            className={estilos.botaoAcaoPrincipal}
+            onClick={() => setModalIssuesAberto(true)}
+          >
+            <Bug size={20} strokeWidth={2.2} aria-hidden="true" />
+            <span>Exibir Issues</span>
+          </button>
+        )}
+
         {ehTechLead && (
           <div
             ref={editarRef}
@@ -604,12 +665,12 @@ export default function DetalhesFuncionariosPage() {
           >
             <button
               type="button"
-              className={`${estilos.filterToggleBtn} filter-toggle-btn`}
+              className={`${estilos.botaoAcaoPrincipal} ${estilos.botaoDropdown}`}
               onClick={() => setIsEditarOpen((prev) => !prev)}
               aria-expanded={isEditarOpen}
               aria-controls="menu-editar-funcionario"
             >
-              <Pencil size={18} strokeWidth={2.2} aria-hidden="true" />
+              <Pencil size={20} strokeWidth={2.2} aria-hidden="true" />
 
               <span>Editar</span>
 
@@ -619,11 +680,12 @@ export default function DetalhesFuncionariosPage() {
                 </span>
               )}
 
-              <img
-                src="/icon/IDown.svg"
-                alt=""
-                className={`${estilos.buttonIcon} ${estilos.filterChevron} button-icon filter-chevron ${
-                  isEditarOpen ? `${estilos.open} open` : ""
+              <ChevronDown
+                size={18}
+                strokeWidth={2.4}
+                aria-hidden="true"
+                className={`${estilos.chevronAcao} ${
+                  isEditarOpen ? estilos.chevronAcaoAberta : ""
                 }`}
               />
             </button>
@@ -665,24 +727,6 @@ export default function DetalhesFuncionariosPage() {
             )}
           </div>
         )}
-
-        <button
-          type="button"
-          className={estilos.botaoAcaoPrincipal}
-          onClick={() => { window.location.href = `/TrilhaFuncionario?usuarioId=${usuario.usuarioId}`; }}
-        >
-          <Route size={20} strokeWidth={2.2} aria-hidden="true" />
-          <span>Trilha de Aptidão</span>
-        </button>
-
-        <button
-          type="button"
-          className={estilos.botaoAcaoPrincipal}
-          onClick={() => setModalIssuesAberto(true)}
-        >
-          <Bug size={20} strokeWidth={2.2} aria-hidden="true" />
-          <span>Exibir Issues</span>
-        </button>
       </div>
 
       {feedbackEdicao && (
@@ -931,7 +975,7 @@ export default function DetalhesFuncionariosPage() {
         </div>
 
         {/* COLUNA DIREITA: GRÁFICO DE DESEMPENHO + RESUMO DE APTIDÃO */}
-        <section className={`container-25op ${estilos.desempenhoContainer}`}>
+        <section className={`${estilos.sectionCard} ${estilos.desempenhoContainer}`}>
           <div className={estilos.sectionHeaderComAcao}>
             <div className={estilos.sectionHeaderTitulo}>
               <Activity
@@ -942,77 +986,40 @@ export default function DetalhesFuncionariosPage() {
               <h2>Gráfico de Desempenho</h2>
             </div>
 
-            <div
-              ref={periodoRef}
-              className={`${estilos.filterWrapper} filter-wrapper`}
-            >
+            <div ref={ajudaMetricasRef} className={estilos.ajudaMetricasWrapper}>
               <button
                 type="button"
-                className={`${estilos.botaoAcaoPrincipal} ${estilos.botaoCompacto}`}
-                onClick={() => setIsPeriodoOpen((prev) => !prev)}
-                aria-expanded={isPeriodoOpen}
-                aria-controls="menu-periodo-funcionario"
+                className={estilos.ajudaMetricasBtn}
+                onClick={() => setIsAjudaMetricasOpen((prev) => !prev)}
+                aria-expanded={isAjudaMetricasOpen}
+                aria-controls="ajuda-metricas-desempenho"
+                aria-label="O que significa cada métrica?"
+                title="O que significa cada métrica?"
               >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <line x1="4" y1="6" x2="20" y2="6" />
-                  <line x1="7" y1="12" x2="17" y2="12" />
-                  <line x1="10" y1="18" x2="14" y2="18" />
-                </svg>
-
-                <span>Período</span>
-
-                {activePeriodoCount > 0 && (
-                  <span className={estilos.filterBadge}>
-                    {periodoSelecionado}
-                  </span>
-                )}
-
-                <img
-                  src="/icon/IDown.svg"
-                  alt=""
-                  className={`${estilos.filterChevron} ${
-                    isPeriodoOpen ? estilos.open : ""
-                  }`}
-                />
+                <HelpCircle size={18} strokeWidth={2.4} aria-hidden="true" />
               </button>
 
-              {isPeriodoOpen && (
+              {isAjudaMetricasOpen && (
                 <div
-                  id="menu-periodo-funcionario"
-                  className={estilos.dropdownMenu}
+                  id="ajuda-metricas-desempenho"
+                  className={estilos.ajudaMetricasPopover}
+                  role="dialog"
+                  aria-label="Explicação das métricas de desempenho"
                 >
-                  {PERIODOS.map((opcao) => {
-                    const selecionado =
-                      opcao.value === periodoSelecionado;
+                  <h3>O que cada métrica significa</h3>
 
-                    return (
-                      <button
-                        key={opcao.value}
-                        type="button"
-                        className={`${estilos.dropdownItem} ${
-                          selecionado ? estilos.dropdownItemAtivo : ""
-                        }`}
-                        onClick={() => {
-                          setPeriodoSelecionado(opcao.value);
-                          setIsPeriodoOpen(false);
-                        }}
-                      >
-                        <span>{opcao.label}</span>
+                  <ul>
+                    {AJUDA_METRICAS.map((metrica) => (
+                      <li key={metrica.nome}>
+                        <strong>{metrica.nome}</strong>
+                        <span>{metrica.descricao}</span>
+                      </li>
+                    ))}
+                  </ul>
 
-                        {selecionado && <Check size={15} />}
-                      </button>
-                    );
-                  })}
+                  <p className={estilos.ajudaMetricasNota}>
+                    As três notas variam de 0 a 100.
+                  </p>
                 </div>
               )}
             </div>
@@ -1083,101 +1090,153 @@ export default function DetalhesFuncionariosPage() {
         </section>
       </div>
 
-      {modalIssuesAberto && (
-        <div
-          className={estilos.modalBackdrop}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-issues-funcionario-titulo"
-          onClick={() => setModalIssuesAberto(false)}
-        >
+      {modalIssuesAberto &&
+        createPortal(
           <div
-            className={estilos.modalCard}
-            onClick={(event) => event.stopPropagation()}
+            className={estilos.modalBackdrop}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-issues-funcionario-titulo"
+            onClick={() => setModalIssuesAberto(false)}
           >
-            <div className={estilos.modalHeader}>
-              <div className={estilos.modalTitleGroup}>
-                <Bug
-                  size={22}
-                  strokeWidth={2.2}
-                  className={estilos.sectionIcon}
-                />
-                <h2 id="modal-issues-funcionario-titulo">
-                  Issues do Funcionário (SonarQube)
-                </h2>
-              </div>
-
-              <button
-                type="button"
-                aria-label="Fechar modal de issues"
-                onClick={() => setModalIssuesAberto(false)}
-                className={estilos.modalCloseBtn}
-              >
-                <X size={20} strokeWidth={2.2} />
-              </button>
-            </div>
-
-            <div className={estilos.modalBody}>
-              <div className={estilos.sonarPlaceholderBanner}>
-                <ShieldAlert
-                  size={22}
-                  strokeWidth={2.2}
-                  className={estilos.infoIcon}
-                />
-                <span>
-                  Integração com o SonarQube pendente — exibindo estrutura
-                  placeholder para {nomeExibicao}.
-                </span>
-              </div>
-
-              <div className={estilos.sonarResumoGrid}>
-                <div className={estilos.sonarResumoCard}>
-                  <span className={estilos.itemLabel}>Bugs</span>
-                  <span className={estilos.sonarResumoValor}>--</span>
+            <div
+              className={estilos.modalCard}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className={estilos.modalHeader}>
+                <div className={estilos.modalTitleGroup}>
+                  <Bug
+                    size={22}
+                    strokeWidth={2.2}
+                    className={estilos.sectionIcon}
+                  />
+                  <h2 id="modal-issues-funcionario-titulo">
+                    Issues do Funcionário (SonarQube)
+                  </h2>
                 </div>
 
-                <div className={estilos.sonarResumoCard}>
-                  <span className={estilos.itemLabel}>Vulnerabilidades</span>
-                  <span className={estilos.sonarResumoValor}>--</span>
-                </div>
-
-                <div className={estilos.sonarResumoCard}>
-                  <span className={estilos.itemLabel}>Code Smells</span>
-                  <span className={estilos.sonarResumoValor}>--</span>
-                </div>
+                <button
+                  type="button"
+                  aria-label="Fechar modal de issues"
+                  onClick={() => setModalIssuesAberto(false)}
+                  className={estilos.modalCloseBtn}
+                >
+                  <X size={20} strokeWidth={2.2} />
+                </button>
               </div>
 
-              <div className={estilos.issuesLista}>
-                {SONARQUBE_ISSUES_FUNCIONARIO_PLACEHOLDER.map((issue) => (
-                  <div key={issue.id} className={estilos.sonarIssueCard}>
-                    <div className={estilos.sonarIssueTop}>
-                      <span className={estilos.issueTitulo}>
-                        {issue.mensagem}
-                      </span>
-                      <span className={estilos.sonarBadge}>
-                        {issue.severidade} • {issue.tipo}
-                      </span>
-                    </div>
-                    <span className={estilos.sonarSubinfo}>
-                      Origem: {issue.origem}
+              <div className={estilos.modalBody}>
+                {carregandoIssues ? (
+                  <ApiStatusState
+                    loading
+                    loadingText="Carregando issues do SonarQube"
+                  />
+                ) : erroIssues ? (
+                  <div className={estilos.sonarPlaceholderBanner}>
+                    <ShieldAlert
+                      size={22}
+                      strokeWidth={2.2}
+                      className={estilos.infoIcon}
+                    />
+                    <span>{erroIssues}</span>
+                  </div>
+                ) : issuesSonar.length === 0 ? (
+                  <div className={estilos.sonarPlaceholderBanner}>
+                    <ShieldAlert
+                      size={22}
+                      strokeWidth={2.2}
+                      className={estilos.infoIcon}
+                    />
+                    <span>
+                      Nenhuma issue encontrada para {nomeExibicao}.
                     </span>
                   </div>
-                ))}
+                ) : (
+                  <>
+                    <div className={estilos.sonarResumoGrid}>
+                      <div className={estilos.sonarResumoCard}>
+                        <span className={estilos.itemLabel}>Bugs</span>
+                        <span className={estilos.sonarResumoValor}>
+                          {resumoIssues.bugs}
+                        </span>
+                      </div>
+
+                      <div className={estilos.sonarResumoCard}>
+                        <span className={estilos.itemLabel}>
+                          Vulnerabilidades
+                        </span>
+                        <span className={estilos.sonarResumoValor}>
+                          {resumoIssues.vulnerabilidades}
+                        </span>
+                      </div>
+
+                      <div className={estilos.sonarResumoCard}>
+                        <span className={estilos.itemLabel}>Code Smells</span>
+                        <span className={estilos.sonarResumoValor}>
+                          {resumoIssues.codeSmells}
+                        </span>
+                      </div>
+
+                      <div className={estilos.sonarResumoCard}>
+                        <span className={estilos.itemLabel}>Total</span>
+                        <span className={estilos.sonarResumoValor}>
+                          {resumoIssues.total}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className={estilos.issuesLista}>
+                      {issuesSonar.map((issue) => (
+                        <div key={issue.chave} className={estilos.sonarIssueCard}>
+                          <div className={estilos.sonarIssueTop}>
+                            <span className={estilos.issueTitulo}>
+                              {issue.mensagem}
+                            </span>
+
+                            <span className={estilos.sonarBadge}>
+                              {issue.severidade ?? "—"} • {issue.tipo ?? "—"}
+                            </span>
+                          </div>
+
+                          <span className={estilos.sonarSubinfo}>
+                            {issue.componente
+                              ? `Arquivo: ${issue.componente}${
+                                  issue.linha ? `:${issue.linha}` : ""
+                                }`
+                              : "Arquivo não informado"}
+                          </span>
+
+                          {issue.regra && (
+                            <span className={estilos.sonarSubinfo}>
+                              Regra: {issue.regra}
+                            </span>
+                          )}
+
+                          {issue.status && (
+                            <span className={estilos.sonarSubinfo}>
+                              Status: {issue.status}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className={estilos.modalFooter}>
+                <button
+                  type="button"
+                  onClick={() => setModalIssuesAberto(false)}
+                  className={estilos.modalOkBtn}
+                >
+                  Fechar
+                </button>
               </div>
             </div>
-
-            <div className={estilos.modalFooter}>
-              <button
-                type="button"
-                onClick={() => setModalIssuesAberto(false)}
-                className={estilos.modalOkBtn}
-              >
-                Fechar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

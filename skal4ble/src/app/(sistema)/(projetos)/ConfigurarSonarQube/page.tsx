@@ -83,7 +83,7 @@ export default function ConfigurarSonarQube({
 
       <form
         onSubmit={handleSubmit}
-        className={`container-25op form-card flex-1 panel-enter ${npStyles.formWrapper}`}
+        className={`form-card flex-1 panel-enter ${npStyles.formWrapper}`}
       >
         <div className={styles.sectionStack}>
           {/* SEÇÃO 1: GITHUB SECRETS */}

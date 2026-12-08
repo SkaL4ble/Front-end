@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
+import { createPortal } from 'react-dom';
+import { GraduationCap, X } from 'lucide-react';
 import styles from './trilha.module.css';
 import type {
   EloId,
@@ -17,12 +19,16 @@ import {
 
 type ModoTrilha = 'geral' | 'backend' | 'frontend';
 
+interface RecompensaTrilha {
+  titulo: string;
+  descricao: string;
+}
+
 interface DivisaoElo {
   id: EloId;
   nome: string;
   icone: string;
-  recompensa: string;
-  descricaoRecompensa: string;
+  recompensas: RecompensaTrilha[];
   requisito: string;
   nivelMinimo: number;
 }
@@ -39,39 +45,126 @@ const DIVISOES: DivisaoElo[] = [
     id: 'bronze',
     nome: 'Bronze',
     icone: ICONES_ELO.bronze,
-    recompensa: 'Kit Boas-Vindas',
-    descricaoRecompensa: 'Acesso completo à trilha técnica e badge inicial no perfil.',
     requisito: 'Níveis 1–2 (0 a 249 XP)',
     nivelMinimo: 1,
+    recompensas: [
+      {
+        titulo: 'Trilha Guiada de Fundamentos',
+        descricao:
+          'Acesso a uma trilha introdutória de cursos sobre lógica, Git e boas práticas de código.',
+      },
+      {
+        titulo: 'Mentoria de Boas-Vindas',
+        descricao:
+          'Sessão de mentoria com um profissional sênior para montar seu plano de estudos inicial.',
+      },
+      {
+        titulo: 'Biblioteca Técnica Essencial',
+        descricao:
+          'Seleção de materiais técnicos e e-books para consolidar os fundamentos da stack.',
+      },
+    ],
   },
   {
     id: 'prata',
     nome: 'Prata',
     icone: ICONES_ELO.prata,
-    recompensa: 'Vale Livro ou Curso',
-    descricaoRecompensa: 'Auxílio de até R$ 150 em livros técnicos ou cursos da stack.',
     requisito: 'Níveis 3–5 (250 a 1.399 XP)',
     nivelMinimo: 3,
+    recompensas: [
+      {
+        titulo: 'Vale Curso Online',
+        descricao:
+          'Auxílio de até R$ 150 para um curso online na plataforma de aprendizado de sua escolha.',
+      },
+      {
+        titulo: 'Workshop Prático de Stack',
+        descricao:
+          'Vaga em um workshop prático interno focado em aprofundar a stack utilizada pelo time.',
+      },
+      {
+        titulo: 'Vale Livro Técnico',
+        descricao:
+          'Auxílio de até R$ 150 na compra de um livro técnico da sua área de atuação.',
+      },
+    ],
   },
   {
     id: 'ouro',
     nome: 'Ouro',
     icone: ICONES_ELO.ouro,
-    recompensa: 'Upgrade de Setup',
-    descricaoRecompensa: 'Periférico ergonômico ou acessório para estação de trabalho.',
     requisito: 'Níveis 6–8 (1.400 a 4.199 XP)',
     nivelMinimo: 6,
+    recompensas: [
+      {
+        titulo: 'Mentoria Técnica 1:1',
+        descricao:
+          'Ciclo de mentorias individuais com especialistas para acelerar sua evolução técnica.',
+      },
+      {
+        titulo: 'Bootcamp de Especialização',
+        descricao:
+          'Vaga em um bootcamp intensivo da sua trilha técnica, com estudo de caso real.',
+      },
+      {
+        titulo: 'Plano de Estudos Personalizado',
+        descricao:
+          'Trilha de estudos customizada, com metas de aprendizado e acompanhamento periódico.',
+      },
+    ],
   },
   {
     id: 'platina',
     nome: 'Platina',
     icone: ICONES_ELO.platina,
-    recompensa: 'Day Off + Certificação',
-    descricaoRecompensa: '1 dia de folga remunerada e custeio de certificação oficial.',
     requisito: 'Níveis 9–10 (4.200+ XP • Máx. 6.000 XP)',
     nivelMinimo: 9,
+    recompensas: [
+      {
+        titulo: 'Certificação Técnica Custeada',
+        descricao:
+          'Custeio integral de uma certificação oficial da sua área de atuação.',
+      },
+      {
+        titulo: 'Programa de Especialização',
+        descricao:
+          'Acesso a um programa avançado de especialização com mentoria de referência no mercado.',
+      },
+      {
+        titulo: 'Imersão em Conferência Técnica',
+        descricao:
+          'Participação custeada em uma conferência técnica para atualização e networking.',
+      },
+    ],
   },
 ];
+
+const TEMAS_REMOVIDOS = ['docker', 'banco de dados', 'database', 'sql'];
+
+function hashTexto(texto: string): number {
+  let hash = 0;
+  for (let i = 0; i < texto.length; i += 1) {
+    hash = (hash * 31 + texto.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
+function escolherRecompensa(divisao: DivisaoElo, usuarioId: string): RecompensaTrilha {
+  const opcoes = divisao.recompensas;
+  if (opcoes.length === 0) {
+    return { titulo: '', descricao: '' };
+  }
+
+  const indice = hashTexto(`${usuarioId}-${divisao.id}`) % opcoes.length;
+  return opcoes[indice];
+}
+
+function contemTemaRemovido(...textos: (string | null | undefined)[]): boolean {
+  return textos.some((texto) => {
+    const normalizado = normalizarTexto(texto);
+    return TEMAS_REMOVIDOS.some((tema) => normalizado.includes(tema));
+  });
+}
 
 function resolverEloEProgresso(
   nivel: number,
@@ -299,6 +392,19 @@ export default function TrilhaFuncionarioPage() {
     setEloSelecionadoId(eloAtualId);
   }, [eloAtualId, trilhaAtiva]);
 
+  useEffect(() => {
+    if (!modalAberto) return;
+
+    const aoPressionarEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setModalAberto(false);
+      }
+    };
+
+    document.addEventListener('keydown', aoPressionarEsc);
+    return () => document.removeEventListener('keydown', aoPressionarEsc);
+  }, [modalAberto]);
+
   const nomeExibicao = usuario?.nomeUsuario || 'Funcionário';
 
   const indiceEloAtual = useMemo(
@@ -312,6 +418,29 @@ export default function TrilhaFuncionarioPage() {
   const eloSelecionado = useMemo(
     () => DIVISOES.find((d) => d.id === eloSelecionadoId) ?? eloAtual,
     [eloSelecionadoId, eloAtual]
+  );
+
+  const recompensaSelecionada = useMemo(
+    () => escolherRecompensa(eloSelecionado, usuarioId),
+    [eloSelecionado, usuarioId]
+  );
+
+  const tiposTicketExibidos = useMemo(
+    () => tiposTicket.filter((tipo) => !contemTemaRemovido(tipo.nomeTipoTicket)),
+    [tiposTicket]
+  );
+
+  const recomendacoesExibidas = useMemo(
+    () =>
+      recomendacoesFiltradas
+        .filter((rec) => !contemTemaRemovido(rec.nomeTipoTicket))
+        .map((rec) => ({
+          ...rec,
+          trilhas: (rec.trilhas ?? []).filter(
+            (trilha) => !contemTemaRemovido(trilha.nomeTrilha, trilha.descricao)
+          ),
+        })),
+    [recomendacoesFiltradas]
   );
 
   const percentualBarra = useMemo(() => {
@@ -420,9 +549,9 @@ export default function TrilhaFuncionarioPage() {
             </div>
 
             <div className={styles.selectedCardBody}>
-              <h2 className={styles.selectedRewardTitle}>{eloSelecionado.recompensa}</h2>
+              <h2 className={styles.selectedRewardTitle}>{recompensaSelecionada.titulo}</h2>
               <p className={styles.selectedRewardDesc}>
-                {eloSelecionado.descricaoRecompensa}
+                {recompensaSelecionada.descricao}
               </p>
             </div>
 
@@ -537,84 +666,125 @@ export default function TrilhaFuncionarioPage() {
         </div>
       </section>
 
-      {modalAberto && (
-        <div
-          className={styles.modalBackdrop}
-          role='dialog'
-          aria-modal='true'
-          aria-labelledby='titulo-modal-trilha'
-          onClick={() => setModalAberto(false)}
-        >
+      {modalAberto &&
+        createPortal(
           <div
-            className={styles.modalCard}
-            onClick={(e) => e.stopPropagation()}
+            className={styles.modalBackdrop}
+            role='dialog'
+            aria-modal='true'
+            aria-labelledby='titulo-modal-trilha'
+            onClick={() => setModalAberto(false)}
           >
-            <div className={styles.modalHeader}>
-              <h2 id='titulo-modal-trilha' className={styles.modalTitle}>
-                Detalhes da Trilha • {nomeExibicao}
-              </h2>
-              <button
-                type='button'
-                onClick={() => setModalAberto(false)}
-                className={styles.modalCloseBtn}
-                aria-label='Fechar modal'
-              >
-                x
-              </button>
-            </div>
-            <div className={styles.modalBody}>
-              <div className={styles.modalSection}>
-                <h3 className={styles.modalSubtitle}>Progresso por Tipo de Ticket</h3>
-                <ul className={styles.modalList}>
-                  {tiposTicket.map((tipo) => (
-                    <li key={tipo.tipoTicketId} className={styles.modalListItem}>
-                      <strong>{tipo.nomeTipoTicket}</strong> — Nível {tipo.nivelTipoTicket} •{' '}
-                      {tipo.experienciaTipoTicket} XP • Afinidade {tipo.afinidadeMedia}% •{' '}
-                      {tipo.numeroAtribuicoes} atribuições
-                    </li>
-                  ))}
-                </ul>
+            <div
+              className={styles.modalCard}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className={styles.modalHeader}>
+                <div className={styles.modalTitleGroup}>
+                  <GraduationCap
+                    size={24}
+                    strokeWidth={2.2}
+                    className={styles.modalHeaderIcon}
+                    aria-hidden='true'
+                  />
+                  <h2 id='titulo-modal-trilha' className={styles.modalTitle}>
+                    Detalhes da Trilha • {nomeExibicao}
+                  </h2>
+                </div>
+                <button
+                  type='button'
+                  onClick={() => setModalAberto(false)}
+                  className={styles.modalCloseBtn}
+                  aria-label='Fechar modal'
+                >
+                  <X size={18} strokeWidth={2.4} aria-hidden='true' />
+                </button>
               </div>
 
-              <div className={styles.modalSection}>
-                <h3 className={styles.modalSubtitle}>Recomendações da Trilha</h3>
-                {recomendacoesFiltradas.length === 0 ? (
-                  <p className={styles.modalEmptyText}>
-                    Nenhuma recomendação pendente para esta trilha no momento.
-                  </p>
-                ) : (
-                  <ul className={styles.modalList}>
-                    {recomendacoesFiltradas.map((rec, index) => (
-                      <li
-                        key={`${rec.tipoTicketId}-${index}`}
-                        className={styles.modalListItem}
-                      >
-                        <div>
-                          <strong>{rec.nomeTipoTicket}</strong> — Nível atual{' '}
-                          {rec.nivelAtual} • {rec.quantidadeTicketsRelacionados} ticket(s) em{' '}
-                          {rec.quantidadeProjetosRelacionados} projeto(s) • Demanda:{' '}
-                          {rec.pontuacaoDemanda}
-                        </div>
+              <div className={styles.modalBody}>
+                <section className={styles.modalSection}>
+                  <h3 className={styles.modalSubtitle}>Progresso por Tipo de Ticket</h3>
 
-                        {Array.isArray(rec.trilhas) && rec.trilhas.length > 0 && (
-                          <ul>
-                            {rec.trilhas.map((trilha) => (
-                              <li key={trilha.trilhaTreinamentoId}>
-                                <strong>{trilha.nomeTrilha}</strong> (Nível {trilha.nivel})
-                                {trilha.descricao ? ` — ${trilha.descricao}` : ''}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                  {tiposTicketExibidos.length === 0 ? (
+                    <p className={styles.modalEmptyText}>
+                      Nenhum tipo de ticket com progresso registrado.
+                    </p>
+                  ) : (
+                    <div className={styles.statsGrid}>
+                      {tiposTicketExibidos.map((tipo) => (
+                        <article key={tipo.tipoTicketId} className={styles.statCard}>
+                          <h4 className={styles.statCardTitle}>{tipo.nomeTipoTicket}</h4>
+                          <p className={styles.statMeta}>
+                            Nível {tipo.nivelTipoTicket} • {tipo.experienciaTipoTicket} XP
+                          </p>
+                          <p className={styles.statMeta}>
+                            Afinidade {tipo.afinidadeMedia}% • {tipo.numeroAtribuicoes}{' '}
+                            atribuições
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                <section className={styles.modalSection}>
+                  <h3 className={styles.modalSubtitle}>Recomendações da Trilha</h3>
+
+                  {recomendacoesExibidas.length === 0 ? (
+                    <p className={styles.modalEmptyText}>
+                      Nenhuma recomendação pendente para esta trilha no momento.
+                    </p>
+                  ) : (
+                    <div className={styles.recList}>
+                      {recomendacoesExibidas.map((rec, index) => (
+                        <article
+                          key={`${rec.tipoTicketId}-${index}`}
+                          className={styles.recCard}
+                        >
+                          <div className={styles.recHeader}>
+                            <strong className={styles.recTitulo}>
+                              {rec.nomeTipoTicket}
+                            </strong>
+                            <div className={styles.recBadges}>
+                              <span className={styles.recBadge}>
+                                Nível {rec.nivelAtual}
+                              </span>
+                              <span className={styles.recBadge}>
+                                {rec.quantidadeTicketsRelacionados} ticket(s)
+                              </span>
+                              <span className={styles.recBadge}>
+                                {rec.quantidadeProjetosRelacionados} projeto(s)
+                              </span>
+                              <span className={styles.recBadge}>
+                                Demanda {rec.pontuacaoDemanda}
+                              </span>
+                            </div>
+                          </div>
+
+                          {rec.trilhas.length > 0 && (
+                            <ul className={styles.recTrilhaList}>
+                              {rec.trilhas.map((trilha) => (
+                                <li
+                                  key={trilha.trilhaTreinamentoId}
+                                  className={styles.recTrilhaItem}
+                                >
+                                  <strong>{trilha.nomeTrilha}</strong> (Nível{' '}
+                                  {trilha.nivel})
+                                  {trilha.descricao ? ` — ${trilha.descricao}` : ''}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

@@ -56,12 +56,12 @@
   width: 100%;
   flex: 1;
   min-height: 0;
-  padding: clamp(1.5rem, 3.4vh, 2.85rem) clamp(1.75rem, 3vw, 2.75rem);
+  padding: clamp(1.15rem, 2.2vh, 1.9rem) clamp(1.5rem, 2.4vw, 2.25rem);
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: center;
-  gap: clamp(2.1rem, 5vh, 3.8rem);
+  justify-content: space-between;
+  gap: clamp(1.5rem, 3.2vh, 2.5rem);
   overflow-y: auto;
   box-sizing: border-box;
 }
@@ -467,26 +467,48 @@ button.itemSelected .eloTierTitle {
   inset: 0;
   z-index: 999;
   background-color: rgba(17, 14, 0, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
-  padding: 1.25rem;
+  padding: 1.5rem;
+  animation: trilhaBackdropIn 0.2s ease-out;
 }
 
 .modalCard {
-  width: 100%;
-  max-width: 720px;
-  max-height: 85vh;
-  overflow-y: auto;
-  background-color: var(--branco);
-  border: 1px solid rgba(57, 12, 136, 0.45);
-  border-radius: var(--borda-menor);
-  padding: 1.5rem 1.75rem;
-  box-shadow: 0 16px 40px rgba(17, 14, 0, 0.3);
-  color: var(--preto);
   display: flex;
   flex-direction: column;
+  width: min(64rem, 100%);
+  max-height: 88vh;
+  overflow: hidden;
+  background-color: var(--branco);
+  border: 1px solid rgba(57, 12, 136, 0.45);
+  border-radius: 16px;
+  padding: 1.65rem 1.85rem;
+  box-shadow: var(--sombra);
+  color: var(--preto);
+  animation: trilhaCardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes trilhaBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes trilhaCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .modalHeader {
@@ -495,70 +517,80 @@ button.itemSelected .eloTierTitle {
   flex-direction: row;
   justify-content: space-between;
   gap: 1rem;
-  padding-bottom: 0.85rem;
-  border-bottom: 1px solid rgba(57, 12, 136, 0.18);
+  padding-bottom: 0.8rem;
+  border-bottom: 1.5px solid rgba(188, 177, 248, 0.85);
+}
+
+.modalTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.modalHeaderIcon {
+  color: var(--roxo-escuro1);
+  flex-shrink: 0;
 }
 
 .modalTitle {
   margin: 0;
   font-family: var(--font-chakra-petch), system-ui, sans-serif;
-  font-size: 1.35rem;
+  font-size: 1.55rem;
   font-weight: 800;
   color: var(--roxo-escuro1);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .modalCloseBtn {
-  background: transparent;
-  border: 1.8px solid rgba(57, 12, 136, 0.3);
-  color: var(--roxo-escuro1);
-  width: 10px;
-  height: 48px;
-  border-radius: 50%;
-  font-size: 1.5rem;
-  line-height: 1;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-right: 2%;
+  background-color: var(--roxo-claro3);
+  color: var(--preto);
+  border: 1px solid rgba(57, 12, 136, 0.25);
+  width: 2.35rem;
+  height: 2.35rem;
+  min-width: 2.35rem;
+  flex-shrink: 0;
+  border-radius: var(--borda-menor);
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .modalCloseBtn:hover {
-  background-color: rgba(229, 220, 249, 0.7);
+  background-color: var(--roxo-claro2);
 }
 
 .modalBody {
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
-  padding-top: 1.1rem;
+  gap: 1.5rem;
+  padding-top: 1.25rem;
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .modalSection {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.9rem;
+  padding: 1.1rem 1.25rem;
+  background-color: rgba(255, 253, 244, 0.72);
+  border: 1.5px solid rgba(57, 12, 136, 0.18);
+  border-radius: var(--borda-menor);
 }
 
 .modalSubtitle {
   margin: 0;
   font-family: var(--font-chakra-petch), system-ui, sans-serif;
-  font-size: 1.08rem;
+  font-size: 1.15rem;
   font-weight: 800;
   color: var(--roxo-escuro1);
-}
-
-.modalList {
-  margin: 0;
-  padding-left: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.modalListItem {
-  font-size: 0.96rem;
-  line-height: 1.4;
 }
 
 .modalEmptyText {
@@ -567,9 +599,120 @@ button.itemSelected .eloTierTitle {
   color: var(--roxo-escuro2);
 }
 
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.statCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  background-color: var(--branco);
+  border: 1px solid rgba(57, 12, 136, 0.15);
+  border-radius: var(--borda-menor);
+}
+
+.statCardTitle {
+  margin: 0;
+  font-family: var(--font-chakra-petch), system-ui, sans-serif;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--roxo-escuro1);
+}
+
+.statMeta {
+  margin: 0;
+  font-size: 0.88rem;
+  color: rgba(17, 14, 0, 0.82);
+}
+
+.recList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.recCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  background-color: var(--branco);
+  border: 1px solid rgba(57, 12, 136, 0.15);
+  border-radius: var(--borda-menor);
+}
+
+.recHeader {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.recTitulo {
+  font-family: var(--font-chakra-petch), system-ui, sans-serif;
+  font-size: 1rem;
+  color: var(--roxo-escuro1);
+}
+
+.recBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.recBadge {
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background-color: rgba(229, 220, 249, 0.85);
+  color: var(--roxo-escuro1);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.recTrilhaList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.recTrilhaItem {
+  padding-left: 0.65rem;
+  border-left: 3px solid var(--roxo-claro2);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
 @media (max-width: 960px) {
   .topRow {
     flex-direction: column;
+  }
+}
+
+@media (max-width: 720px) {
+  .modalBackdrop {
+    padding: 0.85rem;
+  }
+
+  .modalCard {
+    padding: 1.15rem;
+  }
+
+  .modalTitle {
+    font-size: 1.25rem;
+    white-space: normal;
+  }
+
+  .statsGrid {
+    grid-template-columns: 1fr;
   }
 }
 

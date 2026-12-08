@@ -6,6 +6,7 @@ import { ListaP } from "@/src/components/ui/(listas)/lista-projetos/lista";
 import { Projeto } from "@/src/@types/projeto";
 import { projetoService } from "@/src/services/projetoService";
 import FilterMenu, { FilterField } from "@/src/components/ui/filter/FilterMenu";
+import { ApiStatusState } from "@/src/components/ui/api-status/ApiStatusState";
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -278,16 +279,6 @@ export default function ListagemProjetos() {
           <label htmlFor="pesquisa" className="label">
             Pesquise...
           </label>
-
-          {searchQuery && (
-            <button
-              type="button"
-              className="search-clear-btn"
-              onClick={() => setSearchQuery("")}
-              aria-label="Limpar pesquisa"
-            >
-            </button>
-          )}
         </div>
 
         <FilterMenu
@@ -305,27 +296,12 @@ export default function ListagemProjetos() {
         style={{ minHeight: 0, alignItems: "stretch" }}
       >
         <div style={{ flex: 1, minWidth: 0, height: "95%" }}>
-          {loading && (
-            <div className="panel-enter py-4" role="status" aria-live="polite">
-              <p className="api-status-text api-status-loading api-status-dots">
-                Carregando projetos
-              </p>
-            </div>
-          )}
-
-          {!loading && error && (
-            <div className="panel-enter flex flex-col gap-4 py-4" role="alert">
-              <p className="api-status-text">{error}</p>
-              <button
-                type="button"
-                onClick={fetchProjects}
-                className="big-button"
-                style={{ width: "fit-content", padding: "0.55rem 1.5rem" }}
-              >
-                Tentar novamente
-              </button>
-            </div>
-          )}
+          <ApiStatusState
+            loading={loading}
+            error={error}
+            loadingText="Carregando projetos"
+            onRetry={fetchProjects}
+          />
 
           {!loading && !error && <ListaP projects={filteredProjects} />}
         </div>

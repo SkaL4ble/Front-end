@@ -49,7 +49,7 @@ export default function Etapa2EscopoDetalhes({
 
       <form
         onSubmit={handleSubmit}
-        className={`container-25op form-card flex-1 panel-enter ${styles.formWrapper}`}
+        className={`form-card flex-1 panel-enter ${styles.formWrapper}`}
       >
         <section className="form-section-card">
           <div className="form-section-header">

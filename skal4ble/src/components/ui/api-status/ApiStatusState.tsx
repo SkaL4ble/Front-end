@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Loader2 } from "lucide-react";
 
 interface ApiStatusStateProps {
   loading?: boolean;
@@ -21,13 +22,17 @@ export function ApiStatusState({
     return (
       <div
         key="api-loading"
-        className="panel-enter flex flex-col items-start justify-center gap-3 py-4"
+        className="panel-enter api-status-row api-status-text api-status-loading py-4"
         role="status"
         aria-live="polite"
       >
-        <p className="api-status-text api-status-loading api-status-dots">
-          {loadingText}
-        </p>
+        <Loader2
+          size={28}
+          strokeWidth={2.4}
+          className="api-status-spinner"
+          aria-hidden="true"
+        />
+        <span className="api-status-dots">{loadingText}</span>
       </div>
     );
   }
