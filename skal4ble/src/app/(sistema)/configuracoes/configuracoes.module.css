@@ -189,3 +189,56 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================ */
+/* Alto contraste: superfícies, textos e interações em P/B/cinza  */
+/* ============================================================ */
+:global(:root[data-contrast="high"]) .themeCard {
+  border: 2px solid var(--hc-line);
+  box-shadow: none;
+}
+
+:global(:root[data-contrast="high"]) .themeCard:hover {
+  background-color: var(--hc-hover-bg);
+}
+
+:global(:root[data-contrast="high"]) .themeCardAtiva,
+:global(:root[data-contrast="high"]) .themeCardAtiva:hover {
+  background-color: var(--hc-selected-bg);
+}
+
+:global(:root[data-contrast="high"]) .themeIconeClaro {
+  background-color: var(--hc-surface-alt);
+  border: 1px solid var(--hc-line);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .themeIconeEscuro {
+  background-color: var(--hc-btn-bg);
+  color: var(--hc-btn-text);
+  border: 1px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .themeCheck {
+  background-color: var(--hc-line);
+  color: var(--hc-surface);
+}
+
+:global(:root[data-contrast="high"]) .switch {
+  border: 2px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .switch:hover {
+  background-color: var(--hc-hover-bg);
+}
+
+:global(:root[data-contrast="high"]) .switchAtivo,
+:global(:root[data-contrast="high"]) .switchAtivo:hover {
+  background-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .switchThumb {
+  background-color: var(--hc-surface);
+  border: 1px solid var(--hc-line);
+  box-shadow: none;
+}

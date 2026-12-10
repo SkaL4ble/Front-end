@@ -231,3 +231,66 @@
     gap: 0.7rem;
   }
 }
+/* ============================================================ */
+/* Alto contraste: superfícies, textos e interações em P/B/cinza  */
+/* ============================================================ */
+:global(:root[data-contrast="high"]) .secretBox,
+:global(:root[data-contrast="high"]) .tokenBox {
+  background-color: var(--hc-surface-alt);
+  border: 1.5px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .secretLabel {
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .codePill {
+  background-color: var(--hc-hover-bg);
+  border: 1px solid var(--hc-line);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .chipButton {
+  background-color: var(--hc-btn-bg);
+  border-color: var(--hc-line);
+  color: var(--hc-btn-text);
+}
+
+:global(:root[data-contrast="high"]) .chipButton:hover {
+  background-color: var(--hc-btn-hover);
+  border-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .chipButtonOutline {
+  color: var(--hc-outline-text);
+  border-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .chipButtonOutline:hover {
+  background-color: var(--hc-outline-hover);
+  border-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .chipButtonActive {
+  background-color: var(--hc-btn-bg);
+  border-color: var(--hc-line);
+  color: var(--hc-btn-text);
+}
+
+:global(:root[data-contrast="high"]) .tokenInput {
+  background-color: var(--hc-surface);
+  border: 1.5px solid var(--hc-line);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .codeBlock {
+  background-color: var(--hc-btn-bg);
+  border: 1.5px solid var(--hc-line);
+  color: var(--hc-btn-text);
+}
+
+:global(:root[data-contrast="high"]) .infoBanner {
+  background-color: var(--hc-hover-bg);
+  border: 1px solid var(--hc-line);
+  color: var(--hc-text);
+}

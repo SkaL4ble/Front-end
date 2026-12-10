@@ -327,3 +327,43 @@
     transform: none;
   }
 }
+/* ============================================================ */
+/* Alto contraste: superfícies, textos e interações em P/B/cinza  */
+/* ============================================================ */
+:global(:root[data-contrast="high"]) .sidebar {
+  background: var(--hc-surface);
+  box-shadow: none;
+}
+
+:global(:root[data-contrast="high"]) .logo {
+  color: var(--hc-text);
+  border-bottom-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .navItem:hover,
+:global(:root[data-contrast="high"]) .active {
+  color: var(--hc-text);
+  background-color: var(--hc-selected-bg);
+}
+
+:global(:root[data-contrast="high"]) .subMenu {
+  border-left-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .subNavItem:hover,
+:global(:root[data-contrast="high"]) .subActive {
+  color: var(--hc-text);
+  background-color: var(--hc-hover-bg);
+}
+
+@media (max-width: 768px) {
+  :global(:root[data-contrast="high"]) .sidebar,
+  :global(:root[data-contrast="high"]) .sidebarExpanded {
+    border-right: none;
+    border-bottom: 3px solid var(--hc-line);
+  }
+
+  :global(:root[data-contrast="high"]) .mobileToggle span {
+    background-color: var(--hc-line);
+  }
+}

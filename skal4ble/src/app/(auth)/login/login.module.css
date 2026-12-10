@@ -360,3 +360,29 @@
     gap: 1rem;
   }
 }
+/* ============================================================ */
+/* Alto contraste: painel preto/branco sem brilho roxo            */
+/* ============================================================ */
+:global(:root[data-contrast="high"]) .painelLogo {
+  background: #000000;
+}
+
+:global(:root[data-contrast="high"]) .overlayConteudo,
+:global(:root[data-contrast="high"]) .rotuloBoasVindas,
+:global(:root[data-contrast="high"]) .tituloDestaque {
+  color: #ffffff;
+  text-shadow: none;
+}
+
+:global(:root[data-contrast="high"]) .tituloDestaque {
+  animation: none;
+}
+
+:global(:root[data-contrast="high"]) .rotuloBoasVindas,
+:global(:root[data-contrast="high"]) .tituloDestaque {
+  white-space: normal;
+}
+
+:global(:root[data-contrast="high"]) .mensagemErro {
+  color: var(--hc-text);
+}

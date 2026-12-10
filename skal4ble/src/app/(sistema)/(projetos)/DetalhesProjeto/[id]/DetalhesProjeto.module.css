@@ -606,3 +606,120 @@
     padding: 1.1rem 1.25rem;
   }
 }
+/* ============================================================ */
+/* Alto contraste: superfícies, textos e interações em P/B/cinza  */
+/* ============================================================ */
+:global(:root[data-contrast="high"]) .sectionCard {
+  background-color: var(--hc-surface);
+  border: 2px solid var(--hc-line);
+  box-shadow: none;
+}
+
+:global(:root[data-contrast="high"]) .sectionHeader {
+  border-bottom: 2px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .sectionHeader h2,
+:global(:root[data-contrast="high"]) .sectionIcon,
+:global(:root[data-contrast="high"]) .modalHeader h2 {
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .infoItem {
+  background-color: var(--hc-surface);
+  border: 1.5px solid var(--hc-line);
+  color: var(--hc-text);
+  box-shadow: none;
+}
+
+:global(:root[data-contrast="high"]) .itemLabel,
+:global(:root[data-contrast="high"]) .infoIcon,
+:global(:root[data-contrast="high"]) .repoLink,
+:global(:root[data-contrast="high"]) .repoLink:hover {
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .graficoWrapper {
+  filter: grayscale(1);
+}
+
+:global(:root[data-contrast="high"]) .docModalBtn {
+  background-color: var(--hc-surface-alt);
+  color: var(--hc-text);
+  border-color: var(--hc-line);
+  box-shadow: none;
+}
+
+:global(:root[data-contrast="high"]) .docModalBtn:hover {
+  background-color: var(--hc-hover-bg);
+}
+
+:global(:root[data-contrast="high"]) .docModalBtn:active {
+  background-color: var(--hc-selected-bg);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .modalCard {
+  background-color: var(--hc-surface);
+  border: 2px solid var(--hc-line);
+  box-shadow: none;
+}
+
+:global(:root[data-contrast="high"]) .modalHeader {
+  border-bottom: 2px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .modalCloseBtn {
+  color: var(--hc-outline-text);
+  border-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .modalCloseBtn:hover {
+  background-color: var(--hc-outline-hover);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .modalCloseBtn:active {
+  background-color: var(--hc-selected-bg);
+}
+
+:global(:root[data-contrast="high"]) .descricaoBox,
+:global(:root[data-contrast="high"]) .docRow,
+:global(:root[data-contrast="high"]) .sonarResumoCard,
+:global(:root[data-contrast="high"]) .sonarIssueCard {
+  background-color: var(--hc-surface-alt);
+  border: 1.5px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .descricaoTexto,
+:global(:root[data-contrast="high"]) .docTitulo,
+:global(:root[data-contrast="high"]) .sonarSubinfo,
+:global(:root[data-contrast="high"]) .sonarResumoValor {
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .sonarPlaceholderBanner {
+  background-color: var(--hc-hover-bg);
+  border-color: var(--hc-line);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .sonarBadge {
+  background-color: var(--hc-selected-bg);
+  border-color: var(--hc-line);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .modalOkBtn {
+  color: var(--hc-btn-text);
+  background-color: var(--hc-btn-bg);
+  box-shadow: none;
+}
+
+:global(:root[data-contrast="high"]) .modalOkBtn:hover {
+  background-color: var(--hc-btn-hover);
+}
+
+:global(:root[data-contrast="high"]) .modalOkBtn:active {
+  background-color: var(--hc-btn-bg);
+}

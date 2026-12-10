@@ -318,3 +318,116 @@
   background-color: #dc2626;
   color: #ffffff;
 }
+/* ========================================== */
+/* Alto contraste: cartão em P&B e chips cinza */
+/* ========================================== */
+:global(:root[data-contrast="high"]) .ticket {
+  background-color: var(--hc-surface);
+  border-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .ticket:hover {
+  background-color: var(--hc-surface);
+}
+
+:global(:root[data-contrast="high"]) .ticket .badgePrioridade {
+  border: 1px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .ticket .prioridadeAlta {
+  background-color: var(--hc-line);
+  color: var(--hc-surface);
+}
+
+:global(:root[data-contrast="high"]) .ticket .prioridadeMedia {
+  background-color: var(--hc-selected-bg);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .ticket .prioridadeBaixa {
+  background-color: var(--hc-hover-bg);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .ticket .linhaPrazo {
+  border: 1px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .ticket .prazoAtrasado {
+  background-color: var(--hc-line);
+  color: var(--hc-surface);
+}
+
+:global(:root[data-contrast="high"]) .ticket .prazoUrgente {
+  background-color: var(--hc-selected-bg);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .ticket .prazoProximo {
+  background-color: var(--hc-hover-bg);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .ticket .prazoNormal {
+  border-color: transparent;
+  color: var(--hc-muted);
+}
+
+:global(:root[data-contrast="high"]) .ticket .prazoConcluido {
+  border-color: transparent;
+  color: var(--hc-text);
+  opacity: 1;
+}
+
+:global(:root[data-contrast="high"]) .linhaTransferencia {
+  background-color: var(--hc-hover-bg);
+  border: 1px solid var(--hc-line);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .ticket .botaoAprovar {
+  border: 2px solid var(--hc-line);
+  background-color: var(--hc-line);
+  color: var(--hc-surface);
+}
+
+:global(:root[data-contrast="high"]) .ticket .botaoAprovar:hover {
+  background-color: var(--hc-line);
+  color: var(--hc-surface);
+  opacity: 0.8;
+}
+
+:global(:root[data-contrast="high"]) .ticket .botaoRecusar {
+  border: 2px solid var(--hc-line);
+  background-color: transparent;
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .ticket .botaoRecusar:hover {
+  background-color: var(--hc-hover-bg);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .ticket .botaoIcone {
+  color: var(--hc-text);
+  border-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .ticket .botaoIcone:hover {
+  background-color: var(--hc-hover-bg);
+}
+
+:global(:root[data-contrast="high"]) .ticket .botaoIcone:active {
+  background-color: var(--hc-selected-bg);
+}
+
+:global(:root[data-contrast="high"]) .ticket .botaoIconeExcluir {
+  color: var(--hc-text);
+  border-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .ticket .botaoIconeConfirmando {
+  background-color: var(--hc-line);
+  color: var(--hc-surface);
+  border-color: var(--hc-line);
+}

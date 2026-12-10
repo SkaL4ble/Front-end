@@ -1,6 +1,6 @@
 import axios from "axios";
 import { redefinicao, solicitacao } from "@/src/@types/authTypes/redefinicao-senha";
-import { api } from "./api/api";
+import { api } from "../api/api";
 
 function mensagemErroApi(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {

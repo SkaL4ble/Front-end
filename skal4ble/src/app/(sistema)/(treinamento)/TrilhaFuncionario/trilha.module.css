@@ -735,3 +735,129 @@ button.itemSelected .eloTierTitle {
     font-size: 2.9rem;
   }
 }
+/* ============================================================ */
+/* Alto contraste: superfícies, textos e interações em P/B/cinza  */
+/* ============================================================ */
+:global(:root[data-contrast="high"]) .trilhaTabBtn {
+  background-color: var(--hc-surface-alt);
+  border: 1.5px solid var(--hc-line);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .trilhaTabBtn:hover {
+  background-color: var(--hc-hover-bg);
+}
+
+:global(:root[data-contrast="high"]) .trilhaTabActive,
+:global(:root[data-contrast="high"]) .trilhaTabActive:hover {
+  background-color: var(--hc-line);
+  border-color: var(--hc-line);
+  color: var(--hc-surface);
+}
+
+:global(:root[data-contrast="high"]) .eloGreeting,
+:global(:root[data-contrast="high"]) .selectedRewardDesc,
+:global(:root[data-contrast="high"]) .statMeta {
+  color: var(--hc-muted);
+}
+
+:global(:root[data-contrast="high"]) .selectedRewardCard {
+  background-color: var(--hc-surface);
+  border: 2px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .statusLockedBadge,
+:global(:root[data-contrast="high"]) .recBadge {
+  background-color: var(--hc-selected-bg);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .selectedCardFooter {
+  border-top: 1px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .progressTrack {
+  background-color: var(--hc-hover-bg);
+  border: 1.5px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .progressFill {
+  background: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .milestoneIndicator {
+  box-shadow: none;
+  border-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .currentEloImg,
+:global(:root[data-contrast="high"]) .eloEmblemImg {
+  filter: grayscale(1) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+:global(:root[data-contrast="high"]) button.itemSelected .eloEmblemImg,
+:global(:root[data-contrast="high"]) .itemSelected .eloEmblemImg {
+  filter:
+    grayscale(1)
+    drop-shadow(2px 0 0 var(--hc-line))
+    drop-shadow(-2px 0 0 var(--hc-line))
+    drop-shadow(0 2px 0 var(--hc-line))
+    drop-shadow(0 -2px 0 var(--hc-line));
+}
+
+:global(:root[data-contrast="high"]) .itemLocked .eloEmblemImg {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+:global(:root[data-contrast="high"]) .modalCard {
+  background-color: var(--hc-surface);
+  border: 2px solid var(--hc-line);
+  box-shadow: none;
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .modalHeader {
+  border-bottom: 2px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .modalHeaderIcon,
+:global(:root[data-contrast="high"]) .modalTitle,
+:global(:root[data-contrast="high"]) .modalSubtitle,
+:global(:root[data-contrast="high"]) .statCardTitle,
+:global(:root[data-contrast="high"]) .recTitulo {
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .modalCloseBtn {
+  color: var(--hc-outline-text);
+  border-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .modalCloseBtn:hover {
+  background-color: var(--hc-outline-hover);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .modalCloseBtn:active {
+  background-color: var(--hc-selected-bg);
+}
+
+:global(:root[data-contrast="high"]) .modalSection {
+  background-color: var(--hc-surface-alt);
+  border: 1.5px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .statCard,
+:global(:root[data-contrast="high"]) .recCard {
+  background-color: var(--hc-surface);
+  border: 1px solid var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .modalEmptyText {
+  color: var(--hc-muted);
+}
+
+:global(:root[data-contrast="high"]) .recTrilhaItem {
+  border-left-color: var(--hc-line);
+}

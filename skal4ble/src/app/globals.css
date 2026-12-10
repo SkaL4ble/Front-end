@@ -2256,26 +2256,43 @@ header {
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6);
 }
 
-/* Alto contraste (tema claro) */
+/* Alto contraste (tema claro): preto, branco e cinzas */
 :root[data-contrast="high"] {
+  /* Acessibilidade: amplia textos, botões e espaçamentos definidos em rem */
+  font-size: 112.5%;
+
   --roxo-escuro1: #000000;
-  --roxo-escuro2: #000000;
-  --roxo-escuro3: #000000;
+  --roxo-escuro2: #262626;
+  --roxo-escuro3: #404040;
   --roxo-claro1: #000000;
-  --roxo-claro2: #ffe600;
-  --roxo-claro3: #ffffff;
+  --roxo-claro2: #808080;
+  --roxo-claro3: #e0e0e0;
 
   --preto: #000000;
   --branco: #ffffff;
-  --verde: #006b32;
-  --vermelho: #b00000;
-  --amarelo1: #fff200;
-  --amarelo2: #fff9b0;
+  --verde: #000000;
+  --vermelho: #000000;
+  --amarelo1: #d0d0d0;
+  --amarelo2: #ececec;
 
   --sombra: 0 0 0 1px #000000;
   --sombra-suave: 0 0 0 1px #000000;
 
   --surface-ticket: #ffffff;
+
+  /* Tokens exclusivos do alto contraste (usados por módulos e interações) */
+  --hc-surface: #ffffff;
+  --hc-surface-alt: #f2f2f2;
+  --hc-line: #000000;
+  --hc-text: #000000;
+  --hc-muted: #404040;
+  --hc-hover-bg: #e6e6e6;
+  --hc-selected-bg: #cfcfcf;
+  --hc-btn-bg: #000000;
+  --hc-btn-text: #ffffff;
+  --hc-btn-hover: #333333;
+  --hc-outline-hover: #e6e6e6;
+  --hc-outline-text: #000000;
 }
 
 :root[data-contrast="high"] main {
@@ -2350,33 +2367,179 @@ header {
   box-shadow: none;
 }
 
-/* Alto contraste no tema escuro */
+/* Interações em cinza: substitui roxo/amarelo por tons neutros */
+:root[data-contrast="high"] :is(
+    .input-card,
+    .input-card.custom-select-trigger,
+    .input-card.datepicker-trigger,
+    .select.select-card,
+    .select.select-pill,
+    .input-pill,
+    .file-pill
+  ):hover {
+  background-color: var(--hc-hover-bg);
+  border-color: var(--hc-line);
+  color: var(--hc-text);
+}
+
+:root[data-contrast="high"] :is(
+    .input-card,
+    .input-card.custom-select-trigger,
+    .input-card.datepicker-trigger,
+    .select.select-card,
+    .select.select-pill,
+    .input-pill,
+    .file-pill
+  ):focus,
+:root[data-contrast="high"] :is(
+    .input-card,
+    .input-card.custom-select-trigger,
+    .input-card.datepicker-trigger,
+    .select.select-card,
+    .select.select-pill,
+    .input-pill,
+    .file-pill
+  ):focus-visible,
+:root[data-contrast="high"] :is(
+    .input-card.custom-select-trigger,
+    .input-card.datepicker-trigger
+  ).is-open {
+  background-color: var(--hc-selected-bg);
+  border-color: var(--hc-line);
+  color: var(--hc-text);
+}
+
+:root[data-contrast="high"] :is(.custom-select-option, .multiselect-option):hover,
+:root[data-contrast="high"] :is(.custom-select-option, .multiselect-option):active {
+  background-color: var(--hc-hover-bg);
+  border-color: var(--hc-line);
+  color: var(--hc-text);
+}
+
+:root[data-contrast="high"] :is(.custom-select-option, .multiselect-option).selected,
+:root[data-contrast="high"] :is(.custom-select-option, .multiselect-option).selected:hover {
+  background-color: var(--hc-selected-bg);
+  border-color: var(--hc-line);
+  color: var(--hc-text);
+}
+
+:root[data-contrast="high"] .custom-select-check {
+  background-color: var(--hc-line);
+  color: var(--hc-surface);
+}
+
+:root[data-contrast="high"] .filter-badge {
+  background-color: var(--hc-surface);
+  color: var(--hc-text);
+  border: 1px solid var(--hc-line);
+}
+
+:root[data-contrast="high"] .filters-clear-btn:hover {
+  background-color: var(--hc-hover-bg);
+  color: var(--hc-text);
+}
+
+:root[data-contrast="high"] .filters-clear-btn:active {
+  background-color: var(--hc-selected-bg);
+  color: var(--hc-text);
+}
+
+:root[data-contrast="high"] .datepicker-day:hover:not(:disabled) {
+  background-color: var(--hc-hover-bg);
+  border-color: var(--hc-line);
+  color: var(--hc-text);
+}
+
+:root[data-contrast="high"] .datepicker-day.is-today:not(.is-selected) {
+  background-color: var(--hc-surface-alt);
+  border-color: var(--hc-line);
+  color: var(--hc-text);
+}
+
+:root[data-contrast="high"] .datepicker-day.outside-month {
+  color: var(--hc-muted);
+}
+
+:root[data-contrast="high"] .datepicker-footer-btn:hover {
+  background-color: var(--hc-hover-bg);
+  color: var(--hc-text);
+}
+
+:root[data-contrast="high"] .big-button:hover,
+:root[data-contrast="high"] .filter-toggle-btn:hover {
+  background-color: var(--hc-btn-hover);
+  color: var(--hc-btn-text);
+}
+
+:root[data-contrast="high"] .big-button:active,
+:root[data-contrast="high"] .filter-toggle-btn:active {
+  background-color: var(--hc-btn-bg);
+  color: var(--hc-btn-text);
+}
+
+:root[data-contrast="high"] .big-button-voltar:hover {
+  background-color: var(--hc-outline-hover);
+  color: var(--hc-outline-text);
+}
+
+:root[data-contrast="high"] .big-button-voltar:active {
+  background-color: var(--hc-selected-bg);
+  color: var(--hc-outline-text);
+  border-bottom-width: 2px;
+}
+
+:root[data-contrast="high"] :is(
+    button,
+    a,
+    [role="button"],
+    input,
+    textarea,
+    select
+  ):focus-visible {
+  outline: 3px solid var(--hc-line);
+  outline-offset: 2px;
+}
+
+/* Alto contraste no tema escuro: preto, branco e cinzas */
 :root[data-theme="dark"][data-contrast="high"] {
   --preto: #ffffff;
   --branco: #000000;
-  --roxo-escuro1: #ffea00;
-  --roxo-escuro2: #ffe600;
-  --roxo-escuro3: #fff34d;
-  --roxo-claro1: #ffea00;
-  --roxo-claro2: #6b5f00;
-  --roxo-claro3: #262200;
+  --roxo-escuro1: #ffffff;
+  --roxo-escuro2: #d9d9d9;
+  --roxo-escuro3: #bfbfbf;
+  --roxo-claro1: #ffffff;
+  --roxo-claro2: #808080;
+  --roxo-claro3: #262626;
 
-  --verde: #00ff88;
-  --vermelho: #ff5a4d;
-  --amarelo1: #fff200;
-  --amarelo2: #3b3400;
+  --verde: #ffffff;
+  --vermelho: #ffffff;
+  --amarelo1: #b3b3b3;
+  --amarelo2: #1f1f1f;
 
   --surface-ticket: #000000;
+
+  --hc-surface: #000000;
+  --hc-surface-alt: #141414;
+  --hc-line: #ffffff;
+  --hc-text: #ffffff;
+  --hc-muted: #b3b3b3;
+  --hc-hover-bg: #333333;
+  --hc-selected-bg: #4d4d4d;
+  --hc-btn-bg: #ffffff;
+  --hc-btn-text: #000000;
+  --hc-btn-hover: #d9d9d9;
+  --hc-outline-hover: #333333;
+  --hc-outline-text: #ffffff;
 }
 
 :root[data-theme="dark"][data-contrast="high"] main {
   background: #000000;
-  border: 3px solid #ffea00;
+  border: 3px solid #ffffff;
 }
 
 :root[data-theme="dark"][data-contrast="high"] aside {
   background: #000000;
-  border-right: 3px solid #ffea00;
+  border-right: 3px solid #ffffff;
 }
 
 :root[data-theme="dark"][data-contrast="high"] :is(
@@ -2400,13 +2563,13 @@ header {
     .multiselect-search-box
   ) {
   background-color: #000000;
-  border-color: #ffea00;
+  border-color: #ffffff;
   color: #ffffff;
 }
 
 :root[data-theme="dark"][data-contrast="high"] article {
   background-color: #000000;
-  border-color: #ffea00;
+  border-color: #ffffff;
 }
 /* Tooltip do gráfico de pizza (renderizado em portal no body) */
 .MuiChartsTooltip-paper {
@@ -2429,4 +2592,61 @@ header {
   color: var(--roxo-escuro1, #390c88) !important;
   font-family: var(--font-chakra-petch), system-ui, sans-serif !important;
   font-weight: 700 !important;
+}
+
+/* Alto contraste: tooltip do gráfico de pizza em P&B */
+:root[data-contrast="high"] .MuiChartsTooltip-paper {
+  background-color: #ffffff !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+}
+
+:root[data-contrast="high"] .MuiChartsTooltip-labelCell,
+:root[data-contrast="high"] .MuiChartsTooltip-valueCell {
+  color: #000000 !important;
+}
+
+:root[data-theme="dark"][data-contrast="high"] .MuiChartsTooltip-paper {
+  background-color: #000000 !important;
+  border-color: #ffffff !important;
+}
+
+:root[data-theme="dark"][data-contrast="high"] .MuiChartsTooltip-labelCell,
+:root[data-theme="dark"][data-contrast="high"] .MuiChartsTooltip-valueCell {
+  color: #ffffff !important;
+}
+
+/* Alto contraste: avisos/erros inline sem vermelho */
+:root[data-contrast="high"] [role="alert"] {
+  color: #000000 !important;
+}
+
+:root[data-theme="dark"][data-contrast="high"] [role="alert"] {
+  color: #ffffff !important;
+}
+
+/* Alto contraste: divisórias de seções de formulário em P&B */
+:root[data-contrast="high"] .form-section-header {
+  border-bottom-color: #000000;
+}
+
+:root[data-theme="dark"][data-contrast="high"] .form-section-header {
+  border-bottom-color: #ffffff;
+}
+
+:root[data-contrast="high"] .datepicker-day:active:not(:disabled) {
+  background-color: var(--hc-selected-bg);
+  border-color: var(--hc-line);
+  color: var(--hc-text);
+}
+
+/* Alto contraste: ícones também acompanham a escala de acessibilidade */
+:root[data-contrast="high"] svg.lucide {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+/* Alto contraste: remove o fundo animado colorido das telas de autenticação */
+:root[data-contrast="high"] .fixed.inset-0.z-0 canvas {
+  display: none !important;
 }

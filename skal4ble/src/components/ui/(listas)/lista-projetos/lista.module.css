@@ -144,3 +144,23 @@
   height: 1.5rem;
   object-fit: contain;
 }
+/* ============================================================ */
+/* Alto contraste: status em P/B e ícones legíveis                */
+/* ============================================================ */
+:global(:root[data-contrast="high"]) .statusEmAndamento,
+:global(:root[data-contrast="high"]) .statusNeutro {
+  border-bottom-color: var(--hc-muted);
+}
+
+:global(:root[data-contrast="high"]) .statusConcluido,
+:global(:root[data-contrast="high"]) .statusAtrasado {
+  border-bottom-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .actionIconBtn img {
+  filter: brightness(0) invert(1);
+}
+
+:global(:root[data-theme="dark"][data-contrast="high"]) .actionIconBtn img {
+  filter: brightness(0);
+}

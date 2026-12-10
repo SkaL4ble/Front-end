@@ -11,3 +11,16 @@
   letter-spacing: 0.02em;
   user-select: none;
 }
+
+/* Alto contraste: avatar neutro em P&B */
+:global(:root[data-contrast="high"]) .avatar {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #000000;
+}
+
+:global(:root[data-theme="dark"][data-contrast="high"]) .avatar {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff;
+}

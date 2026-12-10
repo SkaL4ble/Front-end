@@ -143,3 +143,13 @@
     color: var(--text-secondary, #888);
     text-align: center;
 }
+/* ============================================================ */
+/* Alto contraste: ícones de ação legíveis                        */
+/* ============================================================ */
+:global(:root[data-contrast="high"]) .actionIconBtn img {
+  filter: brightness(0) invert(1);
+}
+
+:global(:root[data-theme="dark"][data-contrast="high"]) .actionIconBtn img {
+  filter: brightness(0);
+}

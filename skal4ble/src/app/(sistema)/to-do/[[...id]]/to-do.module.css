@@ -517,3 +517,74 @@
     white-space: normal;
   }
 }
+/* ========================================== */
+/* Alto contraste: estados em tons de cinza   */
+/* ========================================== */
+:global(:root[data-contrast="high"]) .columnDragOver {
+  outline: 2px dashed var(--hc-line);
+  background-color: var(--hc-hover-bg);
+}
+
+:global(:root[data-contrast="high"]) .inputEdicao:hover,
+:global(:root[data-contrast="high"]) .textareaEdicao:hover {
+  border-color: var(--hc-line);
+  background-color: var(--hc-hover-bg);
+}
+
+:global(:root[data-contrast="high"]) .inputEdicao:focus,
+:global(:root[data-contrast="high"]) .textareaEdicao:focus {
+  border-color: var(--hc-line);
+  background-color: var(--hc-selected-bg);
+}
+
+:global(:root[data-contrast="high"]) .campoDataEdicao :global(.input-card.datepicker-trigger) {
+  border-width: 2px;
+  border-color: var(--hc-line);
+  background-color: var(--hc-surface);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .campoDataEdicao :global(.input-card.datepicker-trigger:hover) {
+  border-color: var(--hc-line);
+  background-color: var(--hc-hover-bg);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .campoDataEdicao :global(.input-card.datepicker-trigger.is-open),
+:global(:root[data-contrast="high"]) .campoDataEdicao :global(.input-card.datepicker-trigger:focus-visible) {
+  border-color: var(--hc-line);
+  background-color: var(--hc-selected-bg);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .modalCloseBtn:hover {
+  background-color: var(--hc-hover-bg);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .modalCloseBtn:active {
+  background-color: var(--hc-selected-bg);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .modalCloseBtn {
+  color: var(--hc-text);
+  border-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .btnDelete {
+  border: 2px solid var(--hc-line);
+  background-color: transparent;
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .btnDelete:hover {
+  background-color: var(--hc-hover-bg);
+}
+
+:global(:root[data-contrast="high"]) .btnDeleteConfirmar,
+:global(:root[data-contrast="high"]) .btnDeleteConfirmar:hover {
+  background-color: var(--hc-line);
+  border-color: var(--hc-line);
+  color: var(--hc-surface);
+}
