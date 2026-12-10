@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  Activity, Briefcase, Bug, Calendar, Check, ChevronDown, Code2, HelpCircle,
+  Activity, Briefcase, Bug, Calendar, Check, ChevronDown, Code2,
   Info, Layers, Mail, Pencil, Route, ShieldAlert, User, X,
 } from "lucide-react";
 import estilos from "./detalhes-funcionarios.module.css";
@@ -19,11 +20,11 @@ export default function DetalhesFuncionariosPage() {
     feedbackEdicao, ehTechLead,
     modalIssuesAberto, setModalIssuesAberto, issuesSonar, carregandoIssues,
     erroIssues, resumoIssues,
-    isAjudaMetricasOpen, setIsAjudaMetricasOpen, isEditarOpen, setIsEditarOpen,
+    isEditarOpen, setIsEditarOpen,
     modalInfoAberto, setModalInfoAberto, isJsonInfoOpen, setIsJsonInfoOpen,
     secoesInfoMetrica, jsonMetrica, avisoInfoPeriodo,
     isPeriodoOpen, setIsPeriodoOpen,
-    ajudaMetricasRef, editarRef, periodoRef,
+    editarRef, periodoRef,
     periodoSelecionado, setPeriodoSelecionado, periodoTemDados,
     metricas,
     carregandoMetricas, metricasDesempenho, periodoMetricas,
@@ -34,6 +35,16 @@ export default function DetalhesFuncionariosPage() {
     nomeExibicao,
     opcoesPeriodoDisponiveis
   } = useDetalhesFuncionario();
+
+  const [metricaExplicada, setMetricaExplicada] = useState<string | null>(null);
+
+  const metricaModal = metricaExplicada
+    ? metricasDesempenho.find((item) => item.nome === metricaExplicada) ?? null
+    : null;
+
+  const explicacaoMetrica = metricaModal
+    ? AJUDA_METRICAS.find((item) => item.nome === metricaModal.nome) ?? null
+    : null;
 
   if (carregando) {
     return (
@@ -450,10 +461,11 @@ export default function DetalhesFuncionariosPage() {
                     </span>
                   )}
 
-                  <img
-                    src="/icon/IDown.svg"
-                    alt=""
-                    className={`${estilos.filterChevron} ${isPeriodoOpen ? estilos.open : ""
+                  <ChevronDown
+                    size={18}
+                    strokeWidth={2.4}
+                    aria-hidden="true"
+                    className={`${estilos.chevronAcao} ${isPeriodoOpen ? estilos.chevronAcaoAberta : ""
                       }`}
                   />
                 </button>
@@ -496,47 +508,6 @@ export default function DetalhesFuncionariosPage() {
               >
                 <Info size={18} strokeWidth={2.4} aria-hidden="true" />
               </button>
-
-              <div
-                ref={ajudaMetricasRef}
-                className={estilos.ajudaMetricasWrapper}
-              >
-                <button
-                  type="button"
-                  className={estilos.ajudaMetricasBtn}
-                  onClick={() => setIsAjudaMetricasOpen((prev) => !prev)}
-                  aria-expanded={isAjudaMetricasOpen}
-                  aria-controls="ajuda-metricas-desempenho"
-                  aria-label="O que significa cada métrica?"
-                  title="O que significa cada métrica?"
-                >
-                  <HelpCircle size={18} strokeWidth={2.4} aria-hidden="true" />
-                </button>
-
-                {isAjudaMetricasOpen && (
-                  <div
-                    id="ajuda-metricas-desempenho"
-                    className={estilos.ajudaMetricasPopover}
-                    role="dialog"
-                    aria-label="Explicação das métricas de desempenho"
-                  >
-                    <h3>O que cada métrica significa</h3>
-
-                    <ul>
-                      {AJUDA_METRICAS.map((metrica) => (
-                        <li key={metrica.nome}>
-                          <strong>{metrica.nome}</strong>
-                          <span>{metrica.descricao}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <p className={estilos.ajudaMetricasNota}>
-                      As três notas variam de 0 a 100.
-                    </p>
-                  </div>
-                )}
-              </div>
             </div>
           </div>
 
@@ -551,7 +522,21 @@ export default function DetalhesFuncionariosPage() {
               <>
                 <div className={estilos.palcoBarrasA}>
                   {metricasDesempenho.map((item) => (
-                    <div key={item.nome} className={estilos.colunaBarraA}>
+                    <div
+                      key={item.nome}
+                      className={estilos.colunaBarraA}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setMetricaExplicada(item.nome)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setMetricaExplicada(item.nome);
+                        }
+                      }}
+                      aria-label={`Entenda a métrica ${item.nome}`}
+                      title={`Entenda a métrica ${item.nome}`}
+                    >
                       <span className={estilos.valorBarra}>{item.valor}%</span>
 
                       <div className={estilos.trilhoBarraA}>
@@ -583,18 +568,83 @@ export default function DetalhesFuncionariosPage() {
                     </div>
                   ))}
                 </div>
-
-                {periodoMetricas && (
-                  <small className={estilos.periodoInfo}>
-                    Período das métricas: {periodoMetricas}
-                  </small>
-                )}
               </>
             )}
           </div>
 
         </section>
       </div>
+
+      {metricaModal && explicacaoMetrica &&
+        createPortal(
+          <div
+            className={estilos.modalBackdrop}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-explicacao-metrica-titulo"
+            onClick={() => setMetricaExplicada(null)}
+          >
+            <div
+              className={`${estilos.modalCard} ${estilos.modalCardMetrica}`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className={estilos.modalHeader}>
+                <div className={estilos.modalTitleGroup}>
+                  <Activity
+                    size={22}
+                    strokeWidth={2.2}
+                    className={estilos.sectionIcon}
+                  />
+                  <h2 id="modal-explicacao-metrica-titulo">
+                    Métrica de {metricaModal.nome}
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  aria-label="Fechar explicação da métrica"
+                  onClick={() => setMetricaExplicada(null)}
+                  className={estilos.modalCloseBtn}
+                >
+                  <X size={20} strokeWidth={2.2} />
+                </button>
+              </div>
+
+              <div className={estilos.modalBody}>
+                <div className={estilos.metricaExplicada}>
+                  <span
+                    className={estilos.metricaExplicadaBolha}
+                    style={{ backgroundColor: metricaModal.cor }}
+                  />
+
+                  <span className={estilos.metricaExplicadaValor}>
+                    {metricaModal.valor}%
+                  </span>
+                </div>
+
+                <p className={estilos.metricaExplicadaTexto}>
+                  {explicacaoMetrica.descricao}
+                </p>
+
+                <p className={estilos.metricaExplicadaNota}>
+                  A nota de {metricaModal.nome.toLowerCase()} varia de 0 a 100.
+                  {periodoAtualLabel ? ` Período: ${periodoAtualLabel}.` : ""}
+                </p>
+              </div>
+
+              <div className={estilos.modalFooter}>
+                <button
+                  type="button"
+                  onClick={() => setMetricaExplicada(null)}
+                  className={estilos.modalOkBtn}
+                >
+                  Fechar
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {modalIssuesAberto &&
         createPortal(

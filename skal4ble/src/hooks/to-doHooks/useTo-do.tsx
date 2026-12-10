@@ -258,22 +258,6 @@ const ordenarTickets = (lista: ItemTicket[]): ItemTicket[] =>
     return (a.criacao ?? '').localeCompare(b.criacao ?? '');
   });
 
-const classePrazo = (situacao: SituacaoPrazo): string => {
-  switch (situacao) {
-    case 'atrasado':
-    case 'entregue-atrasado':
-      return styles.prazoAtrasado;
-    case 'vence-hoje':
-      return styles.prazoHoje;
-    case 'em-breve':
-      return styles.prazoEmBreve;
-    case 'no-prazo':
-      return styles.prazoNoPrazo;
-    default:
-      return '';
-  }
-};
-
 export function useToDo() {
 
   const [filtro, setFiltro] = useState<FiltroVisual>('');
@@ -650,9 +634,6 @@ export function useToDo() {
   };
 
   const permitirSoltar = (e: React.DragEvent<HTMLDivElement>, statusColuna: StatusTicket) => {
-    // Transferência exige destino e aprovação: só pelo botão do card
-    if (statusColuna === 'Transferência') return;
-
     e.preventDefault();
     if (colunaEmFoco !== statusColuna) {
       setColunaEmFoco(statusColuna);
@@ -662,17 +643,20 @@ export function useToDo() {
   const soltarNaColuna = (statusDestino: StatusTicket) => {
     if (!ticketArrastadoId) return;
 
-    // Drop na coluna Transferência é ignorado: use o botão "Transferir" do card
+    const idArrastado = ticketArrastadoId;
+    setTicketArrastadoId(null);
+    setColunaEmFoco(null);
+
+    // Soltar na coluna Transferência inicia o pedido de transferência
     if (statusDestino === 'Transferência') {
-      setTicketArrastadoId(null);
-      setColunaEmFoco(null);
+      const ticket = ticketsApi[idArrastado];
+      if (ticket && ticket.nomeStatusTicket !== 'Transferência' && podeTransferirTicket(idArrastado)) {
+        abrirTransferencia(idArrastado);
+      }
       return;
     }
 
-    atualizarStatusTicket(ticketArrastadoId, statusDestino);
-
-    setTicketArrastadoId(null);
-    setColunaEmFoco(null);
+    atualizarStatusTicket(idArrastado, statusDestino);
   };
 
   // Alterna a prioridade na tela e persiste no banco (PUT /api/Ticket/{id}), com rollback em caso de erro
@@ -878,19 +862,6 @@ export function useToDo() {
     return Boolean(responsavel) && responsavel === usuarioLogadoId;
   };
 
-  // Move o ticket para a etapa anterior do fluxo e persiste no banco
-  // (iniciar e concluir são feitos por drag and drop)
-  const voltarTicket = (id: string) => {
-    const ticketAtual = tickets.find((t) => t.id === id);
-    if (!ticketAtual) return;
-
-    if (ticketAtual.status === 'Concluídos') {
-      atualizarStatusTicket(id, 'Em Andamento');
-    } else if (ticketAtual.status === 'Em Andamento' || ticketAtual.status === 'Transferência') {
-      atualizarStatusTicket(id, 'Pendentes');
-    }
-  };
-
   // Abre o formulário de criação já com o status da coluna escolhida
   const abrirCriacaoTicket = (statusDestino: StatusTicket) => {
     if (!projetoAtualId) {
@@ -1036,7 +1007,7 @@ export function useToDo() {
 
   return {
     OPCOES_FILTRO, ICONES_COLUNA, TIPO_TICKET_PADRAO_ID,
-    obterIdProjeto, obterNomeProjeto, chaveHojeLocal, classePrazo,
+    obterIdProjeto, obterNomeProjeto, chaveHojeLocal,
     filtro, setFiltro, ticketArrastadoId, setTicketArrastadoId,
     colunaEmFoco, setColunaEmFoco, tickets, ticketsApi,
     projetos, projetoAtualId, carregandoTela, avisoTela, erroTickets,
@@ -1061,7 +1032,7 @@ export function useToDo() {
     soltarNaColuna, alternarPrioridade, iniciarEdicaoTicket,
     cancelarEdicaoTicket, salvarEdicaoTicket, excluirTicket,
     abrirTransferencia, cancelarTransferencia, enviarTransferencia,
-    decidirTransferencia, podeTransferirTicket, voltarTicket,
+    decidirTransferencia, podeTransferirTicket,
     abrirCriacaoTicket, cancelarCriacaoTicket, criarTicketNoProjeto,
     modalAberto, ticketVisivel, listarPorStatus, nomeProjeto,
     ticketTransferindo, candidatosTransferencia, colunas,

@@ -324,9 +324,7 @@ export function useDetalhesFuncionario() {
     aptidao: "",
   });
 
-  const [isAjudaMetricasOpen, setIsAjudaMetricasOpen] = useState(false);
-  const [modalInfoAberto, setModalInfoAberto] = useState(false);
-  const [isJsonInfoOpen, setIsJsonInfoOpen] = useState(false);
+  const [modalInfoAberto, setModalInfoAberto] = useState(false);  const [isJsonInfoOpen, setIsJsonInfoOpen] = useState(false);
   const [isEditarOpen, setIsEditarOpen] = useState(false);
   const [editando, setEditando] = useState(false);
   const [modalIssuesAberto, setModalIssuesAberto] = useState(false);
@@ -350,7 +348,6 @@ export function useDetalhesFuncionario() {
     texto: string;
   } | null>(null);
 
-  const ajudaMetricasRef = useRef<HTMLDivElement | null>(null);
   const editarRef = useRef<HTMLDivElement | null>(null);
   const periodoRef = useRef<HTMLDivElement | null>(null);
 
@@ -510,13 +507,6 @@ export function useDetalhesFuncionario() {
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
-
-      if (
-        ajudaMetricasRef.current &&
-        !ajudaMetricasRef.current.contains(target)
-      ) {
-        setIsAjudaMetricasOpen(false);
-      }
 
       if (editarRef.current && !editarRef.current.contains(target)) {
         setIsEditarOpen(false);
@@ -862,11 +852,11 @@ export function useDetalhesFuncionario() {
     feedbackEdicao, ehTechLead,
     modalIssuesAberto, setModalIssuesAberto, issuesSonar, carregandoIssues,
     erroIssues, resumoIssues,
-    isAjudaMetricasOpen, setIsAjudaMetricasOpen, isEditarOpen, setIsEditarOpen,
+    isEditarOpen, setIsEditarOpen,
     modalInfoAberto, setModalInfoAberto, isJsonInfoOpen, setIsJsonInfoOpen,
     secoesInfoMetrica, jsonMetrica, avisoInfoPeriodo,
     isPeriodoOpen, setIsPeriodoOpen,
-    ajudaMetricasRef, editarRef, periodoRef,
+    editarRef, periodoRef,
     periodoSelecionado, setPeriodoSelecionado, periodoTemDados,
     metricas,
     carregandoMetricas, metricasDesempenho, periodoMetricas,

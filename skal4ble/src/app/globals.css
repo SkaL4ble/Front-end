@@ -390,7 +390,7 @@ header {
 .header-projetos h1,
 .header-form h1 {
   font-size: 3rem;
-  line-height: .95;
+  line-height: 1;
   font-weight: 700;
   margin: 0;
 }
@@ -1936,18 +1936,13 @@ header {
 
 @media (max-height: 820px) {
   .padding-sidebar {
-    padding: 1.15rem 1.75rem;
+    padding: 1rem 1.75rem 1.15rem;
   }
 
   .header-form,
   .header-projetos {
     margin-bottom: 0.65rem;
-    padding-bottom: 0.4rem;
-  }
-
-  .header-projetos h1,
-  .header-form h1 {
-    font-size: 2.15rem;
+    padding-bottom: 0.65rem;
   }
 
   .form-card {

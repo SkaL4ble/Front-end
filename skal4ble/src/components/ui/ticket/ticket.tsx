@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowLeft, ArrowRightLeft, Calendar, Flag, Tag, User } from 'lucide-react';
+import { ArrowRightLeft, Calendar, Flag, Pencil, Tag, Trash2, User } from 'lucide-react';
 import estilos from './ticket.module.css';
 import { InitialsAvatar } from '@/src/components/ui/avatar/InitialsAvatar';
 
@@ -20,10 +20,10 @@ export interface TicketProps {
   transferenciaParaNome?: string;
   transferenciaMotivo?: string;
   aoIniciarArrasto?: (e: React.DragEvent<HTMLElement>) => void;
-  aoVoltar?: () => void;
+  aoEditar?: () => void;
+  aoExcluir?: () => void;
+  confirmandoExclusao?: boolean;
   aoMudarPrioridade?: () => void;
-  podeTransferir?: boolean;
-  aoTransferir?: () => void;
   podeDecidirTransferencia?: boolean;
   aoAprovarTransferencia?: () => void;
   aoRecusarTransferencia?: () => void;
@@ -85,7 +85,7 @@ const descreverPrazo = (prazo: string, concluido: boolean): InfoPrazo | null => 
   const base = { data: dataCurta, completo };
 
   if (concluido) {
-    return { ...base, texto: `Prazo: ${dataCurta}`, mostrarData: false, tom: 'concluido' };
+    return { ...base, texto: `Entregue em: ${dataCurta}`, mostrarData: false, tom: 'concluido' };
   }
   if (dias < 0) {
     const atraso = Math.abs(dias);
@@ -120,10 +120,10 @@ export default function Ticket({
   transferenciaParaNome,
   transferenciaMotivo,
   aoIniciarArrasto,
-  aoVoltar,
+  aoEditar,
+  aoExcluir,
+  confirmandoExclusao,
   aoMudarPrioridade,
-  podeTransferir,
-  aoTransferir,
   podeDecidirTransferencia,
   aoAprovarTransferencia,
   aoRecusarTransferencia,
@@ -234,26 +234,29 @@ export default function Ticket({
             </>
           )}
 
-          {podeTransferir && aoTransferir && (
+          {aoEditar && (
             <button
               type="button"
-              className={estilos.botaoSecundario}
-              onClick={aoTransferir}
-              title="Pedir transferência"
+              className={estilos.botaoIcone}
+              onClick={aoEditar}
+              title="Editar ticket"
+              aria-label="Editar ticket"
             >
-              <ArrowRightLeft size={20} />
+              <Pencil size={17} strokeWidth={2.2} />
             </button>
           )}
 
-          {/* Voltar etapa: iniciar e concluir são feitos por drag and drop */}
-          {status !== 'Pendentes' && aoVoltar && (
+          {aoExcluir && (
             <button
               type="button"
-              className={estilos.botaoSecundario}
-              onClick={aoVoltar}
-              title="Voltar etapa"
+              className={`${estilos.botaoIcone} ${estilos.botaoIconeExcluir} ${
+                confirmandoExclusao ? estilos.botaoIconeConfirmando : ''
+              }`}
+              onClick={aoExcluir}
+              title={confirmandoExclusao ? 'Confirmar exclusão' : 'Excluir ticket'}
+              aria-label={confirmandoExclusao ? 'Confirmar exclusão' : 'Excluir ticket'}
             >
-              <ArrowLeft size={22} />
+              <Trash2 size={17} strokeWidth={2.2} />
             </button>
           )}
         </div>

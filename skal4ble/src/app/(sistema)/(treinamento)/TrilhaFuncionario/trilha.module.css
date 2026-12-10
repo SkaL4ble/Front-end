@@ -549,9 +549,10 @@ button.itemSelected .eloTierTitle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--roxo-claro3);
-  color: var(--preto);
-  border: 1px solid rgba(57, 12, 136, 0.25);
+  background-color: transparent;
+  color: var(--roxo-escuro1);
+  border: 2px solid var(--roxo-escuro1);
+  border-bottom-width: 4px;
   width: 2.35rem;
   height: 2.35rem;
   min-width: 2.35rem;
@@ -559,11 +560,18 @@ button.itemSelected .eloTierTitle {
   border-radius: var(--borda-menor);
   padding: 0;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .modalCloseBtn:hover {
+  background-color: rgba(188, 177, 248, 0.28);
+  color: var(--roxo-escuro1);
+}
+
+.modalCloseBtn:active {
   background-color: var(--roxo-claro2);
+  border-bottom-width: 2px;
+  transform: translateY(2px);
 }
 
 .modalBody {

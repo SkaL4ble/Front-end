@@ -368,17 +368,25 @@
   width: 2.35rem;
   height: 2.35rem;
   padding: 0;
-  background-color: var(--roxo-claro3);
-  color: var(--preto);
-  border: 1px solid rgba(57, 12, 136, 0.25);
+  background-color: transparent;
+  color: var(--roxo-escuro1);
+  border: 2px solid var(--roxo-escuro1);
+  border-bottom-width: 4px;
   border-radius: var(--borda-menor);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .modalCloseBtn:hover {
+  background-color: rgba(188, 177, 248, 0.28);
+  color: var(--roxo-escuro1);
+}
+
+.modalCloseBtn:active {
   background-color: var(--roxo-claro2);
+  border-bottom-width: 2px;
+  transform: translateY(2px);
 }
 
 .modalBody {
@@ -537,15 +545,21 @@
   background-color: var(--roxo-escuro1);
   color: var(--branco);
   font-family: var(--font-sansation), system-ui, sans-serif;
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 700;
-  border-radius: var(--borda-menor);
-  box-shadow: var(--sombra-suave);
+  border: none;
+  border-radius: 12px;
+  box-shadow: var(--sombra);
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .modalOkBtn:hover {
   background-color: var(--roxo-escuro2);
+}
+
+.modalOkBtn:active {
+  background-color: var(--preto);
 }
 
 @media (max-width: 1024px) {

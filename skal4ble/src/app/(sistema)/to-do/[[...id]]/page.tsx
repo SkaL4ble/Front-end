@@ -12,7 +12,7 @@ import { FiltroVisual, useToDo } from '@/src/hooks/to-doHooks/useTo-do';
 export default function ToDoPage() {
   const {
     OPCOES_FILTRO, ICONES_COLUNA, TIPO_TICKET_PADRAO_ID,
-    obterIdProjeto, obterNomeProjeto, chaveHojeLocal, classePrazo,
+    obterIdProjeto, obterNomeProjeto, chaveHojeLocal,
     filtro, setFiltro, colunaEmFoco, setColunaEmFoco, ticketsApi,
     projetoAtualId, carregandoTela, avisoTela, erroTickets,
     ticketEditandoId, nomeEditando, setNomeEditando,
@@ -34,8 +34,8 @@ export default function ToDoPage() {
     selecionarProjeto, atualizarStatusTicket, iniciarArrasto, permitirSoltar,
     soltarNaColuna, alternarPrioridade, iniciarEdicaoTicket,
     cancelarEdicaoTicket, salvarEdicaoTicket, excluirTicket,
-    abrirTransferencia, cancelarTransferencia, enviarTransferencia,
-    decidirTransferencia, podeTransferirTicket, voltarTicket,
+    cancelarTransferencia, enviarTransferencia,
+    decidirTransferencia,
     abrirCriacaoTicket, cancelarCriacaoTicket, criarTicketNoProjeto,
     listarPorStatus, nomeProjeto,
     ticketTransferindo, candidatosTransferencia, colunas,
@@ -118,46 +118,51 @@ export default function ToDoPage() {
                     rows={3}
                   />
 
-                  <select
-                    className={styles.selectEdicao}
+                  <CustomSelect
+                    name="novaPrioridade"
+                    options={[
+                      { value: 'Baixa', label: 'Baixa' },
+                      { value: 'Média', label: 'Média' },
+                      { value: 'Alta', label: 'Alta' },
+                    ]}
                     value={novaPrioridade}
-                    onChange={(e) => setNovaPrioridade(e.target.value as PrioridadeTicket)}
-                    aria-label="Prioridade do ticket"
-                  >
-                    <option value="Baixa">Baixa</option>
-                    <option value="Média">Média</option>
-                    <option value="Alta">Alta</option>
-                  </select>
+                    onChange={(valor) => setNovaPrioridade(valor as PrioridadeTicket)}
+                    dropdownTitle="Prioridade do ticket"
+                  />
 
-                  <select
-                    className={styles.selectEdicao}
-                    value={novoTipoId}
-                    onChange={(e) => setNovoTipoId(Number(e.target.value))}
-                    aria-label="Tipo do ticket"
-                  >
-                    {tiposTicket.length === 0 && (
-                      <option value={TIPO_TICKET_PADRAO_ID}>Tipo padrão</option>
-                    )}
-                    {tiposTicket.map((tipo) => (
-                      <option key={tipo.tipoTicketId} value={tipo.tipoTicketId}>
-                        {tipo.nomeTipoTicket}
-                      </option>
-                    ))}
-                  </select>
+                  <CustomSelect
+                    name="novoTipo"
+                    options={
+                      tiposTicket.length === 0
+                        ? [
+                          {
+                            value: String(TIPO_TICKET_PADRAO_ID),
+                            label: 'Tipo padrão',
+                          },
+                        ]
+                        : tiposTicket.map((tipo) => ({
+                          value: String(tipo.tipoTicketId),
+                          label: tipo.nomeTipoTicket,
+                        }))
+                    }
+                    value={String(novoTipoId)}
+                    onChange={(valor) => setNovoTipoId(Number(valor))}
+                    dropdownTitle="Tipo do ticket"
+                  />
 
-                  <select
-                    className={styles.selectEdicao}
+                  <CustomSelect
+                    name="novoResponsavel"
+                    options={[
+                      { value: '', label: 'Sem responsável' },
+                      ...membrosDoProjeto.map((membro) => ({
+                        value: membro.id,
+                        label: membro.nome,
+                      })),
+                    ]}
                     value={novoResponsavelId}
-                    onChange={(e) => setNovoResponsavelId(e.target.value)}
-                    aria-label="Responsável do ticket"
-                  >
-                    <option value="">Sem responsável</option>
-                    {membrosDoProjeto.map((membro) => (
-                      <option key={membro.id} value={membro.id}>
-                        {membro.nome}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setNovoResponsavelId}
+                    dropdownTitle="Responsável do ticket"
+                  />
 
                   <div className={styles.campoDataEdicao}>
                     <CustomDatePicker
@@ -172,7 +177,7 @@ export default function ToDoPage() {
               <div className={styles.modalFooter}>
                 <button
                   type="button"
-                  className="button-todo"
+                  className="big-button-voltar"
                   onClick={cancelarCriacaoTicket}
                   disabled={salvandoNovo}
                 >
@@ -226,66 +231,87 @@ export default function ToDoPage() {
               rows={2}
             />
 
-            <select
-              className={styles.selectEdicao}
+            <CustomSelect
+              name="statusEditando"
+              options={[
+                { value: 'Pendentes', label: 'Pendentes' },
+                { value: 'Em Andamento', label: 'Em Andamento' },
+                { value: 'Concluídos', label: 'Concluídos' },
+                ...(ticketEditandoId &&
+                ticketsApi[ticketEditandoId]?.transferenciaParaUsuarioId
+                  ? [{ value: 'Transferência', label: 'Transferência' }]
+                  : []),
+              ]}
               value={statusEditando}
-              onChange={(e) => setStatusEditando(e.target.value as StatusTicket)}
-            >
-              <option value="Pendentes">Pendentes</option>
-              <option value="Em Andamento">Em Andamento</option>
-              <option value="Concluídos">Concluídos</option>
-              {ticketEditandoId && ticketsApi[ticketEditandoId]?.transferenciaParaUsuarioId && (
-                <option value="Transferência">Transferência</option>
-              )}
-            </select>
+              onChange={(valor) => setStatusEditando(valor as StatusTicket)}
+              dropdownTitle="Status do ticket"
+            />
 
-            <select
-              className={styles.selectEdicao}
+            <CustomSelect
+              name="prioridadeEditando"
+              options={[
+                { value: 'Baixa', label: 'Baixa' },
+                { value: 'Média', label: 'Média' },
+                { value: 'Alta', label: 'Alta' },
+              ]}
               value={prioridadeEditando}
-              onChange={(e) => setPrioridadeEditando(e.target.value as PrioridadeTicket)}
-            >
-              <option value="Baixa">Baixa</option>
-              <option value="Média">Média</option>
-              <option value="Alta">Alta</option>
-            </select>
+              onChange={(valor) =>
+                setPrioridadeEditando(valor as PrioridadeTicket)
+              }
+              dropdownTitle="Prioridade do ticket"
+            />
 
-            <select
-              className={styles.selectEdicao}
-              value={tipoEditandoId}
-              onChange={(e) => setTipoEditandoId(Number(e.target.value))}
-              aria-label="Tipo do ticket"
-            >
-              {!tiposTicket.some((tipo) => tipo.tipoTicketId === tipoEditandoId) && (
-                <option value={tipoEditandoId}>
-                  {ticketsApi[ticketEditandoId]?.nomeTipoTicket ?? `Tipo ${tipoEditandoId}`}
-                </option>
-              )}
-              {tiposTicket.map((tipo) => (
-                <option key={tipo.tipoTicketId} value={tipo.tipoTicketId}>
-                  {tipo.nomeTipoTicket}
-                </option>
-              ))}
-            </select>
+            <CustomSelect
+              name="tipoEditando"
+              options={[
+                ...(!tiposTicket.some(
+                  (tipo) => tipo.tipoTicketId === tipoEditandoId
+                )
+                  ? [
+                    {
+                      value: String(tipoEditandoId),
+                      label:
+                        ticketsApi[ticketEditandoId]?.nomeTipoTicket ??
+                        `Tipo ${tipoEditandoId}`,
+                    },
+                  ]
+                  : []),
+                ...tiposTicket.map((tipo) => ({
+                  value: String(tipo.tipoTicketId),
+                  label: tipo.nomeTipoTicket,
+                })),
+              ]}
+              value={String(tipoEditandoId)}
+              onChange={(valor) => setTipoEditandoId(Number(valor))}
+              dropdownTitle="Tipo do ticket"
+            />
 
-            <select
-              className={styles.selectEdicao}
+            <CustomSelect
+              name="responsavelEditando"
+              options={[
+                { value: '', label: 'Sem responsável' },
+                ...membrosDoProjeto.map((membro) => ({
+                  value: membro.id,
+                  label: membro.nome,
+                })),
+                ...(responsavelEditandoId &&
+                !membrosDoProjeto.some(
+                  (membro) => membro.id === responsavelEditandoId
+                )
+                  ? [
+                    {
+                      value: responsavelEditandoId,
+                      label:
+                        ticketsApi[ticketEditandoId]
+                          ?.nomeUsuarioResponsavel ?? responsavelEditandoId,
+                    },
+                  ]
+                  : []),
+              ]}
               value={responsavelEditandoId}
-              onChange={(e) => setResponsavelEditandoId(e.target.value)}
-              aria-label="Responsável do ticket"
-            >
-              <option value="">Sem responsável</option>
-              {membrosDoProjeto.map((membro) => (
-                <option key={membro.id} value={membro.id}>
-                  {membro.nome}
-                </option>
-              ))}
-              {responsavelEditandoId &&
-                !membrosDoProjeto.some((membro) => membro.id === responsavelEditandoId) && (
-                  <option value={responsavelEditandoId}>
-                    {ticketsApi[ticketEditandoId]?.nomeUsuarioResponsavel ?? responsavelEditandoId}
-                  </option>
-                )}
-            </select>
+              onChange={setResponsavelEditandoId}
+              dropdownTitle="Responsável do ticket"
+            />
 
             <div className={styles.campoDataEdicao}>
               <CustomDatePicker
@@ -294,20 +320,16 @@ export default function ToDoPage() {
               />
             </div>
 
-            <select
-              className={styles.selectEdicao}
+            <CustomSelect
+              name="projetoEditando"
+              options={projetos.map((proj) => ({
+                value: obterIdProjeto(proj),
+                label: obterNomeProjeto(proj),
+              }))}
               value={projetoEditandoId}
-              onChange={(e) => setProjetoEditandoId(e.target.value)}
-            >
-              {projetos.map((proj) => {
-                const idProj = obterIdProjeto(proj);
-                return (
-                  <option key={idProj} value={idProj}>
-                    {obterNomeProjeto(proj)}
-                  </option>
-                );
-              })}
-            </select>
+              onChange={setProjetoEditandoId}
+              dropdownTitle="Projeto do ticket"
+            />
                 </div>
               </div>
 
@@ -324,7 +346,7 @@ export default function ToDoPage() {
 
                 <button
                   type="button"
-                  className="button-todo"
+                  className="big-button-voltar"
                   onClick={cancelarEdicaoTicket}
                   disabled={salvandoEdicao}
                 >
@@ -370,19 +392,19 @@ export default function ToDoPage() {
 
               <div className={styles.modalBody}>
                 <div className={styles.camposEdicao}>
-            <select
-              className={styles.selectEdicao}
+            <CustomSelect
+              name="destinoTransferencia"
+              options={[
+                { value: '', label: 'Escolha o novo responsável' },
+                ...candidatosTransferencia.map((membro) => ({
+                  value: membro.id,
+                  label: membro.nome,
+                })),
+              ]}
               value={destinoTransferenciaId}
-              onChange={(e) => setDestinoTransferenciaId(e.target.value)}
-              aria-label="Novo responsável"
-            >
-              <option value="">Escolha o novo responsável</option>
-              {candidatosTransferencia.map((membro) => (
-                <option key={membro.id} value={membro.id}>
-                  {membro.nome}
-                </option>
-              ))}
-            </select>
+              onChange={setDestinoTransferenciaId}
+              dropdownTitle="Novo responsável"
+            />
 
             <input
               type="text"
@@ -398,7 +420,7 @@ export default function ToDoPage() {
               <div className={styles.modalFooter}>
                 <button
                   type="button"
-                  className="button-todo"
+                  className="big-button-voltar"
                   onClick={cancelarTransferencia}
                   disabled={salvandoTransferencia}
                 >
@@ -454,47 +476,17 @@ export default function ToDoPage() {
               <div className={styles.cardsList}>
                 {ticketsDaColuna.map((ticket) => (
                   <div key={ticket.id} className={styles.cardWrapper}>
-                    {ticket.rotuloPrazo && (
-                      <div className={`${styles.cardPrazoBar} ${classePrazo(ticket.situacaoPrazo)}`}>
-                        <span>{ticket.rotuloPrazo}</span>
-                      </div>
-                    )}
                     <Ticket
                       {...ticket}
-                      podeTransferir={
-                        (coluna.titulo === 'Pendentes' || coluna.titulo === 'Em Andamento') &&
-                        podeTransferirTicket(ticket.id)
-                      }
-                      aoTransferir={() => abrirTransferencia(ticket.id)}
                       podeDecidirTransferencia={ehTechLead && coluna.titulo === 'Transferência'}
                       aoAprovarTransferencia={() => decidirTransferencia(ticket.id, true)}
                       aoRecusarTransferencia={() => decidirTransferencia(ticket.id, false)}
                       aoIniciarArrasto={() => iniciarArrasto(ticket.id)}
-                      aoVoltar={
-                        coluna.titulo !== 'Pendentes'
-                          ? () => voltarTicket(ticket.id)
-                          : undefined
-                      }
                       aoMudarPrioridade={() => alternarPrioridade(ticket.id)}
+                      aoEditar={() => iniciarEdicaoTicket(ticket.id)}
+                      aoExcluir={() => excluirTicket(ticket.id)}
+                      confirmandoExclusao={confirmandoDeleteId === ticket.id}
                     />
-                    <div className={styles.cardAcoes}>
-                      <button
-                        type="button"
-                        className={styles.btnMiniAcao}
-                        onClick={() => iniciarEdicaoTicket(ticket.id)}
-                      >
-                        Editar
-                      </button>
-                      <button
-                        type="button"
-                        className={`${styles.btnMiniAcao} ${styles.btnMiniDelete} ${
-                          confirmandoDeleteId === ticket.id ? styles.btnDeleteConfirmar : ''
-                        }`}
-                        onClick={() => excluirTicket(ticket.id)}
-                      >
-                        {confirmandoDeleteId === ticket.id ? 'Confirmar?' : 'Excluir'}
-                      </button>
-                    </div>
                   </div>
                 ))}
               </div>
