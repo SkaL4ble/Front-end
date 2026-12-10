@@ -1,7 +1,7 @@
 
 import React from "react";
 import styles from "./lista.module.css";
-import { Projeto } from "@/src/@types/projeto";
+import { ProjetoListagem } from "@/src/@types/projetoTypes/projeto";
 import Link from "next/link";
 
 export type ProjectType = "Eficiência" | "Nivelamento";
@@ -18,15 +18,27 @@ export interface Project {
 }
 
 interface ListaPProps {
-  projects: Projeto[];
-  onSelectProject?: (project: Projeto) => void;
+  projects: ProjetoListagem[];
+  onSelectProject?: (project: ProjetoListagem) => void;
   selectedProjectId?: string | null;
+  page?: number;
+  pageSize?: number;
+  totalItems?: number;
+  totalPages?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
 }
 
 export function ListaP({
   projects,
   onSelectProject,
   selectedProjectId,
+  page = 1,
+  pageSize = 10,
+  totalItems = projects.length,
+  totalPages = 1,
+  onPageChange,
+  onPageSizeChange,
 }: ListaPProps) {
   const formatarData = (data: string | Date | null | undefined) => {
     if (!data) return "N/A";
@@ -116,6 +128,52 @@ export function ListaP({
           })
         )}
       </div>
+
+      {onPageChange && onPageSizeChange && (
+        <nav className={styles.pagination} aria-label="Paginação de projetos">
+          <span className={styles.paginationSummary}>
+            {totalItems === 0
+              ? "Nenhum projeto"
+              : `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, totalItems)} de ${totalItems} projetos`}
+          </span>
+
+          <div className={styles.paginationActions}>
+            <label className={styles.pageSizeLabel}>
+              Itens por página
+              <select
+                value={pageSize}
+                onChange={(event) => onPageSizeChange(Number(event.target.value))}
+                aria-label="Itens por página"
+              >
+                {[10, 20, 50].map((size) => (
+                  <option key={size} value={size}>{size}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className={styles.pageButton}
+              onClick={() => onPageChange(page - 1)}
+              disabled={page <= 1}
+              aria-label="Página anterior"
+            >
+              Anterior
+            </button>
+            <span className={styles.pageIndicator} aria-live="polite">
+              Página {page} de {Math.max(totalPages, 1)}
+            </span>
+            <button
+              type="button"
+              className={styles.pageButton}
+              onClick={() => onPageChange(page + 1)}
+              disabled={totalPages === 0 || page >= totalPages}
+              aria-label="Próxima página"
+            >
+              Próxima
+            </button>
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

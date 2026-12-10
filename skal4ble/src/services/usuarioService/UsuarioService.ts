@@ -8,12 +8,33 @@ export interface FiltroListarUsuarios {
     cargo?: string;
 }
 
+export interface RespostaPaginada<T> {
+    items: T[];
+    page: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+}
+
 export const UsuarioService = {
     async ListarUsuarios(filtros?: FiltroListarUsuarios): Promise<Usuario[]> {
         const response = await api.get<Usuario[]>("Usuario", {
             params: filtros,
         });
 
+        return response.data;
+    },
+
+    async ListarUsuariosPaginado(
+        page: number,
+        pageSize: number,
+        filtros: { search?: string; cargoIds?: number[]; atuacaoIds?: number[] } = {}
+    ): Promise<RespostaPaginada<Usuario>> {
+        const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+        if (filtros.search) params.set("Search", filtros.search);
+        filtros.cargoIds?.forEach((id) => params.append("CargoIds", String(id)));
+        filtros.atuacaoIds?.forEach((id) => params.append("AtuacaoIds", String(id)));
+        const response = await api.get<RespostaPaginada<Usuario>>(`Usuario/paginado?${params.toString()}`);
         return response.data;
     },
 
