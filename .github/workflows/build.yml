@@ -10,8 +10,6 @@ jobs:
     name: Build and analyze
     runs-on: windows-latest
 
-    
-
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,4 +21,4 @@ jobs:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         with:
           args: >
-            -Dsonar.projectKey=skal4ble-front-1891364a 
+            -Dsonar.projectKey=skal4ble-front-63aea6a0

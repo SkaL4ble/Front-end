@@ -1,4 +1,5 @@
 export interface Tecnologia{
     tecnologiaId: number,
-    nomeTecnologia: string
+    nomeTecnologia: string,
+    percentualGitHub: number
 }
