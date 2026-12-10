@@ -3,14 +3,12 @@ name: Build
 on:
   push:
     branches:
-      - develop
+      - feature/Funcionarios
 
 jobs:
   build:
     name: Build and analyze
-    runs-on: windows-latest
-
-    
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
@@ -23,4 +21,4 @@ jobs:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         with:
           args: >
-            -Dsonar.projectKey=skal4ble-front-1891364a 
+            -Dsonar.projectKey=skal4ble-front2-7c173edd

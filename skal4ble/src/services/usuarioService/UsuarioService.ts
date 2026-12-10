@@ -44,7 +44,12 @@ export const UsuarioService = {
                 `Usuario/${encodeURIComponent(id)}`
             );
 
-            return response.data;
+            return {
+                ...response.data,
+                tecnologias: Array.isArray(response.data.tecnologias)
+                    ? response.data.tecnologias
+                    : [],
+            };
         } catch (error: any) {
             const mensagem = error?.response?.data;
 
@@ -55,4 +60,5 @@ export const UsuarioService = {
             );
         }
     },
+
 };

@@ -53,6 +53,29 @@ export interface CriarProjeto {
   UsuariosIds: string[];
 }
 
+export interface AtualizarProjeto {
+  projetoId: string,
+  projetoSonarId?: string,
+  chaveSonar?: string,
+  nome: string,
+  descricao: string,
+  linkRepositorio: string,
+  autorId: string,
+  nomeAutor: string,
+  statusId: number,
+  status: string,
+  tipoId: number,
+  nomeTipo: string,
+  prazo: string,
+  quantidadeColaboradores: number,
+  dataCriacao: string,
+  tecnologias: Tecnologia[],
+  usuariosIds: string[],
+  usuariosId?: string[],
+  documentacoes: DocumentacaoProjeto[],
+  usuarios: { usuarioId: string, nomeUsuario: string }[]
+}
+
 export interface StatusProjeto{
     statusProjetoId: number,
     nomeStatusProjeto: string

@@ -53,24 +53,14 @@ export default function CadastroProjetos() {
     setLinkRepositorio,
     prazo,
     setPrazo,
-    selectedTechs,
-    selectedTechObjects,
     opcoesTipos,
     opcoesStatus,
     carregandoDados,
     salvando,
-    multiselectRef,
-    isTechOpen,
-    setIsTechOpen,
-    techSearch,
-    setTechSearch,
-    filteredTechs,
-    toggleTech,
-    removeTech,
-    limparTechs,
     handleSubmit,
     handleVoltar,
     modoEdicao,
+    repoErro
   } = usePrimeiraEtapa();
 
   return (
@@ -133,156 +123,6 @@ export default function CadastroProjetos() {
                 onChange={setTipo}
                 required
               />
-            </div>
-
-            {/* Multiselect de Tecnologias */}
-            <div className="form-group" style={{ gridColumn: "1 / -1" }}>
-              <label
-                id="tecnologias-label"
-                className="form-field-label"
-                onClick={() => setIsTechOpen((prev) => !prev)}
-              >
-                Tecnologias <span className="required-mark">*</span>
-              </label>
-
-              <div className="multiselect-wrapper" ref={multiselectRef}>
-                <input
-                  type="text"
-                  name="tecnologias"
-                  value={selectedTechs.map((t) => t.nomeTecnologia).join(", ")}
-                  onChange={() => { }}
-                  required
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  className="multiselect-hidden-validator"
-                />
-
-                <div
-                  role="combobox"
-                  aria-expanded={isTechOpen}
-                  aria-labelledby="tecnologias-label"
-                  tabIndex={0}
-                  onClick={() => setIsTechOpen((prev) => !prev)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setIsTechOpen((prev) => !prev);
-                    }
-                  }}
-                  className={`input-card multiselect-trigger ${isTechOpen ? "is-open" : ""
-                    }`}
-                >
-                  <div className="multiselect-values">
-                    <Code2
-                      size={16}
-                      strokeWidth={2}
-                      className="multiselect-leading-icon"
-                    />
-
-                    {selectedTechObjects.length === 0 ? (
-                      <span className="multiselect-placeholder">
-                        {carregandoDados
-                          ? "Carregando tecnologias..."
-                          : "Selecione as tecnologias (ex.: JavaScript, Python, Dockerfile...)"}
-                      </span>
-                    ) : (
-                      <div className="multiselect-tags">
-                        {selectedTechObjects.map((tech) => (
-                          <span key={tech.tecnologiaId} className="multiselect-tag">
-                            {tech.nomeTecnologia}
-                            <button
-                              type="button"
-                              onClick={(e) => removeTech(tech, e)}   // era tech.tecnologiaId
-                              className="multiselect-tag-remove"
-                            >
-                              <X size={12} />
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="multiselect-right-indicators">
-                    {selectedTechs.length > 0 && (
-                      <span className="filter-badge">
-                        {selectedTechs.length}
-                      </span>
-                    )}
-                    <ChevronDown
-                      size={17}
-                      strokeWidth={2.4}
-                      className={`multiselect-chevron ${isTechOpen ? "rotate" : ""}`}
-                    />
-                  </div>
-                </div>
-
-                {isTechOpen && (
-                  <div className="multiselect-dropdown">
-                    <div className="filters-dropdown-header">
-                      <span>Selecionar Tecnologias</span>
-                      {selectedTechs.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={limparTechs}
-                          className="filters-clear-btn"
-                        >
-                          Limpar Tudo
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="multiselect-search-box">
-                      <Search size={15} strokeWidth={2.3} />
-                      <input
-                        type="text"
-                        value={techSearch}
-                        onChange={(e) => setTechSearch(e.target.value)}
-                        placeholder="Filtrar tecnologia..."
-                        className="multiselect-search-input"
-                        autoFocus
-                      />
-                      {techSearch && (
-                        <button
-                          type="button"
-                          aria-label="Limpar busca"
-                          onClick={() => setTechSearch("")}
-                          className="multiselect-search-clear"
-                        >
-                          <X size={14} strokeWidth={2.4} />
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="multiselect-options" role="listbox">
-                      {filteredTechs.length === 0 ? (
-                        <p className="multiselect-empty">
-                          Nenhuma tecnologia encontrada
-                        </p>
-                      ) : (
-                        // lista de opções
-                        filteredTechs.map((tech) => {
-                          const isSelected = selectedTechs.some(
-                            (t) => t.tecnologiaId === tech.tecnologiaId
-                          );
-
-                          return (
-                            <button
-                              type="button"
-                              key={tech.tecnologiaId}
-                              onClick={() => toggleTech(tech)}        // era tech.tecnologiaId
-                              className={`multiselect-option ${isSelected ? "selected" : ""}`}
-                            >
-                              {isSelected && <Check size={14} />}
-                              {tech.nomeTecnologia}
-                            </button>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
             </div>
           </div>
         </section>
@@ -360,6 +200,7 @@ export default function CadastroProjetos() {
                   className="input-card has-icon"
                 />
               </div>
+              {repoErro && <span className="error-message">{repoErro}</span>}
             </div>
           </section>
         </div>
