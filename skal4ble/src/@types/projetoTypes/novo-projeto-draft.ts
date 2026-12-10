@@ -11,7 +11,6 @@ export interface LinkDocumentacao {
 export interface Etapa1ProjetoData {
   nome: string;
   tipo: number;
-  tecnologias: Tecnologia[];
   prazo: string;
   status: number;
   linkRepositorio: string;
@@ -33,6 +32,13 @@ export interface DraftNovoProjeto<TEtapa3 = Etapa3EquipeData> {
   etapa3: TEtapa3;
 }
 
+export interface DraftAtualizarProjeto<TEtapa3 = Etapa3EquipeData> {
+  etapaAtual: 1 | 2 | 3;
+  etapa1: Etapa1ProjetoData;
+  etapa2: Etapa2EscopoData;
+  etapa3: TEtapa3;
+}
+
 const STORAGE_KEY = "skal4ble:novo-projeto:draft:v1";
 
 export const initialDraftNovoProjeto: DraftNovoProjeto = {
@@ -40,7 +46,6 @@ export const initialDraftNovoProjeto: DraftNovoProjeto = {
   etapa1: {
     nome: "",
     tipo: 0,
-    tecnologias: [],
     prazo: "",
     status: 0,
     linkRepositorio: "",
@@ -67,9 +72,6 @@ export function carregarDraftNovoProjeto(): DraftNovoProjeto {
       etapa1: {
         ...initialDraftNovoProjeto.etapa1,
         ...parsed.etapa1,
-        tecnologias: Array.isArray(parsed.etapa1?.tecnologias)
-          ? parsed.etapa1.tecnologias
-          : [],
       },
       etapa2: {
         ...initialDraftNovoProjeto.etapa2,

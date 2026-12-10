@@ -1,3 +1,5 @@
+import { Tecnologia } from "@/src/@types/tecnologiaTypes/tecnologia";
+
 export interface Usuario {
     usuarioId: string;
     nomeUsuario: string;
@@ -15,6 +17,7 @@ export interface Usuario {
     projetosIds: string[];
     ticketsIds: number[];
     tecnologiasIds: number[];
+    tecnologias?: Tecnologia[];
 }
 
 export interface ListarUsuarios {

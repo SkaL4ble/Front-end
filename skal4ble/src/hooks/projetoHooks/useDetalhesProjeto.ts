@@ -27,25 +27,7 @@ function hashTexto(texto: string): number {
 }
 
 // Percentuais estáveis por projeto: a mesma semente sempre gera a mesma divisão
-function gerarPercentuais(sementes: string[], total = 100): number[] {
-  if (sementes.length === 0) return [];
 
-  const pesos = sementes.map((semente) => (hashTexto(semente) % 1000) + 1);
-  const somaPesos = pesos.reduce((acc, peso) => acc + peso, 0);
-  const brutos = pesos.map((peso) => (peso / somaPesos) * total);
-  const percentuais = brutos.map((valor) => Math.floor(valor));
-
-  let restante = total - percentuais.reduce((acc, valor) => acc + valor, 0);
-  const maioresResiduos = brutos
-    .map((valor, index) => ({ index, residuo: valor - Math.floor(valor) }))
-    .sort((a, b) => b.residuo - a.residuo);
-
-  for (let i = 0; i < restante; i += 1) {
-    percentuais[maioresResiduos[i % maioresResiduos.length].index] += 1;
-  }
-
-  return percentuais;
-}
 
 export function useDetalhesProjeto() {
 
@@ -152,9 +134,7 @@ export function useDetalhesProjeto() {
       return [];
     }
 
-    const percentuais = gerarPercentuais(
-      tecnologias.map((tec) => `${projeto.projetoId}-${tec.tecnologiaId}`)
-    );
+    const percentuais = tecnologias.map((tecnologia) => tecnologia.percentualGitHub);
 
     return tecnologias.map((tec, index) => ({
       id: tec.tecnologiaId,

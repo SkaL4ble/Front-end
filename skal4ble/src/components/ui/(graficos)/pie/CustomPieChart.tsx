@@ -89,7 +89,7 @@ export function CustomPieChart({
         className={styles.chart}
         width={availableWidth}
         height={pieSvgHeight}
-        hideLegend={hideLegend}
+        hideLegend={true}
         margin={{ top: 6, right: 6, bottom: 6, left: 6 }}
         series={[
           {
@@ -115,6 +115,39 @@ export function CustomPieChart({
           },
         }}
       />
+
+      {!hideLegend && (
+        <div className={styles.technologyTable} aria-label="Percentual por tecnologia">
+          {formattedData.map((item) => {
+            const percentual = Math.min(100, Math.max(0, item.value));
+
+            return (
+              <div className={styles.technologyRow} key={item.id}>
+                <div className={styles.technologyRowHeader}>
+                  <span className={styles.technologyName}>
+                    <span
+                      className={styles.technologyMark}
+                      style={{ backgroundColor: item.color }}
+                      aria-hidden="true"
+                    />
+                    {item.label}
+                  </span>
+                  <span className={styles.technologyValue}>{percentual}%</span>
+                </div>
+                <div className={styles.technologyTrack} aria-hidden="true">
+                  <div
+                    className={styles.technologyFill}
+                    style={{
+                      width: `${percentual}%`,
+                      backgroundColor: item.color,
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

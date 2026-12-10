@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Activity, Briefcase, Bug, Calendar, Check, ChevronDown, Code2,
@@ -11,6 +11,9 @@ import { InitialsAvatar } from "@/src/components/ui/avatar/InitialsAvatar";
 import { CustomDatePicker } from "@/src/components/ui/date/CustomDatePicker";
 import { ApiStatusState } from "@/src/components/ui/api-status/ApiStatusState";
 import { useDetalhesFuncionario } from "@/src/hooks/funcionarioHooks/useDetalhesFuncionario";
+import { CustomPieChart, PieDataItem } from "@/src/components/ui/(graficos)/pie/CustomPieChart";
+
+const CORES_TECNOLOGIAS = ["#390c88", "#710ec8", "#1cda88", "#9660e0", "#f9c846", "#f2381f"];
 
 export default function DetalhesFuncionariosPage() {
   const {
@@ -37,6 +40,15 @@ export default function DetalhesFuncionariosPage() {
   } = useDetalhesFuncionario();
 
   const [metricaExplicada, setMetricaExplicada] = useState<string | null>(null);
+
+  const dadosGraficoTecnologias: PieDataItem[] = useMemo(() => {
+    return (usuario?.tecnologias ?? []).map((tecnologia, index) => ({
+      id: tecnologia.tecnologiaId,
+      value: Math.max(0, Number(tecnologia.percentualGitHub) || 0),
+      label: tecnologia.nomeTecnologia,
+      color: CORES_TECNOLOGIAS[index % CORES_TECNOLOGIAS.length],
+    }));
+  }, [usuario]);
 
   const metricaModal = metricaExplicada
     ? metricasDesempenho.find((item) => item.nome === metricaExplicada) ?? null
@@ -428,7 +440,8 @@ export default function DetalhesFuncionariosPage() {
           </section>
         </div>
 
-        {/* COLUNA DIREITA: GRÁFICO DE DESEMPENHO + RESUMO DE APTIDÃO */}
+        {/* COLUNA DIREITA: métricas e tecnologias em cartões separados */}
+        <div className={estilos.colunaDireita}>
         <section className={`${estilos.sectionCard} ${estilos.desempenhoContainer}`}>
           <div className={estilos.sectionHeaderComAcao}>
             <div className={estilos.sectionHeaderTitulo}>
@@ -573,6 +586,43 @@ export default function DetalhesFuncionariosPage() {
           </div>
 
         </section>
+
+        <section className={`${estilos.sectionCard} ${estilos.tecnologiasContainer}`}>
+          <div className={estilos.sectionHeader}>
+            <Code2 size={22} strokeWidth={2.2} className={estilos.sectionIcon} />
+            <h2>Tecnologias</h2>
+          </div>
+
+          {dadosGraficoTecnologias.length === 0 ? (
+            <p className={estilos.textoVazio}>
+              Nenhuma tecnologia associada a este funcionário.
+            </p>
+          ) : (
+            <div className={estilos.tecnologiasConteudo}>
+              <div className={estilos.graficoTecnologias}>
+                <CustomPieChart data={dadosGraficoTecnologias} hideLegend />
+              </div>
+              <ul className={estilos.legendaTecnologias} aria-label="Tecnologias do funcionário">
+                {dadosGraficoTecnologias.map((tecnologia) => (
+                  <li key={tecnologia.id} className={estilos.itemTecnologia}>
+                    <span
+                      className={estilos.bolinhaCor}
+                      style={{ backgroundColor: tecnologia.color }}
+                      aria-hidden="true"
+                    />
+                    <span className={estilos.nomeTecnologia} title={tecnologia.label}>
+                      {tecnologia.label}
+                    </span>
+                    <span className={estilos.valorTecnologia}>
+                      {tecnologia.value.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+        </div>
       </div>
 
       {metricaModal && explicacaoMetrica &&

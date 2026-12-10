@@ -41,7 +41,7 @@ export function isValidGithubRepoUrl(url: string): boolean {
       .filter(Boolean);
 
     // Exige exatamente usuario/repositorio (ex: github.com/usuario/projeto)
-    return pathParts.length === 2;
+    return pathParts.length >= 1;
   } catch {
     return false;
   }
@@ -85,21 +85,18 @@ export function usePrimeiraEtapa() {
         const [
           responseStatus,
           responseTipos,
-          responseTecnologias,
         ] = await Promise.all([
           StatusProjetoService.ListarStatusProjeto(),
           TipoProjetoService.ListarTiposProjeto(),
-          tecnologiaService.ListarTecnologias(),
         ]);
 
         if (!ativo) return;
 
         setListaStatus(responseStatus);
         setListaTipos(responseTipos);
-        setListaTecnologias(responseTecnologias);
 
         if (modoEdicao && projetoId) {
-          const projeto = await projetoService.obterProjetoPorId(projetoId);
+          const projeto = await projetoService.obterProjetoPorIdAtualizar(projetoId);
 
           salvarDraftNovoProjeto({
             etapaAtual: 1,
@@ -109,7 +106,6 @@ export function usePrimeiraEtapa() {
               status: projeto.statusId ?? 0,
               prazo: projeto.prazo ?? "",
               linkRepositorio: projeto.linkRepositorio ?? "",
-              tecnologias: projeto.tecnologias ?? [],
             },
             etapa2: {
               descricao: projeto.descricao ?? "",
@@ -140,7 +136,6 @@ export function usePrimeiraEtapa() {
           setStatus(draft.etapa1.status ? String(draft.etapa1.status) : "");
           setPrazo(paraInputDate(draft.etapa1.prazo));
           setLinkRepositorio(draft.etapa1.linkRepositorio ?? "");
-          setSelectedTechs(draft.etapa1.tecnologias ?? []);
         }
       } catch (error) {
         console.error("Erro ao carregar dados do projeto:", error);
@@ -245,12 +240,12 @@ export function usePrimeiraEtapa() {
         nome,
         tipo: Number(tipo),
         status: Number(status),
-        tecnologias: selectedTechs,
         prazo,
         linkRepositorio: linkRepositorio.trim(),
       },
     });
 
+    console.log('olaaaaaaaaaaa')
     router.push(
       modoEdicao
         ? `/NovoProjeto/SegundaEtapa?id=${encodeURIComponent(projetoId!)}`
