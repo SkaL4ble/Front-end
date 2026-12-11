@@ -254,6 +254,7 @@
   border: 2px solid var(--roxo-escuro1);
   border-bottom-width: 4px;
   border-radius: var(--borda-menor);
+  box-shadow: none;
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
@@ -287,36 +288,32 @@
   background-color: #c9290f;
 }
 
-.ticket .botaoAprovar,
-.ticket .botaoRecusar {
-  padding: 0.3rem 0.55rem;
-  border-radius: var(--borda-menor);
-  font-family: var(--font-sansation), system-ui, sans-serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
+.ticket .botaoIconeAprovar {
+  color: #15803d;
+  border-color: #15803d;
 }
 
-.ticket .botaoAprovar {
-  border: 1px solid #15803d;
+.ticket .botaoIconeAprovar:hover {
   background-color: rgba(22, 163, 74, 0.14);
-  color: #166534;
 }
 
-.ticket .botaoAprovar:hover {
+.ticket .botaoIconeAprovar:active {
   background-color: #16a34a;
-  color: #ffffff;
+  color: var(--branco);
 }
 
-.ticket .botaoRecusar {
-  border: 1px solid #b91c1c;
-  background-color: rgba(220, 38, 38, 0.12);
-  color: #991b1b;
+.ticket .botaoIconeRecusar {
+  color: var(--vermelho);
+  border-color: var(--vermelho);
 }
 
-.ticket .botaoRecusar:hover {
-  background-color: #dc2626;
-  color: #ffffff;
+.ticket .botaoIconeRecusar:hover {
+  background-color: rgba(242, 56, 31, 0.12);
+}
+
+.ticket .botaoIconeRecusar:active {
+  background-color: var(--vermelho);
+  color: var(--branco);
 }
 /* ========================================== */
 /* Alto contraste: cartão em P&B e chips cinza */
@@ -382,29 +379,6 @@
 :global(:root[data-contrast="high"]) .linhaTransferencia {
   background-color: var(--hc-hover-bg);
   border: 1px solid var(--hc-line);
-  color: var(--hc-text);
-}
-
-:global(:root[data-contrast="high"]) .ticket .botaoAprovar {
-  border: 2px solid var(--hc-line);
-  background-color: var(--hc-line);
-  color: var(--hc-surface);
-}
-
-:global(:root[data-contrast="high"]) .ticket .botaoAprovar:hover {
-  background-color: var(--hc-line);
-  color: var(--hc-surface);
-  opacity: 0.8;
-}
-
-:global(:root[data-contrast="high"]) .ticket .botaoRecusar {
-  border: 2px solid var(--hc-line);
-  background-color: transparent;
-  color: var(--hc-text);
-}
-
-:global(:root[data-contrast="high"]) .ticket .botaoRecusar:hover {
-  background-color: var(--hc-hover-bg);
   color: var(--hc-text);
 }
 

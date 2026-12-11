@@ -433,7 +433,10 @@ export function useNovoProjetoTerceiraEtapa() {
       // Se o POST não devolveu os IDs direto, tenta localizar o projeto criado na listagem
       if (!projetoIdCriado || !projetoSonarIdCriado) {
         try {
-          const listaProjetos = await projetoService.ListarProjetos();
+          const { items: listaProjetos } = await projetoService.ListarProjetos({
+            page: 1,
+            pageSize: 100,
+          });
           const nomeAlvo = normalizeText(draftAtualizado?.etapa1?.nome);
           const repoAlvo = normalizeText(
             draftAtualizado?.etapa1?.linkRepositorio

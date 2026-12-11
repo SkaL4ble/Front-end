@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  Activity, Briefcase, Bug, Calendar, Check, ChevronDown, Code2,
-  Info, Layers, Mail, Pencil, Route, ShieldAlert, User, X,
+  Activity, ArrowLeftRight, Briefcase, Bug, Calendar, Check, ChevronDown,
+  Code2, Info, Layers, Mail, Pencil, Route, ShieldAlert, User, X,
 } from "lucide-react";
 import estilos from "./detalhes-funcionarios.module.css";
 import { InitialsAvatar } from "@/src/components/ui/avatar/InitialsAvatar";
@@ -41,6 +41,9 @@ export default function DetalhesFuncionariosPage() {
   } = useDetalhesFuncionario();
 
   const [metricaExplicada, setMetricaExplicada] = useState<string | null>(null);
+  const [visaoDireita, setVisaoDireita] = useState<"desempenho" | "tecnologias">(
+    "desempenho",
+  );
 
   const dadosGraficoTecnologias: PieDataItem[] = useMemo(() => {
     return (usuario?.tecnologias ?? []).map((tecnologia, index) => ({
@@ -195,6 +198,27 @@ export default function DetalhesFuncionariosPage() {
             )}
           </div>
         )}
+
+        <button
+          type="button"
+          className={`big-button-voltar ${estilos.botaoAlternarVisao}`}
+          onClick={() =>
+            setVisaoDireita((atual) =>
+              atual === "desempenho" ? "tecnologias" : "desempenho",
+            )
+          }
+          aria-label={
+            visaoDireita === "desempenho"
+              ? "Alternar para Tecnologias"
+              : "Alternar para Gráfico de Desempenho"
+          }
+          title="Alternar entre Gráfico de Desempenho e Tecnologias"
+        >
+          <ArrowLeftRight size={20} strokeWidth={2.2} aria-hidden="true" />
+          <span>
+            {visaoDireita === "desempenho" ? "Ver Tecnologias" : "Ver Desempenho"}
+          </span>
+        </button>
       </div>
 
       {feedbackEdicao && (
@@ -209,7 +233,7 @@ export default function DetalhesFuncionariosPage() {
         </p>
       )}
 
-      {/* GRADE PRINCIPAL: ~65% Perfil e Informações Gerais | ~35% Gráfico de Desempenho */}
+      {/* GRADE PRINCIPAL: ~65% Perfil e Informações Gerais | ~35% Gráfico de Desempenho ou Tecnologias */}
       <div className={estilos.gradePrincipal}>
         <div className={estilos.colunaEsquerda}>
           <section className={`${estilos.sectionCard} ${estilos.sectionCardFull}`}>
@@ -441,8 +465,10 @@ export default function DetalhesFuncionariosPage() {
           </section>
         </div>
 
-        {/* COLUNA DIREITA: métricas e tecnologias em cartões separados */}
+        {/* COLUNA DIREITA: alterna entre métricas e tecnologias */}
         <div className={estilos.colunaDireita}>
+        <div key={visaoDireita} className={estilos.visaoAnimada}>
+        {visaoDireita === "desempenho" ? (
         <section className={`${estilos.sectionCard} ${estilos.desempenhoContainer}`}>
           <div className={estilos.sectionHeaderComAcao}>
             <div className={estilos.sectionHeaderTitulo}>
@@ -587,7 +613,7 @@ export default function DetalhesFuncionariosPage() {
           </div>
 
         </section>
-
+        ) : (
         <section className={`${estilos.sectionCard} ${estilos.tecnologiasContainer}`}>
           <div className={estilos.sectionHeader}>
             <Code2 size={22} strokeWidth={2.2} className={estilos.sectionIcon} />
@@ -595,7 +621,7 @@ export default function DetalhesFuncionariosPage() {
           </div>
 
           {dadosGraficoTecnologias.length === 0 ? (
-            <p className={estilos.textoVazio}>
+            <p className={`${estilos.textoVazio} ${estilos.tecnologiasVazio}`}>
               Nenhuma tecnologia associada a este funcionário.
             </p>
           ) : (
@@ -623,6 +649,8 @@ export default function DetalhesFuncionariosPage() {
             </div>
           )}
         </section>
+        )}
+        </div>
         </div>
       </div>
 

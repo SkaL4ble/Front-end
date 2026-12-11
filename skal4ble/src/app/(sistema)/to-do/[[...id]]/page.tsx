@@ -336,16 +336,6 @@ export default function ToDoPage() {
               <div className={styles.modalFooter}>
                 <button
                   type="button"
-                  onClick={() => excluirTicket(ticketEditandoId)}
-                  className={`${styles.btnDelete} ${
-                    confirmandoDeleteId === ticketEditandoId ? styles.btnDeleteConfirmar : ''
-                  }`}
-                >
-                  {confirmandoDeleteId === ticketEditandoId ? 'Confirmar Excluir' : 'Excluir'}
-                </button>
-
-                <button
-                  type="button"
                   className="big-button-voltar"
                   onClick={cancelarEdicaoTicket}
                   disabled={salvandoEdicao}

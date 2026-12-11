@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRightLeft, Calendar, Flag, Pencil, Tag, Trash2, User } from 'lucide-react';
+import { ArrowRightLeft, Calendar, Check, Flag, Pencil, Tag, Trash2, User, X } from 'lucide-react';
 import estilos from './ticket.module.css';
 import { InitialsAvatar } from '@/src/components/ui/avatar/InitialsAvatar';
 
@@ -217,19 +217,21 @@ export default function Ticket({
             <>
               <button
                 type="button"
-                className={estilos.botaoAprovar}
+                className={`${estilos.botaoIcone} ${estilos.botaoIconeAprovar}`}
                 onClick={aoAprovarTransferencia}
                 title="Aceitar transferência"
+                aria-label="Aceitar transferência"
               >
-                Aceitar
+                <Check size={17} strokeWidth={2.6} />
               </button>
               <button
                 type="button"
-                className={estilos.botaoRecusar}
+                className={`${estilos.botaoIcone} ${estilos.botaoIconeRecusar}`}
                 onClick={aoRecusarTransferencia}
                 title="Recusar transferência"
+                aria-label="Recusar transferência"
               >
-                Recusar
+                <X size={17} strokeWidth={2.6} />
               </button>
             </>
           )}

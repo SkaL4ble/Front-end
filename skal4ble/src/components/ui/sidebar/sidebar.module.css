@@ -8,9 +8,12 @@
   height: calc(100vh - 4rem);
   background: linear-gradient(
     180deg,
-    rgba(255, 253, 244, 0.80) 50%,
-    rgba(188, 177, 248, 0.70) 100%
+    rgba(255, 253, 244, 0.6) 50%,
+    rgba(188, 177, 248, 0.55) 100%
   );
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-right: 1px solid rgba(255, 255, 255, 0.45);
   padding: 1rem 0.75rem;
   box-sizing: border-box;
   position: relative;
@@ -244,6 +247,8 @@
     height: auto;
     align-items: stretch;
     padding: 0.75rem 1.25rem;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.45);
   }
 
   .topBar {
@@ -332,6 +337,8 @@
 /* ============================================================ */
 :global(:root[data-contrast="high"]) .sidebar {
   background: var(--hc-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: none;
 }
 

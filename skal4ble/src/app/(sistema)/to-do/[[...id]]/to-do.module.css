@@ -297,29 +297,6 @@
   color: var(--preto);
 }
 
-.btnDelete {
-  margin-right: auto;
-  padding: 0.55rem 1rem;
-  border-radius: var(--borda-menor);
-  border: 1px solid #b91c1c;
-  background-color: rgba(220, 38, 38, 0.14);
-  color: #991b1b;
-  font-family: var(--font-sansation), system-ui, sans-serif;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.btnDelete:hover {
-  background-color: rgba(220, 38, 38, 0.25);
-}
-
-.btnDeleteConfirmar {
-  background-color: #dc2626;
-  border-color: #991b1b;
-  color: #ffffff;
-}
-
 .cardWrapper {
   display: flex;
   flex-direction: column;
@@ -572,19 +549,4 @@
   border-color: var(--hc-line);
 }
 
-:global(:root[data-contrast="high"]) .btnDelete {
-  border: 2px solid var(--hc-line);
-  background-color: transparent;
-  color: var(--hc-text);
-}
 
-:global(:root[data-contrast="high"]) .btnDelete:hover {
-  background-color: var(--hc-hover-bg);
-}
-
-:global(:root[data-contrast="high"]) .btnDeleteConfirmar,
-:global(:root[data-contrast="high"]) .btnDeleteConfirmar:hover {
-  background-color: var(--hc-line);
-  border-color: var(--hc-line);
-  color: var(--hc-surface);
-}

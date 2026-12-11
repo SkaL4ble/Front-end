@@ -18,17 +18,6 @@ const CORES_GRAFICO = [
   "#f2381f",
 ];
 
-function hashTexto(texto: string): number {
-  let hash = 0;
-  for (let i = 0; i < texto.length; i += 1) {
-    hash = (hash * 31 + texto.charCodeAt(i)) >>> 0;
-  }
-  return hash;
-}
-
-// Percentuais estáveis por projeto: a mesma semente sempre gera a mesma divisão
-
-
 export function useDetalhesProjeto() {
 
   const params = useParams<{ id?: string }>();

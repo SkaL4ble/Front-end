@@ -453,7 +453,11 @@ export function useToDo() {
       let falhouProjetos = false;
 
       try {
-        listaProjetos = await projetoService.ListarProjetos();
+        const resposta = await projetoService.ListarProjetos({
+          page: 1,
+          pageSize: 100,
+        });
+        listaProjetos = resposta.items ?? [];
       } catch (erro: any) {
         falhouProjetos = true;
         console.error('Erro ao carregar projetos:', erro);

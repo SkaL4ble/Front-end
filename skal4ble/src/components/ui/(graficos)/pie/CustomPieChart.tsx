@@ -44,6 +44,13 @@ const toPercentNumber = (value: unknown): number => {
 const formatPercent = (value: unknown) =>
   `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(toPercentNumber(value))}%`;
 
+// Só mostra tecnologia com percentual real: descarta null, undefined, NaN, 0 e
+// valores que, arredondados para 1 casa (como são exibidos), virariam "0%".
+const temPercentual = (item: PieDataItem): boolean =>
+  typeof item.value === "number" &&
+  Number.isFinite(item.value) &&
+  Math.round(item.value * 10) / 10 > 0;
+
 function PieTooltipContent() {
   const tooltipData = useItemTooltip();
 
@@ -98,12 +105,15 @@ export function CustomPieChart({
     return () => observer.disconnect();
   }, []);
 
+  // Remove tecnologias com percentual nulo ou 0 antes de qualquer cálculo
+  const visibleData = data.filter(temPercentual);
+
   const availableWidth = width ?? containerSize.width;
   const availableHeight = height ?? containerSize.height;
 
   // Reserva a altura real ocupada pelas linhas de pílulas da legenda
   const isCompact = availableHeight < 420;
-  const legendRows = hideLegend ? 0 : Math.max(1, Math.ceil(data.length / 2));
+  const legendRows = hideLegend ? 0 : Math.max(1, Math.ceil(visibleData.length / 2));
   const legendHeight = hideLegend
     ? 0
     : legendRows * (isCompact ? 38 : 48) + (legendRows - 1) * 10 + 16;
@@ -119,69 +129,77 @@ export function CustomPieChart({
   const innerRadius = Math.max(26, Math.round(outerRadius * 0.36));
   const pieSvgHeight = outerRadius * 2 + 12;
 
-  const formattedData = data.map((item, index) => ({
+  const formattedData = visibleData.map((item, index) => ({
     ...item,
     color: item.color ?? SKAL4BLE_COLORS[index % SKAL4BLE_COLORS.length],
   }));
 
+  // O wrapper (e o ref do ResizeObserver) continua sempre montado,
+  // mesmo sem dados, para o gráfico medir certo quando os dados chegarem.
   return (
     <div ref={wrapperRef} className={styles.wrapper}>
-      <PieChart
-        className={styles.chart}
-        width={availableWidth}
-        height={pieSvgHeight}
-        hideLegend={true}
-        margin={{ top: 6, right: 6, bottom: 6, left: 6 }}
-        series={[
-          {
-            data: formattedData,
-            labelMarkType: "circle",
-            innerRadius,
-            outerRadius,
-            paddingAngle: 3,
-            cornerRadius: 5,
-            startAngle: 0,
-            endAngle: 360,
-            valueFormatter: (item) => formatPercent(item.value),
-            highlightScope: { fade: "global", highlight: "item" },
-          },
-        ]}
-        slots={{ tooltip: PieTooltipContent }}
-      />
+      {formattedData.length === 0 ? (
+        <p>Nenhuma tecnologia encontrada.</p>
+      ) : (
+        <>
+          <PieChart
+            className={styles.chart}
+            width={availableWidth}
+            height={pieSvgHeight}
+            hideLegend={true}
+            margin={{ top: 6, right: 6, bottom: 6, left: 6 }}
+            series={[
+              {
+                data: formattedData,
+                labelMarkType: "circle",
+                innerRadius,
+                outerRadius,
+                paddingAngle: 3,
+                cornerRadius: 5,
+                startAngle: 0,
+                endAngle: 360,
+                valueFormatter: (item) => formatPercent(item.value),
+                highlightScope: { fade: "global", highlight: "item" },
+              },
+            ]}
+            slots={{ tooltip: PieTooltipContent }}
+          />
 
-      {!hideLegend && (
-        <div className={styles.technologyTable} aria-label="Percentual por tecnologia">
-          {formattedData.map((item) => {
-            const percentual = Math.min(100, Math.max(0, item.value));
+          {!hideLegend && (
+            <div className={styles.technologyTable} aria-label="Percentual por tecnologia">
+              {formattedData.map((item) => {
+                const percentual = Math.min(100, Math.max(0, item.value));
 
-            return (
-              <div className={styles.technologyRow} key={item.id}>
-                <div className={styles.technologyRowHeader}>
-                  <span className={styles.technologyName}>
-                    <span
-                      className={styles.technologyMark}
-                      style={{ backgroundColor: item.color }}
-                      aria-hidden="true"
-                    />
-                    {item.label}
-                  </span>
-                  <span className={styles.technologyValue}>
-                    {formatPercent(percentual)}
-                  </span>
-                </div>
-                <div className={styles.technologyTrack} aria-hidden="true">
-                  <div
-                    className={styles.technologyFill}
-                    style={{
-                      width: `${percentual}%`,
-                      backgroundColor: item.color,
-                    }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                return (
+                  <div className={styles.technologyRow} key={item.id}>
+                    <div className={styles.technologyRowHeader}>
+                      <span className={styles.technologyName}>
+                        <span
+                          className={styles.technologyMark}
+                          style={{ backgroundColor: item.color }}
+                          aria-hidden="true"
+                        />
+                        {item.label}
+                      </span>
+                      <span className={styles.technologyValue}>
+                        {formatPercent(percentual)}
+                      </span>
+                    </div>
+                    <div className={styles.technologyTrack} aria-hidden="true">
+                      <div
+                        className={styles.technologyFill}
+                        style={{
+                          width: `${percentual}%`,
+                          backgroundColor: item.color,
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

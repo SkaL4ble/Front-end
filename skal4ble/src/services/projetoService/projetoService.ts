@@ -69,8 +69,15 @@ export const projetoService = {
   async ListarProjetos(
     parametros: ParametrosListagemProjetos
   ): Promise<RespostaPaginada<ProjetoListagem>> {
+    const { page, pageSize, ...filtros } = parametros;
+
+    // O FiltroProjetoDto da API expõe a paginação como Pagina/TotalPagina.
     const response = await api.get<RespostaPaginada<ProjetoListagem>>("Projeto", {
-      params: parametros,
+      params: {
+        ...filtros,
+        Pagina: page,
+        TotalPagina: pageSize,
+      },
     });
     return response.data;
   },
