@@ -16,13 +16,11 @@ export type UsuarioItem = Usuario & {
   github?: string;
   role?: string;
   affinity?: string;
-  canTeach?: boolean;
 };
 
 const INITIAL_FILTERS = {
   atuacao: "",
   cargo: "",
-  canTeach: "",
 };
 
 const normalizeText = (text?: string | null): string =>
@@ -31,14 +29,6 @@ const normalizeText = (text?: string | null): string =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
-
-const normalizeBoolean = (value: unknown): boolean => {
-  if (typeof value === "boolean") return value;
-  if (typeof value === "number") return value !== 0;
-
-  const normalized = normalizeText(String(value ?? ""));
-  return ["true", "1", "sim", "yes"].includes(normalized);
-};
 
 export function useListagemFuncionarios() {
   // Funcionários
@@ -95,9 +85,6 @@ export function useListagemFuncionarios() {
               : item.atuacao?.nomeAtuacao ?? "Não definido";
 
           const nomeUsuario = item.nomeUsuario ?? item.nome ?? "Sem nome";
-          const aptoEnsinar = normalizeBoolean(
-            item.aptoEnsinar ?? item.aptoAEnsinar
-          );
 
           return {
             ...item,
@@ -110,7 +97,6 @@ export function useListagemFuncionarios() {
             github: item.nomeGit ?? item.nomeGithub ?? "",
             role: nomeCargo,
             affinity: nomeAtuacao,
-            canTeach: aptoEnsinar,
           };
         });
 
@@ -193,15 +179,6 @@ export function useListagemFuncionarios() {
           label: item.nomeCargo,
         })),
       },
-      {
-        key: "canTeach",
-        label: "Apto a Ensinar",
-        placeholder: "Todos",
-        options: [
-          { value: "sim", label: "Sim" },
-          { value: "nao", label: "Não" },
-        ],
-      },
     ],
     [atuacoes, cargos]
   );
@@ -262,12 +239,6 @@ export function useListagemFuncionarios() {
         if (normalizeText(member.cargo) !== filters.cargo) {
           return false;
         }
-      }
-
-      if (filters.canTeach) {
-        const isMentor = Boolean(member.canTeach);
-        if (filters.canTeach === "sim" && !isMentor) return false;
-        if (filters.canTeach === "nao" && isMentor) return false;
       }
 
       return true;

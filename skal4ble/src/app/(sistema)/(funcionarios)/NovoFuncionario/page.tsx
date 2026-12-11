@@ -43,12 +43,9 @@ export default function CadastroFuncionarios() {
     setAtuacaoSelecionada,
     cargoSelecionado,
     setCargoSelecionado,
-    aptoSelecionado,
-    setAptoSelecionado,
     isLoading,
     opcoesAtuacao,
     opcoesCargo,
-    opcoesApto,
     salvarUsuario,
     voltar,
   } = useCadastroFuncionarios();
@@ -233,22 +230,6 @@ export default function CadastroFuncionarios() {
                   onChange={setDataAdmissao}
                   placeholder="dd/mm/aaaa"
                   required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="aptoAEnsinar" className="form-field-label">
-                  Apto a Ensinar <span className="required-mark">*</span>
-                </label>
-
-                <CustomSelect
-                  id="aptoAEnsinar"
-                  name="aptoAEnsinar"
-                  options={opcoesApto}
-                  value={aptoSelecionado}
-                  onChange={setAptoSelecionado}
-                  placeholder="Selecione"
-                  dropdownTitle="Apto a Ensinar"
                 />
               </div>
             </div>

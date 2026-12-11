@@ -192,15 +192,26 @@ export default function CadastroProjetos() {
                 />
                 <input
                   id="linkRepositorio"
-                  type="url"
+                  type="text"
+                  inputMode="url"
                   name="linkRepositorio"
                   value={linkRepositorio}
                   onChange={(e) => setLinkRepositorio(e.target.value)}
                   placeholder="https://github.com/usuario/repositorio"
                   className="input-card has-icon"
+                  aria-invalid={Boolean(repoErro)}
+                  aria-describedby={repoErro ? "linkRepositorio-erro" : undefined}
                 />
               </div>
-              {repoErro && <span className="error-message">{repoErro}</span>}
+              {repoErro && (
+                <span
+                  id="linkRepositorio-erro"
+                  className={styles.fieldError}
+                  role="alert"
+                >
+                  {repoErro}
+                </span>
+              )}
             </div>
           </section>
         </div>

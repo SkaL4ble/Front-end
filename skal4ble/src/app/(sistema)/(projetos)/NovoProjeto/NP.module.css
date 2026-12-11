@@ -26,3 +26,24 @@
   font-weight: 700;
   margin: 0;
 }
+
+.fieldError {
+  display: block;
+  margin-top: 0.4rem;
+  color: #b3200c;
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+:global(:root[data-theme="dark"]) .fieldError {
+  color: var(--vermelho, #ff7a68);
+}
+
+:global(:root[data-contrast="high"]) .fieldError {
+  color: var(--hc-text, #000000);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

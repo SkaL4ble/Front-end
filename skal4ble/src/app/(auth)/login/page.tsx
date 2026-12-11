@@ -25,6 +25,7 @@ export default function LoginPage() {
     mostrarSenha,
     alternarMostrarSenha,
     carregandoGitHub,
+    enviando,
     email,
     setEmail,
     senha,
@@ -107,9 +108,13 @@ export default function LoginPage() {
               <button
                 type="submit"
                 className={`big-button ${estilos.botaoEntrar}`}
-                disabled={loading}
+                disabled={loading || enviando}
+                aria-busy={enviando}
               >
-                Entrar
+                {enviando && (
+                  <span className={estilos.spinner} aria-hidden="true" />
+                )}
+                {enviando ? 'Entrando...' : 'Entrar'}
               </button>
             </div>
           </form>

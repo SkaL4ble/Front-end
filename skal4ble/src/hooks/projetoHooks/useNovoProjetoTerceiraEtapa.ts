@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Usuario } from "@/src/@types/usuarioTypes/usuario";
 import { cargo } from "@/src/@types/usuarioTypes/cargo";
 import { atuacao } from "@/src/@types/usuarioTypes/atuacao";
 import { atuacaoService } from "@/src/services/usuarioService/atuacaoService";
@@ -19,14 +18,6 @@ export const normalizeText = (text?: string | null) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
-
-const normalizeBoolean = (value: unknown): boolean => {
-  if (typeof value === "boolean") return value;
-  if (typeof value === "number") return value !== 0;
-
-  const normalized = normalizeText(String(value ?? ""));
-  return ["true", "1", "sim", "yes"].includes(normalized);
-};
 
 function obterCargo(cargo: unknown): { id: string; nome: string } {
   if (typeof cargo === "string") {
@@ -63,7 +54,6 @@ function obterAtuacao(atuacao: unknown): { id: string; nome: string } {
 const INITIAL_FILTERS = {
   affinity: "", // guarda atuacaoId
   role: "",     // guarda cargoId
-  canTeach: "",
 };
 
 export type FilterKey = keyof typeof INITIAL_FILTERS;
@@ -159,9 +149,6 @@ export function useNovoProjetoTerceiraEtapa() {
           const cargoInfo = obterCargo(item.cargo);
           const atuacaoInfo = obterAtuacao(item.atuacao);
           const nomeUsuario = item.nomeUsuario ?? item.nome ?? "Sem nome";
-          const aptoEnsinar = normalizeBoolean(
-            item.aptoEnsinar ?? item.aptoAEnsinar
-          );
 
           // Garante a captura exata do ID do usuário vindo da API
           const idReal = String(item.usuarioId ?? item.id ?? item.UsuarioId ?? "");
@@ -178,8 +165,6 @@ export function useNovoProjetoTerceiraEtapa() {
             atuacaoId: String(item.atuacaoId ?? atuacaoInfo.id ?? ""),
             github: item.nomeGithub ?? "",
             nomeGithub: item.nomeGithub ?? "",
-            canTeach: aptoEnsinar,
-            train: aptoEnsinar ? "Sim" : "Não",
           };
         });
 
@@ -373,25 +358,11 @@ export function useNovoProjetoTerceiraEtapa() {
         }
       }
 
-      // Filtro por aptidão para ensinar
-      if (filters.canTeach) {
-        const isMentor = Boolean(usuario.canTeach);
-        if (filters.canTeach === "sim" && !isMentor) return false;
-        if (filters.canTeach === "nao" && isMentor) return false;
-      }
-
       return true;
     });
   }, [searchQuery, filters, usuarios]);
 
-  const membersForList = useMemo(
-    () =>
-      filteredMembers.map((member) => ({
-        ...member,
-        train: member.train ?? (member.canTeach ? "Sim" : "Não"),
-      })),
-    [filteredMembers]
-  );
+  const membersForList = useMemo(() => filteredMembers, [filteredMembers]);
 
   const handleVoltarParaEtapa2 = () => {
     persistirEtapa3(selectedMemberIds);
@@ -428,10 +399,8 @@ export function useNovoProjetoTerceiraEtapa() {
         return;
       }
 
-      console.log("IDs dos usuários selecionados:", selectedMemberIds);
       const respostaCadastro: any =
         await projetoService.cadastrarProjeto(draftAtualizado);
-
       // Cadastro concluído: limpa os dados para o próximo projeto novo.
       // O rascunho local draftAtualizado continua disponível para o fluxo do SonarQube.
       limparDraftNovoProjeto();
@@ -509,15 +478,11 @@ export function useNovoProjetoTerceiraEtapa() {
               encontrado?.UrlSonarQube;
           }
         } catch (error: any) {
-          console.error("Erro ao cadastrar projeto:", error?.response?.data ?? error);
-          setSubmitError(
-            extrairMensagemErroApi(
-              error,
-              "Não foi possível concluir o cadastro. Verifique os dados ou tente novamente."
-            )
+          // O projeto já foi criado; a busca abaixo serve apenas para recuperar os IDs do Sonar.
+          console.error(
+            "Não foi possível localizar o projeto recém-cadastrado:",
+            error?.response?.data ?? error
           );
-        } finally {
-          setIsSubmitting(false);
         }
       }
 
@@ -535,10 +500,15 @@ export function useNovoProjetoTerceiraEtapa() {
       // Abre a tela opcional de configuração do SonarQube após o POST da 3ª etapa
       setMostrarTelaSonar(true);
     } catch (error: any) {
-      console.error("Erro ao cadastrar projeto:", error);
+      console.error(
+        "Erro ao cadastrar projeto:",
+        error?.response?.data ?? error
+      );
       setSubmitError(
-        error.message ||
-        "Não foi possível concluir o cadastro. Verifique os dados ou tente novamente."
+        extrairMensagemErroApi(
+          error,
+          "Não foi possível concluir o cadastro. Verifique os dados ou tente novamente."
+        )
       );
     } finally {
       setIsSubmitting(false);

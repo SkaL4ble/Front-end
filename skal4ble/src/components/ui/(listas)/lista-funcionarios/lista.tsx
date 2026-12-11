@@ -10,10 +10,6 @@ type MemberItem = Usuario & {
   emailGithub?: string | null;
   emailGit?: string | null;
   nomeGithub?: string | null;
-  canTeach?: boolean;
-  aptoEnsinar?: boolean;
-  aptoAEnsinar?: boolean;
-  train?: string;
 };
 
 interface ListaFProps {
@@ -44,23 +40,6 @@ function obterTextoRelacionamento(valor: unknown): string {
   }
 
   return "Não definido";
-}
-
-function obterAptidaoEnsinar(member: MemberItem): string {
-  if (typeof member.train === "string" && member.train.trim()) {
-    return member.train;
-  }
-
-  const apto =
-    member.canTeach ??
-    member.aptoEnsinar ??
-    member.aptoAEnsinar;
-
-  if (typeof apto === "boolean") {
-    return apto ? "Sim" : "Não";
-  }
-
-  return "Não informado";
 }
 
 function obterEmailGithub(member: MemberItem): string {
@@ -113,15 +92,14 @@ export const ListaF: React.FC<ListaFProps> = ({
         className={styles.headerGrid}
         style={{
           gridTemplateColumns:
-            "minmax(13.125rem, 1.5fr) repeat(4, minmax(7.5rem, 1fr)) 5.5rem",
-          minWidth: "53.125rem",
+            "minmax(13.125rem, 1.5fr) repeat(3, minmax(7.5rem, 1fr)) 5.5rem",
+          minWidth: "46rem",
         }}
       >
         <span>Nome</span>
         <span>Cargo</span>
         <span>Atuação / Afinidade</span>
         <span>Email GitHub</span>
-        <span>Aptidão p/ ensinar</span>
         <span />
       </div>
 
@@ -160,8 +138,8 @@ export const ListaF: React.FC<ListaFProps> = ({
                 style={{
                   cursor: isClickable ? "pointer" : "default",
                   gridTemplateColumns:
-                    "minmax(13.125rem, 1.5fr) repeat(4, minmax(7.5rem, 1fr)) 5.5rem",
-                  minWidth: "53.125rem",
+                    "minmax(13.125rem, 1.5fr) repeat(3, minmax(7.5rem, 1fr)) 5.5rem",
+                  minWidth: "46rem",
                 }}
               >
                 <div className={styles.nameCell}>
@@ -179,8 +157,6 @@ export const ListaF: React.FC<ListaFProps> = ({
                 <span title={emailGithub}>
                   {emailGithub}
                 </span>
-
-                <span>{obterAptidaoEnsinar(member)}</span>
 
                 <div
                   className={styles.cardActions}

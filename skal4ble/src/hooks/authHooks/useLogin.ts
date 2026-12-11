@@ -5,6 +5,7 @@ import { useAuth } from '@/src/context/AuthContext';
 export function useLogin() {
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [carregandoGitHub, setCarregandoGitHub] = useState(false);
+  const [enviando, setEnviando] = useState(false);
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
@@ -35,7 +36,10 @@ export function useLogin() {
   const autenticar = useCallback(
     async (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
+      if (enviando) return;
+
       setErro('');
+      setEnviando(true);
 
       try {
         await login({ email, senha });
@@ -46,15 +50,18 @@ export function useLogin() {
             ? error.message
             : 'Não foi possível realizar o login.'
         );
+      } finally {
+        setEnviando(false);
       }
     },
-    [email, senha, login, router]
+    [email, senha, login, router, enviando]
   );
 
   return {
     mostrarSenha,
     alternarMostrarSenha,
     carregandoGitHub,
+    enviando,
     email,
     setEmail,
     senha,
