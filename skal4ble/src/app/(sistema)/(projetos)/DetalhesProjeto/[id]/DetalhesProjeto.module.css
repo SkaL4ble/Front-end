@@ -458,7 +458,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.85rem 1.15rem;
-  background-color: rgba(188, 177, 248, 0.25);
+  background-color: color-mix(in srgb, var(--roxo-claro2) 28%, transparent);
   border: 1px dashed var(--roxo-escuro1);
   border-radius: var(--borda-menor);
   font-family: var(--font-sansation), system-ui, sans-serif;

@@ -1,0 +1,420 @@
+.painel {
+  --issues-superficie: rgba(255, 253, 244, 0.9);
+  --issues-borda: rgba(57, 12, 136, 0.18);
+
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+:global(:root[data-theme="dark"]) .painel {
+  --issues-superficie: rgba(32, 26, 53, 0.92);
+  --issues-borda: rgba(183, 157, 255, 0.24);
+}
+
+/* Resumo */
+.resumoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.resumoCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem;
+  background-color: var(--issues-superficie);
+  border: 1px solid var(--issues-borda);
+  border-radius: var(--borda-menor);
+  box-shadow: var(--sombra-suave);
+}
+
+.resumoRotulo {
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--preto);
+  opacity: 0.8;
+}
+
+.resumoValor {
+  font-family: var(--font-chakra-petch), system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--roxo-escuro1);
+}
+
+/* Barra de filtros */
+.barraFiltros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.contagem {
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--preto);
+  opacity: 0.8;
+}
+
+/* Painel de filtros (inline, sem dropdown para não cortar no modal) */
+.filtrosPainel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  background-color: var(--issues-superficie);
+  border: 1px dashed var(--issues-borda);
+  border-radius: var(--borda-menor);
+}
+
+.filtrosCabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--issues-borda);
+  font-family: var(--font-chakra-petch), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--roxo-escuro1);
+}
+
+.limparBtn {
+  padding: 0.2rem 0.55rem;
+  background-color: transparent;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--roxo-escuro2);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.limparBtn:hover {
+  background-color: var(--roxo-claro3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.32rem 0.75rem;
+  background-color: transparent;
+  border: 1.5px solid var(--issues-borda);
+  border-radius: 999px;
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--preto);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.chip:hover {
+  border-color: var(--roxo-escuro1);
+  background-color: var(--roxo-claro3);
+}
+
+.chipAtivo,
+.chipAtivo:hover {
+  background-color: var(--roxo-escuro1);
+  border-color: var(--roxo-escuro1);
+  color: var(--branco);
+}
+
+.chipContagem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  background-color: var(--roxo-claro3);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--roxo-escuro1);
+}
+
+.chipAtivo .chipContagem {
+  background-color: var(--roxo-claro2);
+  color: var(--preto);
+}
+
+.severidadePonto {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ponto_blocker {
+  background-color: #d92b12;
+}
+
+.ponto_critical {
+  background-color: #f2381f;
+  opacity: 0.8;
+}
+
+.ponto_major {
+  background-color: var(--roxo-escuro3);
+}
+
+.ponto_minor {
+  background-color: var(--roxo-claro1);
+}
+
+.ponto_info {
+  background-color: var(--roxo-claro2);
+}
+
+.ponto_outra {
+  background-color: var(--preto);
+  opacity: 0.45;
+}
+
+/* Lista de issues */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: 100%;
+}
+
+.issueCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.95rem 1.1rem;
+  background-color: var(--issues-superficie);
+  border: 1px solid var(--issues-borda);
+  border-radius: var(--borda-menor);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.issueCard:hover {
+  border-color: var(--roxo-claro2);
+  box-shadow: var(--sombra-suave);
+}
+
+.issueTopo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.issueMensagem {
+  margin: 0;
+  flex: 1;
+  min-width: 12rem;
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--preto);
+  overflow-wrap: anywhere;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.severidadeBadge,
+.tipoBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.severidadeBadge {
+  border: 1px solid transparent;
+}
+
+.sev_blocker {
+  background-color: rgba(217, 43, 18, 0.2);
+  border-color: rgba(217, 43, 18, 0.55);
+  color: var(--vermelho);
+}
+
+.sev_critical {
+  background-color: rgba(242, 56, 31, 0.12);
+  border-color: rgba(242, 56, 31, 0.4);
+  color: var(--vermelho);
+}
+
+.sev_major {
+  background-color: var(--roxo-claro3);
+  border-color: rgba(57, 12, 136, 0.3);
+  color: var(--roxo-escuro1);
+}
+
+.sev_minor {
+  background-color: transparent;
+  border-color: var(--roxo-claro2);
+  color: var(--roxo-escuro1);
+}
+
+.sev_info,
+.sev_outra {
+  background-color: transparent;
+  border-color: var(--issues-borda);
+  color: var(--preto);
+  opacity: 0.8;
+}
+
+.tipoBadge {
+  border: 1px solid var(--issues-borda);
+  background-color: transparent;
+  color: var(--roxo-escuro1);
+}
+
+.issueMetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.86rem;
+  color: var(--preto);
+  opacity: 0.82;
+  overflow-wrap: anywhere;
+}
+
+.metaIcone {
+  flex-shrink: 0;
+  color: var(--roxo-escuro1);
+}
+
+.semResultados {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.15rem;
+  background-color: var(--issues-superficie);
+  border: 1px dashed var(--issues-borda);
+  border-radius: var(--borda-menor);
+  font-family: var(--font-sansation), system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--preto);
+}
+
+@media (max-width: 640px) {
+  .resumoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .issueTopo {
+    flex-direction: column;
+  }
+}
+
+/* ============================================================ */
+/* Alto contraste: superfícies e severidades em P/B/cinza        */
+/* ============================================================ */
+:global(:root[data-contrast="high"]) .resumoCard,
+:global(:root[data-contrast="high"]) .issueCard,
+:global(:root[data-contrast="high"]) .filtrosPainel,
+:global(:root[data-contrast="high"]) .semResultados {
+  background-color: var(--hc-surface-alt);
+  border-color: var(--hc-line);
+  box-shadow: none;
+}
+
+:global(:root[data-contrast="high"]) .resumoRotulo,
+:global(:root[data-contrast="high"]) .resumoValor,
+:global(:root[data-contrast="high"]) .contagem,
+:global(:root[data-contrast="high"]) .issueMensagem,
+:global(:root[data-contrast="high"]) .meta,
+:global(:root[data-contrast="high"]) .filtrosCabecalho,
+:global(:root[data-contrast="high"]) .metaIcone {
+  color: var(--hc-text);
+  opacity: 1;
+}
+
+:global(:root[data-contrast="high"]) .filtrosCabecalho {
+  border-bottom-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .limparBtn {
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .limparBtn:hover {
+  background-color: var(--hc-hover-bg);
+}
+
+:global(:root[data-contrast="high"]) .chip {
+  color: var(--hc-text);
+  border-color: var(--hc-line);
+}
+
+:global(:root[data-contrast="high"]) .chip:hover {
+  background-color: var(--hc-hover-bg);
+}
+
+:global(:root[data-contrast="high"]) .chipAtivo,
+:global(:root[data-contrast="high"]) .chipAtivo:hover {
+  background-color: var(--hc-selected-bg);
+  border-color: var(--hc-line);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .chipContagem,
+:global(:root[data-contrast="high"]) .chipAtivo .chipContagem {
+  background-color: var(--hc-surface);
+  color: var(--hc-text);
+}
+
+:global(:root[data-contrast="high"]) .severidadePonto {
+  background-color: var(--hc-text);
+  opacity: 1;
+}
+
+:global(:root[data-contrast="high"]) .severidadeBadge,
+:global(:root[data-contrast="high"]) .tipoBadge {
+  background-color: transparent;
+  border-color: var(--hc-line);
+  color: var(--hc-text);
+  opacity: 1;
+}
+
+:global(:root[data-contrast="high"]) .issueCard:hover {
+  border-color: var(--hc-line);
+  box-shadow: none;
+}

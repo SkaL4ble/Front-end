@@ -146,6 +146,27 @@
   margin-top: 1.25rem;
 }
 
+.acoesLinha {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.acoesLinha .botaoEntrar,
+.botaoVoltar {
+  flex: 0 0 calc(50% - 0.425rem);
+  width: calc(50% - 0.425rem);
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.6rem 1.5rem;
+}
+
+.botaoVoltar {
+  text-decoration: none;
+}
+
 .botaoEntrar {
   width: 68%;
   min-width: 13rem;

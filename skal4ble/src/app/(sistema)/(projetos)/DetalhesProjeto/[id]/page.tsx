@@ -9,6 +9,7 @@
   import { CustomPieChart } from "@/src/components/ui/(graficos)/pie/CustomPieChart";
   import styles from "./DetalhesProjeto.module.css";
   import { ApiStatusState } from "@/src/components/ui/api-status/ApiStatusState";
+  import SonarIssuesPanel from "@/src/components/ui/sonar/SonarIssuesPanel";
   import { useDetalhesProjeto } from "@/src/hooks/projetoHooks/useDetalhesProjeto";
 
   function GithubIcon({
@@ -402,59 +403,20 @@
                     </span>
                   </div>
                 ) : (
-                  <>
-                    <div className={styles.sonarResumoGrid}>
-                      <div className={styles.sonarResumoCard}>
-                        <span className={styles.itemLabel}>Bugs</span>
-                        <span className={styles.sonarResumoValor}>{issuesNumero?.bugs ?? "--"}</span>
-                      </div>
-
-                      <div className={styles.sonarResumoCard}>
-                        <span className={styles.itemLabel}>Vulnerabilidades</span>
-                        <span className={styles.sonarResumoValor}>{issuesNumero?.vulnerabilidades ?? "--"}</span>
-                      </div>
-
-                      <div className={styles.sonarResumoCard}>
-                        <span className={styles.itemLabel}>Code Smells</span>
-                        <span className={styles.sonarResumoValor}>{issuesNumero?.codeSmells ?? "--"}</span>
-                      </div>
-                    </div>
-
-                    <div className={styles.docsLista}>
-                      {issues.map((issue) => (
-                        <div key={issue.chave} className={styles.sonarIssueCard}>
-                          <div className={styles.sonarIssueTop}>
-                            <span className={styles.docTitulo}>
-                              {issue.mensagem}
-                            </span>
-
-                            <span className={styles.sonarBadge}>
-                              {issue.severidade} • {issue.tipo}
-                            </span>
-                          </div>
-
-                          <span className={styles.sonarSubinfo}>
-                            {issue.componente
-                              ? `Arquivo: ${issue.componente}${issue.linha ? `:${issue.linha}` : ""
-                              }`
-                              : "Arquivo não informado"}
-                          </span>
-
-                          {issue.regra && (
-                            <span className={styles.sonarSubinfo}>
-                              Regra: {issue.regra}
-                            </span>
-                          )}
-
-                          {issue.status && (
-                            <span className={styles.sonarSubinfo}>
-                              Status: {issue.status}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </>
+                  <SonarIssuesPanel
+                    issues={issues}
+                    resumoCards={[
+                      { rotulo: "Bugs", valor: issuesNumero?.bugs ?? "--" },
+                      {
+                        rotulo: "Vulnerabilidades",
+                        valor: issuesNumero?.vulnerabilidades ?? "--",
+                      },
+                      {
+                        rotulo: "Code Smells",
+                        valor: issuesNumero?.codeSmells ?? "--",
+                      },
+                    ]}
+                  />
                 )}
               </div>
 

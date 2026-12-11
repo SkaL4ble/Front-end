@@ -121,23 +121,31 @@ export default function RecuperarSenhaPage() {
 
               <div className={estilos.acoesLogin}>
                 {etapa === 'solicitar' ? (
-                  solicitacaoEnviada ? (
-                    <button
-                      type="button"
-                      className={`big-button ${estilos.botaoEntrar}`}
-                      onClick={avancarParaToken}
+                  <div className={estilos.acoesLinha}>
+                    <Link
+                      href="/Login"
+                      className={`big-button-voltar ${estilos.botaoVoltar}`}
                     >
-                      Já Tenho o Token
-                    </button>
-                  ) : (
-                    <button
-                      type="submit"
-                      className={`big-button ${estilos.botaoEntrar}`}
-                      disabled={enviando}
-                    >
-                      {enviando ? 'Enviando...' : 'Enviar'}
-                    </button>
-                  )
+                      Voltar
+                    </Link>
+                    {solicitacaoEnviada ? (
+                      <button
+                        type="button"
+                        className={`big-button ${estilos.botaoEntrar}`}
+                        onClick={avancarParaToken}
+                      >
+                        Já Tenho o Token
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        className={`big-button ${estilos.botaoEntrar}`}
+                        disabled={enviando}
+                      >
+                        {enviando ? 'Enviando...' : 'Enviar'}
+                      </button>
+                    )}
+                  </div>
                 ) : (
                   <>
                     <button

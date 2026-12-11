@@ -10,6 +10,7 @@ import estilos from "./detalhes-funcionarios.module.css";
 import { InitialsAvatar } from "@/src/components/ui/avatar/InitialsAvatar";
 import { CustomDatePicker } from "@/src/components/ui/date/CustomDatePicker";
 import { ApiStatusState } from "@/src/components/ui/api-status/ApiStatusState";
+import SonarIssuesPanel from "@/src/components/ui/sonar/SonarIssuesPanel";
 import { useDetalhesFuncionario } from "@/src/hooks/funcionarioHooks/useDetalhesFuncionario";
 import { CustomPieChart, PieDataItem } from "@/src/components/ui/(graficos)/pie/CustomPieChart";
 
@@ -756,74 +757,18 @@ export default function DetalhesFuncionariosPage() {
                     <span>Nenhuma issue encontrada para {nomeExibicao}.</span>
                   </div>
                 ) : (
-                  <>
-                    <div className={estilos.sonarResumoGrid}>
-                      <div className={estilos.sonarResumoCard}>
-                        <span className={estilos.itemLabel}>Bugs</span>
-                        <span className={estilos.sonarResumoValor}>
-                          {resumoIssues.bugs}
-                        </span>
-                      </div>
-
-                      <div className={estilos.sonarResumoCard}>
-                        <span className={estilos.itemLabel}>
-                          Vulnerabilidades
-                        </span>
-                        <span className={estilos.sonarResumoValor}>
-                          {resumoIssues.vulnerabilidades}
-                        </span>
-                      </div>
-
-                      <div className={estilos.sonarResumoCard}>
-                        <span className={estilos.itemLabel}>Code Smells</span>
-                        <span className={estilos.sonarResumoValor}>
-                          {resumoIssues.codeSmells}
-                        </span>
-                      </div>
-
-                      <div className={estilos.sonarResumoCard}>
-                        <span className={estilos.itemLabel}>Total</span>
-                        <span className={estilos.sonarResumoValor}>
-                          {resumoIssues.total}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className={estilos.issuesLista}>
-                      {issuesSonar.map((issue) => (
-                        <div key={issue.chave} className={estilos.sonarIssueCard}>
-                          <div className={estilos.sonarIssueTop}>
-                            <span className={estilos.issueTitulo}>
-                              {issue.mensagem}
-                            </span>
-
-                            <span className={estilos.sonarBadge}>
-                              {issue.severidade ?? "—"} • {issue.tipo ?? "—"}
-                            </span>
-                          </div>
-
-                          <span className={estilos.sonarSubinfo}>
-                            {issue.componente
-                              ? `Arquivo: ${issue.componente}${issue.linha ? `:${issue.linha}` : ""
-                              }`
-                              : "Arquivo não informado"}
-                          </span>
-
-                          {issue.regra && (
-                            <span className={estilos.sonarSubinfo}>
-                              Regra: {issue.regra}
-                            </span>
-                          )}
-
-                          {issue.status && (
-                            <span className={estilos.sonarSubinfo}>
-                              Status: {issue.status}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </>
+                  <SonarIssuesPanel
+                    issues={issuesSonar}
+                    resumoCards={[
+                      { rotulo: "Bugs", valor: resumoIssues.bugs },
+                      {
+                        rotulo: "Vulnerabilidades",
+                        valor: resumoIssues.vulnerabilidades,
+                      },
+                      { rotulo: "Code Smells", valor: resumoIssues.codeSmells },
+                      { rotulo: "Total", valor: resumoIssues.total },
+                    ]}
+                  />
                 )}
               </div>
 
