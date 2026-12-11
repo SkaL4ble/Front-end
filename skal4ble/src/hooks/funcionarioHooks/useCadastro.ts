@@ -14,7 +14,6 @@ export function useCadastroFuncionarios() {
   const [dataAdmissao, setDataAdmissao] = useState("");
   const [atuacaoSelecionada, setAtuacaoSelecionada] = useState("");
   const [cargoSelecionado, setCargoSelecionado] = useState("");
-  const [aptoSelecionado, setAptoSelecionado] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   const [cargos, setCargos] = useState<cargo[]>([]);
@@ -65,14 +64,6 @@ export function useCadastroFuncionarios() {
     [cargos]
   );
 
-  const opcoesApto = useMemo(
-    () => [
-      { value: "sim", label: "Sim" },
-      { value: "nao", label: "Não" },
-    ],
-    []
-  );
-
   const voltar = useCallback(() => {
     router.back();
   }, [router]);
@@ -93,7 +84,6 @@ export function useCadastroFuncionarios() {
         const cargoId = Number(formData.get("cargo"));
         const atuacaoId = Number(formData.get("atuacao"));
         const dataAdmissaoForm = String(formData.get("dataAdmissao") ?? "");
-        const aptoAEnsinar = String(formData.get("aptoAEnsinar") ?? "");
 
         if (!Number.isInteger(cargoId) || cargoId <= 0) {
           alert("Selecione um cargo válido.");
@@ -107,11 +97,6 @@ export function useCadastroFuncionarios() {
 
         if (!dataAdmissaoForm) {
           alert("Informe a data de admissão.");
-          return;
-        }
-
-        if (!["sim", "nao"].includes(aptoAEnsinar)) {
-          alert("Informe se o funcionário está apto a ensinar.");
           return;
         }
 
@@ -144,7 +129,6 @@ export function useCadastroFuncionarios() {
         setNomePreview("");
         setAtuacaoSelecionada("");
         setCargoSelecionado("");
-        setAptoSelecionado("");
       } catch (error) {
         console.error("Erro ao cadastrar funcionário:", error);
         alert(
@@ -166,12 +150,9 @@ export function useCadastroFuncionarios() {
     setAtuacaoSelecionada,
     cargoSelecionado,
     setCargoSelecionado,
-    aptoSelecionado,
-    setAptoSelecionado,
     isLoading,
     opcoesAtuacao,
     opcoesCargo,
-    opcoesApto,
     salvarUsuario,
     voltar,
   };

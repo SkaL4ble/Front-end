@@ -2,6 +2,10 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { PieChart } from "@mui/x-charts/PieChart";
+import {
+  ChartsTooltipContainer,
+  useItemTooltip,
+} from "@mui/x-charts/ChartsTooltip";
 import styles from "./CustomPieChart.module.css";
 
 export interface PieDataItem {
@@ -26,6 +30,43 @@ const SKAL4BLE_COLORS = [
   "#9660e0", // --roxo-claro1
   "#f2381f", // --vermelho
 ];
+
+// O tooltip do MUI tipa o valor como união de formatos; nas pizzas é sempre numérico.
+const toPercentNumber = (value: unknown): number => {
+  if (typeof value === "number") return value;
+  if (value && typeof value === "object" && "value" in value) {
+    const inner = (value as { value?: unknown }).value;
+    if (typeof inner === "number") return inner;
+  }
+  return 0;
+};
+
+const formatPercent = (value: unknown) =>
+  `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(toPercentNumber(value))}%`;
+
+function PieTooltipContent() {
+  const tooltipData = useItemTooltip();
+
+  if (!tooltipData) {
+    return null;
+  }
+
+  return (
+    <ChartsTooltipContainer trigger="item">
+      <div className={styles.pieTooltip}>
+        <span
+          className={styles.pieTooltipMark}
+          style={{ backgroundColor: tooltipData.color }}
+          aria-hidden="true"
+        />
+        <span className={styles.pieTooltipLabel}>{tooltipData.label}</span>
+        <span className={styles.pieTooltipValue}>
+          {formatPercent(tooltipData.value)}
+        </span>
+      </div>
+    </ChartsTooltipContainer>
+  );
+}
 
 export function CustomPieChart({
   data,
@@ -101,19 +142,11 @@ export function CustomPieChart({
             cornerRadius: 5,
             startAngle: 0,
             endAngle: 360,
-            valueFormatter: (item) => `${item.value}%`,
+            valueFormatter: (item) => formatPercent(item.value),
             highlightScope: { fade: "global", highlight: "item" },
           },
         ]}
-        slotProps={{
-          legend: {
-            direction: "horizontal",
-            position: { vertical: "bottom", horizontal: "center" },
-          },
-          tooltip: {
-            disablePortal: false,
-          },
-        }}
+        slots={{ tooltip: PieTooltipContent }}
       />
 
       {!hideLegend && (
@@ -132,7 +165,9 @@ export function CustomPieChart({
                     />
                     {item.label}
                   </span>
-                  <span className={styles.technologyValue}>{percentual}%</span>
+                  <span className={styles.technologyValue}>
+                    {formatPercent(percentual)}
+                  </span>
                 </div>
                 <div className={styles.technologyTrack} aria-hidden="true">
                   <div

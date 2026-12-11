@@ -188,27 +188,6 @@ export default function TerceiraEtapa() {
 
                 <img src="/icon/IDown.svg" alt="" className="button-icon" />
               </div>
-
-              {/* Filtro de aptidão para ensinar */}
-              <div className="campo-select">
-                <select
-                  className="select"
-                  value={filters.canTeach}
-                  onChange={(e) =>
-                    handleFilterChange("canTeach", e.target.value)
-                  }
-                >
-                  <option value="" disabled hidden>
-                    Apto a Ensinar
-                  </option>
-
-                  <option value="nenhum">Nenhum</option>
-                  <option value="sim">Sim</option>
-                  <option value="nao">Não</option>
-                </select>
-
-                <img src="/icon/IDown.svg" alt="" className="button-icon" />
-              </div>
             </div>
           )}
         </div>
@@ -229,7 +208,7 @@ export default function TerceiraEtapa() {
         {isLoading ? (
           <ApiStatusState loading loadingText="Carregando funcionários" />
         ) : loadError ? (
-          <p role="alert" style={{ color: "#f87171" }}>
+          <p role="alert" style={{ color: "var(--vermelho)" }}>
             {loadError}
           </p>
         ) : usuarios.length === 0 ? (
@@ -248,8 +227,9 @@ export default function TerceiraEtapa() {
         <p
           role="alert"
           style={{
-            color: "#f87171",
+            color: "var(--vermelho)",
             fontSize: "0.875rem",
+            fontWeight: 700,
             marginTop: "0.5rem",
           }}
         >
