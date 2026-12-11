@@ -22,4 +22,4 @@ jobs:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         with:
           args: >
-            -Dsonar.projectKey=skal4ble-front-63aea6a0
+            -Dsonar.projectKey=skal4ble-front-720620cf
