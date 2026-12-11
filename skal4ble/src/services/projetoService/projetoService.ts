@@ -2,6 +2,25 @@ import { DraftNovoProjeto } from "@/src/@types/projetoTypes/novo-projeto-draft";
 import { api } from "../api/api";
 import { AtualizarProjeto, Projeto, ProjetoListagem } from "@/src/@types/projetoTypes/projeto";
 
+export interface ParametrosListagemProjetos {
+  page: number;
+  pageSize: number;
+  search?: string;
+  createdAt?: string;
+  deadline?: string;
+  collaborators?: string;
+  projectType?: string;
+  projectStatus?: string;
+}
+
+export interface RespostaPaginada<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+}
+
 function montarFormData(dados: DraftNovoProjeto): FormData {
   const formData = new FormData();
 
@@ -47,8 +66,12 @@ function montarFormData(dados: DraftNovoProjeto): FormData {
 }
 
 export const projetoService = {
-  async ListarProjetos(): Promise<ProjetoListagem[]> {
-    const response = await api.get<ProjetoListagem[]>("Projeto");
+  async ListarProjetos(
+    parametros: ParametrosListagemProjetos
+  ): Promise<RespostaPaginada<ProjetoListagem>> {
+    const response = await api.get<RespostaPaginada<ProjetoListagem>>("Projeto", {
+      params: parametros,
+    });
     return response.data;
   },
 

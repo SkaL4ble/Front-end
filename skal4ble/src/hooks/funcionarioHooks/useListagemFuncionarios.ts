@@ -33,6 +33,10 @@ const normalizeText = (text?: string | null): string =>
 export function useListagemFuncionarios() {
   // Funcionários
   const [members, setMembers] = useState<UsuarioItem[]>([]);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
 
   // Dados para os filtros
   const [cargos, setCargos] = useState<cargo[]>([]);
@@ -61,13 +65,15 @@ export function useListagemFuncionarios() {
         setIsLoading(true);
         setLoadError(null);
 
-        const response = await UsuarioService.ListarUsuarios({
-          nome: "",
-          nomeGithub: "",
-          cargo: "",
+        const cargoId = cargos.find((item) => normalizeText(item.nomeCargo) === filters.cargo)?.cargoId;
+        const atuacaoId = atuacoes.find((item) => normalizeText(item.nomeAtuacao) === filters.atuacao)?.atuacaoId;
+        const response = await UsuarioService.ListarUsuariosPaginado(page, pageSize, {
+          search: searchQuery.trim() || undefined,
+          cargoIds: cargoId ? [cargoId] : undefined,
+          atuacaoIds: atuacaoId ? [atuacaoId] : undefined,
         });
 
-        const formattedMembers: UsuarioItem[] = response.map((item: any) => {
+        const formattedMembers: UsuarioItem[] = response.items.map((item: any) => {
           const nomeCargo =
             typeof item.cargo === "string"
               ? item.cargo
@@ -96,6 +102,8 @@ export function useListagemFuncionarios() {
 
         if (ativo) {
           setMembers(formattedMembers);
+          setTotalItems(response.totalItems);
+          setTotalPages(response.totalPages);
         }
       } catch (error) {
         console.error("Erro ao carregar funcionários:", error);
@@ -109,12 +117,13 @@ export function useListagemFuncionarios() {
       }
     }
 
-    fetchMembers();
+    const timer = window.setTimeout(fetchMembers, 250);
 
     return () => {
+      window.clearTimeout(timer);
       ativo = false;
     };
-  }, [recarregarTrigger]);
+  }, [recarregarTrigger, page, pageSize, searchQuery, filters.cargo, filters.atuacao, cargos, atuacoes]);
 
   // Carregar cargos e atuações
   useEffect(() => {
@@ -179,10 +188,12 @@ export function useListagemFuncionarios() {
       ...prev,
       [key]: value === "nenhum" ? "" : value,
     }));
+    setPage(1);
   }, []);
 
   const handleClearFilters = useCallback(() => {
     setFilters(INITIAL_FILTERS);
+    setPage(1);
   }, []);
 
   // Filtrar funcionários
@@ -234,14 +245,34 @@ export function useListagemFuncionarios() {
     });
   }, [searchQuery, filters, members]);
 
+  const atualizarBusca = useCallback((valor: string) => {
+    setSearchQuery(valor);
+    setPage(1);
+  }, []);
+
+  const handlePageChange = useCallback((nextPage: number) => {
+    setPage(Math.max(1, Math.min(nextPage, Math.max(totalPages, 1))));
+  }, [totalPages]);
+
+  const handlePageSizeChange = useCallback((size: number) => {
+    setPageSize(size);
+    setPage(1);
+  }, []);
+
   return {
     filteredMembers,
+    page,
+    pageSize,
+    totalItems,
+    totalPages,
+    handlePageChange,
+    handlePageSizeChange,
     isLoading,
     isLoadingFilters,
     loadError,
     recarregar,
     searchQuery,
-    setSearchQuery,
+    setSearchQuery: atualizarBusca,
     filters,
     filterFields,
     handleFilterChange,
