@@ -2,9 +2,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FilterField } from "@/src/components/ui/filter/FilterMenu";
 import { projetoService } from "@/src/services/projetoService/projetoService";
-import { Projeto, ProjetoListagem } from "@/src/@types/projetoTypes/projeto";
-
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
+import { ProjetoListagem } from "@/src/@types/projetoTypes/projeto";
 
 const INITIAL_FILTERS = {
   createdAt: "",
@@ -69,28 +67,6 @@ export const PROJECT_FILTER_FIELDS: FilterField[] = [
   },
 ];
 
-const normalizeText = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-
-const parseDateSafe = (dateStr?: string | null) => {
-  if (!dateStr || dateStr === "N/A") return NaN;
-
-  if (dateStr.includes("/")) {
-    const [day, month, year] = dateStr.split("/").map(Number);
-    if (!day || !month || !year) return NaN;
-    return new Date(year, month - 1, day).getTime();
-  }
-
-  const parsed = Date.parse(dateStr);
-  if (Number.isNaN(parsed)) return NaN;
-  const d = new Date(parsed);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-};
-
 export function useListagemProjetos() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -99,21 +75,33 @@ export function useListagemProjetos() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [projects, setProjects] = useState<ProjetoListagem[]>([]);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [today, setToday] = useState<number | null>(null);
-
-  useEffect(() => {
-    const now = new Date();
-    setToday(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime());
-  }, []);
 
   const fetchProjects = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await projetoService.ListarProjetos();
-      setProjects(Array.isArray(data) ? data : []);
+      const data = await projetoService.ListarProjetos({
+        page,
+        pageSize,
+        search: searchQuery.trim() || undefined,
+        createdAt: filters.createdAt || undefined,
+        deadline: filters.deadline || undefined,
+        collaborators: filters.collaborators || undefined,
+        projectType:
+          filters.type === "eficiencia"
+            ? "eficiência"
+            : filters.type || undefined,
+        projectStatus: filters.status || undefined,
+      });
+      setProjects(Array.isArray(data.items) ? data.items : []);
+      setTotalItems(data.totalItems ?? 0);
+      setTotalPages(data.totalPages ?? 0);
     } catch (err: any) {
       setError(
         err?.response?.data?.message ||
@@ -123,9 +111,10 @@ export function useListagemProjetos() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page, pageSize, searchQuery, filters]);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
     const code = searchParams.get("code");
 
     if (!code) {
@@ -159,6 +148,9 @@ export function useListagemProjetos() {
     }
 
     finalizarLoginGitHub();
+    }, 250);
+
+    return () => window.clearTimeout(timer);
   }, [searchParams, router, fetchProjects]);
 
   const handleFilterChange = useCallback((key: string, value: string) => {
@@ -166,99 +158,42 @@ export function useListagemProjetos() {
       ...prev,
       [key]: value,
     }));
+    setPage(1);
   }, []);
 
   const handleClearFilters = useCallback(() => {
     setFilters(INITIAL_FILTERS);
+    setPage(1);
   }, []);
 
-  const filteredProjects = useMemo(() => {
-    const normalizedSearch = normalizeText(searchQuery);
+  const filteredProjects = useMemo(() => projects, [projects]);
 
-    return projects.filter((project) => {
-      if (normalizedSearch) {
-        const matchesName = normalizeText(project.nome ?? "").includes(normalizedSearch);
-        if (!matchesName) return false;
-      }
+  const handleSearchChange = useCallback((value: string) => {
+    setSearchQuery(value);
+    setPage(1);
+  }, []);
 
-      if (filters.createdAt && today !== null) {
-        const createdTime = parseDateSafe(project.dataCriacao);
-        if (Number.isNaN(createdTime)) return false;
-        const daysAgo = Math.floor((today - createdTime) / MS_PER_DAY);
+  const handlePageChange = useCallback((nextPage: number) => {
+    setPage(Math.max(1, Math.min(nextPage, Math.max(totalPages, 1))));
+  }, [totalPages]);
 
-        if (filters.createdAt === "7d" && (daysAgo < 0 || daysAgo > 7)) return false;
-        if (filters.createdAt === "30d" && (daysAgo < 0 || daysAgo > 30)) return false;
-        if (filters.createdAt === "90d" && (daysAgo < 0 || daysAgo > 90)) return false;
-        if (filters.createdAt === "mais-90d" && daysAgo <= 90) return false;
-      }
-
-      if (filters.deadline && today !== null) {
-        const deadlineTime = parseDateSafe(project.prazo);
-        const isCompleted =
-          normalizeText(project.status ?? "").startsWith("concluid");
-
-        if (Number.isNaN(deadlineTime)) {
-          return false;
-        }
-
-        const daysUntil = Math.floor((deadlineTime - today) / MS_PER_DAY);
-
-        if (filters.deadline === "atrasados" && (daysUntil >= 0 || isCompleted)) return false;
-        if (filters.deadline === "7d" && (daysUntil < 0 || daysUntil > 7)) return false;
-        if (filters.deadline === "30d" && (daysUntil < 0 || daysUntil > 30)) return false;
-        if (filters.deadline === "mais-30d" && daysUntil <= 30) return false;
-      }
-
-      if (filters.collaborators) {
-        const count = Number(project.quantidadeColaboradores ?? 0);
-        if (filters.collaborators === "na" && count !== 0) return false;
-        if (filters.collaborators === "1-4" && (count < 1 || count > 4)) return false;
-        if (filters.collaborators === "5-8" && (count < 5 || count > 8)) return false;
-        if (filters.collaborators === "9+" && count < 9) return false;
-      }
-
-      if (filters.type) {
-        const normalizedType = normalizeText(project.nomeTipo ?? "");
-        if (filters.type === "eficiencia" && !normalizedType.includes("eficiencia")) {
-          return false;
-        }
-        if (filters.type === "nivelamento" && !normalizedType.includes("nivelamento")) {
-          return false;
-        }
-      }
-
-      if (filters.status) {
-        const normalizedStatus = normalizeText(project.status ?? "");
-        const deadlineTime = parseDateSafe(project.prazo);
-        const isCompleted = normalizedStatus.startsWith("concluid");
-        const isOverdue =
-          normalizedStatus.startsWith("atrasad") ||
-          (!isCompleted &&
-            today !== null &&
-            !Number.isNaN(deadlineTime) &&
-            deadlineTime < today);
-
-        if (filters.status === "em andamento" && !normalizedStatus.includes("andamento")) {
-          return false;
-        }
-        if (filters.status === "atrasados" && !isOverdue) {
-          return false;
-        }
-        if (filters.status === "concluidos" && !isCompleted) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [searchQuery, filters, projects, today]);
+  const handlePageSizeChange = useCallback((size: number) => {
+    setPageSize(size);
+    setPage(1);
+  }, []);
 
   return {
     searchQuery,
-    setSearchQuery,
+    setSearchQuery: handleSearchChange,
     filters,
     filterFields: PROJECT_FILTER_FIELDS,
     filteredProjects,
+    page,
+    pageSize,
+    totalItems,
+    totalPages,
+    handlePageChange,
+    handlePageSizeChange,
     loading,
     error,
     fetchProjects,
